@@ -83,7 +83,7 @@ describe('mismo lenguaje visual que la app', () => {
     });
 
     test('el modal de la app enlaza con esta página', () => {
-        assert.match(leer('frontend/index.html'), /<a class="modal-apk-mas" href="https:\/\/music\.dannarita\.es\/download"/);
+        assert.match(leer('frontend/index.html'), /<a class="modal-apk-mas" href="https:\/\/music\.dannarita\.com\/download"/);
         // En la APK el botón de Android no se muestra: sus enlaces apuntarían a la propia app
         assert.match(leer('frontend/src/styles.css'), /html\.is-native \.android-app-btn-el\s*\{\s*display:\s*none !important/);
     });

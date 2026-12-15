@@ -60,6 +60,6 @@ describe('isNative y apiBase', () => {
     });
 
     test('el servidor es el de producción', () => {
-        assert.equal(SERVIDOR, 'https://music.dannarita.es');
+        assert.equal(SERVIDOR, 'https://music.dannarita.com');
     });
 });

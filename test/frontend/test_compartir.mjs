@@ -22,7 +22,7 @@ function medidasJpeg(ruta) {
     return null;
 }
 
-for (const [pagina, url] of [['frontend/index.html', 'https://music.dannarita.es/'], ['frontend/download.html', 'https://music.dannarita.es/download']]) {
+for (const [pagina, url] of [['frontend/index.html', 'https://music.dannarita.com/'], ['frontend/download.html', 'https://music.dannarita.com/download']]) {
     describe(pagina, () => {
         const html = leer(pagina);
 
@@ -35,7 +35,7 @@ for (const [pagina, url] of [['frontend/index.html', 'https://music.dannarita.es
         });
 
         test('la imagen va con dirección completa: las redes no resuelven rutas relativas', () => {
-            assert.match(meta(html, 'og:image'), /^https:\/\/music\.dannarita\.es\/og\.jpg$/);
+            assert.match(meta(html, 'og:image'), /^https:\/\/music\.dannarita\.com\/og\.jpg$/);
         });
     });
 }

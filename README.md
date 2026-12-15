@@ -5,7 +5,7 @@
 
 Search for a song or paste a YouTube link, download it as M4A or MP3 and listen whenever you like, even offline. It comes with a full player, your own playlists, a radio mode and a library that follows you across devices. It runs in the browser, installs as a web app (PWA) and has its own Android app.
 
-**Try it at [music.dannarita.es](https://music.dannarita.es)** · **[Download the Android app](https://github.com/Ten1O0/YouTube-Music-Downloader/releases/latest)**
+**Try it at [music.dannarita.com](https://music.dannarita.com)** · **[Download the Android app](https://github.com/Ten1O0/YouTube-Music-Downloader/releases/latest)**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
@@ -64,7 +64,7 @@ Search for a song or paste a YouTube link, download it as M4A or MP3 and listen 
 
 ## Install
 
-- **Browser:** open [music.dannarita.es](https://music.dannarita.es) on any computer or phone. On a phone, "Add to Home screen" installs it like any other app.
+- **Browser:** open [music.dannarita.com](https://music.dannarita.com) on any computer or phone. On a phone, "Add to Home screen" installs it like any other app.
 - **Android:** download `ytmusic.apk` from the [latest release](https://github.com/Ten1O0/YouTube-Music-Downloader/releases/latest) and install it (Android will ask for permission to install apps from outside Google Play). The app tells you when a new version is out.
 - **iPhone and iPad:** there's no iOS app; use the web app and "Add to Home Screen" from Safari.
 
@@ -254,7 +254,7 @@ To avoid drawing YouTube's attention, downloads are capped at 200 songs per hour
 
 ## Privacy
 
-No ads and no trackers. Without an account, your music and playlists only exist on your device. With one, the server stores your email, name, Google profile picture and what you sync, and you can delete all of it from Settings. The download log, used to measure how much the service is used, is deleted after 90 days. Full details in the [privacy policy](https://music.dannarita.es/privacidad).
+No ads and no trackers. Without an account, your music and playlists only exist on your device. With one, the server stores your email, name, Google profile picture and what you sync, and you can delete all of it from Settings. The download log, used to measure how much the service is used, is deleted after 90 days. Full details in the [privacy policy](https://music.dannarita.com/privacidad).
 
 ## License and disclaimer
 

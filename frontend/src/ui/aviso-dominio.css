@@ -1,0 +1,39 @@
+/* Aviso de cambio de dirección (solo en music.dannarita.es). Por debajo de los diálogos y de los avisos de acción. */
+.aviso-dominio {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 0.6rem);
+    inset-inline: 0.75rem;
+    z-index: 2400;
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 0.8rem 1rem;
+    display: grid;
+    gap: 0.7rem;
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    --glass-sombra: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.aviso-dominio-texto { display: grid; gap: 0.25rem; }
+.aviso-dominio-texto span { color: var(--text-secondary); }
+.aviso-dominio-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; }
+.aviso-dominio-ir,
+.aviso-dominio-luego {
+    min-height: 44px;
+    padding: 0 1rem;
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    border-radius: var(--radius-full);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.aviso-dominio-ir { background: var(--accent-gold); color: #1a1a17; text-decoration: none; }
+.aviso-dominio-luego { background: transparent; color: var(--text-secondary); }
+.aviso-dominio-ir:focus-visible,
+.aviso-dominio-luego:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+@media (min-width: 720px) {
+    .aviso-dominio { grid-template-columns: 1fr auto; align-items: center; }
+}

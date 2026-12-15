@@ -55,7 +55,7 @@ export function datosDeImagen(resumen, t = (k, p) => i18n.t(k, p)) {
         cancionesTitulo: t('wrapped_songs_title'),
         artistas: (resumen?.artistas ?? []).slice(0, 5).map((a) => a.artista).filter(Boolean),
         canciones: (resumen?.canciones ?? []).slice(0, 5).map((c) => c.cancion).filter(Boolean),
-        pie: 'music.dannarita.es',
+        pie: 'music.dannarita.com',
     };
 }
 

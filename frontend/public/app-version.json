@@ -1,6 +1,43 @@
 {
-  "url": "https://music.dannarita.es/download",
+  "url": "https://music.dannarita.com/download",
   "historial": [
+    {
+      "versionCode": 23,
+      "versionName": "2.5.0",
+      "fecha": "2026-12-15",
+      "novedades": {
+        "es": [
+          "Music Downloader tiene dirección nueva, music.dannarita.com, y la app ya se conecta a ella",
+          "Tu cuenta, tus listas y tu música en la nube siguen igual: no tienes que hacer nada",
+          "music.dannarita.es dejará de funcionar en febrero de 2027: actualiza para seguir conectado"
+        ],
+        "en": [
+          "Music Downloader has a new address: music.dannarita.com, and the app now connects to it",
+          "Your account, playlists and cloud music stay the same: there’s nothing you need to do",
+          "music.dannarita.es will stop working in February 2027: update to stay connected"
+        ],
+        "fr": [
+          "Music Downloader a une nouvelle adresse, music.dannarita.com, et l’appli s’y connecte désormais",
+          "Ton compte, tes playlists et ta musique dans le cloud restent les mêmes : tu n’as rien à faire",
+          "music.dannarita.es cessera de fonctionner en février 2027 : mets à jour pour rester connecté"
+        ],
+        "de": [
+          "Music Downloader hat eine neue Adresse, music.dannarita.com, und die App verbindet sich dorthin",
+          "Dein Konto, deine Playlists und deine Musik in der Cloud bleiben gleich: Du musst nichts tun",
+          "music.dannarita.es funktioniert ab Februar 2027 nicht mehr: Aktualisiere, um verbunden zu bleiben"
+        ],
+        "pt": [
+          "O Music Downloader tem um novo endereço: music.dannarita.com, e a app já se liga a ele",
+          "A tua conta, as tuas playlists e a tua música na nuvem ficam iguais: não tens de fazer nada",
+          "music.dannarita.es deixará de funcionar em fevereiro de 2027: atualiza para continuares ligado"
+        ],
+        "zh": [
+          "Music Downloader 有了新地址：music.dannarita.com，应用现已连接到新地址",
+          "你的账号、歌单和云端音乐保持不变，无需任何操作",
+          "music.dannarita.es 将于 2027 年 2 月停止服务：请更新以保持连接"
+        ]
+      }
+    },
     {
       "versionCode": 22,
       "versionName": "2.4.0",

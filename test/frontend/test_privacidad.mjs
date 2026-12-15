@@ -29,7 +29,7 @@ describe('lo que dice, el código lo cumple', () => {
     });
 
     test('se enlaza desde Ajustes y desde la página de descarga', () => {
-        assert.match(leer('frontend/index.html'), /href="https:\/\/music\.dannarita\.es\/privacidad"/);
+        assert.match(leer('frontend/index.html'), /href="https:\/\/music\.dannarita\.com\/privacidad"/);
         assert.match(leer('frontend/download.html'), /href="\/privacidad"/);
     });
 });

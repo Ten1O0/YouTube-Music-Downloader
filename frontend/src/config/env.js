@@ -9,7 +9,7 @@
  */
 
 /** El servidor al que llama la APK, que no tiene un dominio propio del que tirar. */
-export const SERVIDOR = 'https://music.dannarita.es';
+export const SERVIDOR = 'https://music.dannarita.com';
 
 export const isNative = () => (
     globalThis.Capacitor?.isNative === true ||

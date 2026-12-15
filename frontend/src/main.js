@@ -261,6 +261,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     initSeguimiento();
 
     setupNativeImporter();
+    // Cambio de dirección: solo en la web de music.dannarita.es (en la APK el host es localhost), hasta el cierre del VPS
+    if (location.hostname.endsWith('dannarita.es')) import('./ui/aviso-dominio.js').then((m) => m.mostrarAvisoDominio()).catch(() => {});
     // Tu año en música: la tarjeta de Inicio y la entrada de «Tus datos» (plan 17, T6)
     initEntradaResumen().catch((e) => console.warn('[Resumen]', e));
     // Tras el arranque, para no competir con el aviso de permisos

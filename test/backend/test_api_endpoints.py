@@ -309,6 +309,13 @@ def test_cors_headers_are_present(client):
     assert "Access-Control-Allow-Origin" in resp.headers
 
 
+def test_cors_admite_la_direccion_nueva_y_la_antigua_durante_la_convivencia(client):
+    """music.dannarita.com es el origen real desde el cambio de dirección; .es sigue vivo hasta el cierre del VPS (4-feb-2027)."""
+    for origen in ("https://music.dannarita.com", "https://music.dannarita.es", "https://localhost"):
+        resp = client.get("/api/health", headers={"Origin": origen})
+        assert resp.headers.get("Access-Control-Allow-Origin") == origen, origen
+
+
 def test_content_disposition_is_exposed(client, temp_dir):
     """El frontend lee el nombre del fichero de esa cabecera; debe estar expuesta."""
     carpeta = temp_dir / DID

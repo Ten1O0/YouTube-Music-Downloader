@@ -65,7 +65,8 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 # androidScheme 'https', así que sus peticiones salen con ese Origin. Quitarlo
 # deja la aplicación Android sin acceso a la API.
 ALLOWED_ORIGINS = [
-    'https://music.dannarita.es',
+    'https://music.dannarita.com',
+    'https://music.dannarita.es',   # convivencia hasta el cierre del VPS (4-feb-2027): el VPS reenvía aquí. Quitar después.
     'https://localhost',        # WebView de Capacitor en Android
     'capacitor://localhost',    # WebView de Capacitor en iOS
     'http://localhost:5173',    # Vite en desarrollo
@@ -189,6 +190,9 @@ MIMETYPE_AUDIO_MPEG = 'audio/mpeg'
 
 # Google OAuth Configuration
 GOOGLE_CLIENT_ID = '938078752300-e59ed4ln5bjeqeb8rfomfjtdtebqcckt.apps.googleusercontent.com'
+# Dirección pública del servicio: a ella vuelve Google tras iniciar sesión desde la APK.
+# Tiene que estar en los URI de redirección autorizados del cliente OAuth en Google Cloud.
+PUBLIC_BASE_URL = os.environ.get('PUBLIC_BASE_URL', 'https://music.dannarita.com').rstrip('/')
 
 # Sin valor por defecto a propósito (plan 02, T1): antes había uno literal en el
 # código, y como el código era descargable (T0) cualquiera podía firmar tokens
@@ -1079,6 +1083,7 @@ def get_progress(download_id):
 
 SSE_MAX_DURATION = 35 * 60          # un poco más que DOWNLOAD_TIMEOUT
 SSE_POLL_INTERVAL = 0.5
+SSE_LATIDO = 15                     # segundos entre señales de vida cuando no hay cambios
 SSE_MAX_CONNECTIONS = 40
 TERMINAL_STATUSES = ('complete', 'error', 'cancelled')
 
@@ -1109,6 +1114,7 @@ def stream_progress(download_id):
     def generate():
         started = time.time()
         last_payload = None
+        ultimo_envio = started
         try:
             while time.time() - started < SSE_MAX_DURATION:
                 with download_lock:
@@ -1124,6 +1130,12 @@ def stream_progress(download_id):
                 if payload != last_payload:
                     last_payload = payload
                     yield format_sse(snapshot)
+                    ultimo_envio = time.time()
+                elif time.time() - ultimo_envio >= SSE_LATIDO:
+                    # Un comentario SSE (lo ignora EventSource) para que ningún intermediario, Cloudflare incluido,
+                    # dé por muerta una conexión que lleva más de 100 s sin datos mientras una lista grande se descarga.
+                    yield ': latido\n\n'
+                    ultimo_envio = time.time()
 
                 if snapshot.get('status') in TERMINAL_STATUSES:
                     return
@@ -2360,7 +2372,7 @@ def native_auth_page():
              data-client_id="{GOOGLE_CLIENT_ID}"
              data-context="signin"
              data-ux_mode="redirect"
-             data-login_uri="https://music.dannarita.es/auth/native/callback"
+             data-login_uri="{PUBLIC_BASE_URL}/auth/native/callback"
              data-auto_prompt="false">
         </div>
 

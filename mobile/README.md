@@ -13,7 +13,7 @@ descarga del servidor. [`capacitor.config.ts`](capacitor.config.ts) **no define
 
 **Consecuencia práctica:** cualquier cambio en `frontend/` exige
 **recompilar y reinstalar la APK**. Lo único que va contra el
-servidor son las llamadas a la API (`apiBase()` → `https://music.dannarita.es`,
+servidor son las llamadas a la API (`apiBase()` → `https://music.dannarita.com`,
 en `frontend/src/config/env.js`).
 
 Para iterar sin recompilar en cada cambio, ver [Desarrollo con recarga en
