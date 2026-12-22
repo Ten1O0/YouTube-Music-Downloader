@@ -117,6 +117,7 @@ export default {
     hud_imported: '已导入 {count} 首',
     import_done: '导入完成！已添加：{count}',
     auth_linked: '账户绑定成功！',
+    auth_link_error: '登录失败，请重试。',
     auth_script_error: '无法加载 Google 脚本。',
     player_loading: '请稍候，播放器正在加载...',
     exit_confirm: '再按一次退出',

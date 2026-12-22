@@ -2,7 +2,7 @@
  * Inicio de sesión con Google, la sesión y la sincronización con la cuenta.
  */
 
-import { apiBase, isNative, SERVIDOR } from '../config/env.js';
+import { apiBase, isNative } from '../config/env.js';
 import { StorageModule } from '../core/storage.js';
 import { i18n } from '../i18n/language-manager.js';
 import { NavigationModule } from '../ui/navigation.js';
@@ -194,19 +194,21 @@ class AuthManager {
                     // Use Capacitor Browser plugin to open in the REAL system browser (Chrome)
                     // window.open('...', '_system') opens a Chrome Custom Tab which does NOT
                     // share cookies/sessions with Chrome, causing Google Auth to fail.
+                    const { direccionInicioSesion } = await import('../native/deep-link.js');
+                    const url = await direccionInicioSesion();
                     try {
                         if (globalThis.Capacitor?.Plugins?.Browser) {
                             await globalThis.Capacitor.Plugins.Browser.open({
-                                url: `${SERVIDOR}/auth/native`,
+                                url,
                                 presentationStyle: 'fullscreen'
                             });
                         } else {
                             // Fallback if Browser plugin not available
-                            globalThis.open(`${SERVIDOR}/auth/native`, '_blank', 'noopener');
+                            globalThis.open(url, '_blank', 'noopener');
                         }
                     } catch (e) {
                         console.error('[NativeAuth] Error opening browser:', e);
-                        globalThis.open(`${SERVIDOR}/auth/native`, '_blank', 'noopener');
+                        globalThis.open(url, '_blank', 'noopener');
                     }
                 });
 

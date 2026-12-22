@@ -2,6 +2,37 @@
   "url": "https://music.dannarita.com/download",
   "historial": [
     {
+      "versionCode": 24,
+      "versionName": "2.5.1",
+      "fecha": "2026-12-22",
+      "novedades": {
+        "es": [
+          "Inicio de sesión con Google más seguro: actualiza para poder entrar en tu cuenta desde la app",
+          "Si ya tienes la sesión iniciada, sigue abierta: no tienes que hacer nada"
+        ],
+        "en": [
+          "Safer Google sign-in: update to be able to sign in from the app",
+          "If you’re already signed in, you stay signed in: there’s nothing you need to do"
+        ],
+        "fr": [
+          "Connexion Google plus sûre : mets à jour pour pouvoir te connecter depuis l’appli",
+          "Si tu es déjà connecté, ta session reste ouverte : tu n’as rien à faire"
+        ],
+        "de": [
+          "Sicherere Google-Anmeldung: Aktualisiere, um dich in der App anmelden zu können",
+          "Wenn du schon angemeldet bist, bleibst du es: Du musst nichts tun"
+        ],
+        "pt": [
+          "Início de sessão com Google mais seguro: atualiza para poderes entrar na tua conta pela app",
+          "Se já tens a sessão iniciada, ela continua aberta: não tens de fazer nada"
+        ],
+        "zh": [
+          "Google 登录更安全：请更新后再从应用登录",
+          "如果你已登录，将保持登录状态，无需任何操作"
+        ]
+      }
+    },
+    {
       "versionCode": 23,
       "versionName": "2.5.0",
       "fecha": "2026-12-15",

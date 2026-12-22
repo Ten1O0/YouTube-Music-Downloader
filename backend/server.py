@@ -27,6 +27,10 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import safe_join
 import concurrent.futures
 import contextlib
+import base64
+import hashlib
+import hmac
+import secrets
 import jwt
 
 # Google OAuth verification
@@ -2346,9 +2350,73 @@ def google_auth():
         return jsonify({'error': 'Error interno'}), 500
 
 
+# ---------- Inicio de sesión desde la APK ----------
+# Google no deja iniciar sesión dentro de la app, así que se hace en el navegador y se vuelve con un enlace
+# ytdlauth://. Ese enlace lo puede fabricar cualquiera, y otra app podría leerlo, así que no lleva la sesión:
+#   1. La app inventa un secreto y abre /auth/native?reto=<SHA-256 del secreto>.
+#   2. El reto viaja como `nonce` y Google lo devuelve firmado dentro del ID token.
+#   3. El enlace de vuelta solo trae un código de un uso.
+#   4. La app cambia el código y su secreto por la sesión en /api/auth/native/canjear.
+# Un enlace que la app no pidió, o pedido por otro, no sirve: falta el secreto.
+RETO_NATIVO = re.compile(r'[A-Za-z0-9_-]{43}')
+CODIGO_NATIVO_VIDA = 5 * 60
+_codigos_nativos = {}      # código -> (reto, sesión, caduca). En memoria: gunicorn va con --workers 1
+_codigos_nativos_lock = threading.Lock()
+
+
+def reto_de(secreto):
+    """SHA-256 en base64url sin relleno, igual que lo calcula la app."""
+    return base64.urlsafe_b64encode(hashlib.sha256(secreto.encode()).digest()).rstrip(b'=').decode()
+
+
+def guardar_codigo_nativo(reto, sesion):
+    """Guarda la sesión a la espera de que la app la recoja y devuelve el código."""
+    ahora = time.time()
+    codigo = secrets.token_urlsafe(32)
+    with _codigos_nativos_lock:
+        for viejo in [c for c, (_, _, caduca) in _codigos_nativos.items() if caduca < ahora]:
+            del _codigos_nativos[viejo]
+        _codigos_nativos[codigo] = (reto, sesion, ahora + CODIGO_NATIVO_VIDA)
+    return codigo
+
+
+def pagina_nativa(titulo, texto, enlace='', boton='', estado=200):
+    """Página sencilla del navegador durante el inicio de sesión de la app. Sus textos son fijos."""
+    volver = f'<a href="{enlace}" class="btn">{boton}</a>' if enlace else ''
+    abrir = (f'<script>window.location.href = "{enlace}"; setTimeout(() => window.close(), 5000);</script>'
+             if enlace.startswith('ytdlauth:') else '')
+    html = f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>{titulo}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {{ background: #010101; color: #fff; font-family: -apple-system, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}
+        .container {{ text-align: center; padding: 30px; width: 100%; box-sizing: border-box; }}
+        h2 {{ font-size: 2.2rem; color: #ff0000; margin: 0 0 10px 0; font-weight: 800; letter-spacing: -1px; }}
+        p {{ font-size: 1.2rem; margin: 0 0 40px 0; opacity: 0.9; }}
+        .btn {{ color: #4CAF50; text-decoration: none; border: 2px solid #4CAF50; padding: 16px 32px; border-radius: 34px; font-weight: 600; display: inline-block; font-size: 1.1rem; }}
+    </style>
+</head>
+<body>
+    <div class="container"><h2>{titulo}</h2><p>{texto}</p>{volver}</div>
+    {abrir}
+</body>
+</html>"""
+    return html, estado, {'Cache-Control': 'no-store'}
+
+
 @app.route('/auth/native', methods=['GET'])
 def native_auth_page():
     """Renders a standard HTML page for Google Login in the System Browser (Fix for Android)."""
+    reto = request.args.get('reto', '')
+    if not RETO_NATIVO.fullmatch(reto):
+        # Las APK anteriores a la 2.5.1 no mandan reto y esperan la sesión dentro del enlace
+        return pagina_nativa(
+            'Actualiza la app', 'Para iniciar sesión hace falta la última versión de Music Downloader.',
+            f'{PUBLIC_BASE_URL}/download', 'Descargar la última versión', 400)
+
     return f"""
     <!DOCTYPE html>
     <html>
@@ -2370,6 +2438,7 @@ def native_auth_page():
         
         <div id="g_id_onload"
              data-client_id="{GOOGLE_CLIENT_ID}"
+             data-nonce="{reto}"
              data-context="signin"
              data-ux_mode="redirect"
              data-login_uri="{PUBLIC_BASE_URL}/auth/native/callback"
@@ -2392,108 +2461,48 @@ def native_auth_page():
 @app.route('/auth/native/callback', methods=['POST'])
 @limiter.limit("10 per minute")
 def google_auth_native():
-    """Verify Google OAuth token and return Deep Link for Android."""
+    """Verify Google OAuth token and return to the app with a single-use code."""
     if not GOOGLE_AUTH_AVAILABLE:
         return 'Auth not available', 500
-    
+
+    # Google manda el mismo valor en una cookie de este dominio y en el formulario: si no coinciden, el envío
+    # no sale de la página de inicio de sesión que abrió este navegador.
+    en_cookie = request.cookies.get('g_csrf_token', '')
+    en_formulario = request.form.get('g_csrf_token', '')
+    if not en_cookie or not hmac.compare_digest(en_cookie.encode(), en_formulario.encode()):
+        app.logger.warning("Inicio de sesión nativo rechazado: g_csrf_token no coincide")
+        return pagina_nativa('No se pudo iniciar sesión', 'Vuelve a la app e inténtalo de nuevo.', estado=400)
+
     token = request.form.get('credential')
-    # Since this is the specific native callback, we treat it as an Android flow
-    platform = 'android' 
-    
     if not token:
         app.logger.error("No credential in form-data for native auth")
         return 'No credential provided', 400
-        
+
     try:
         idinfo = id_token.verify_oauth2_token(
             token, google_requests.Request(), GOOGLE_CLIENT_ID, clock_skew_in_seconds=10
         )
-        
+
+        reto = idinfo.get('nonce', '')
+        if not RETO_NATIVO.fullmatch(reto):
+            app.logger.warning("Inicio de sesión nativo rechazado: credencial sin reto")
+            return pagina_nativa('No se pudo iniciar sesión', 'Vuelve a la app e inténtalo de nuevo.', estado=400)
+
         email = idinfo.get('email', '')
         name = idinfo.get('name', '')
         picture = idinfo.get('picture', '')
-        
+
         if not email:
             return 'No email from Google', 400
-        
+
         user = db.get_or_create_user(email, name, picture)
-        session_token = create_jwt_token(user['id'])
-        
-        user_json = json.dumps({
-            'id': user['id'],
-            'name': name,
-            'email': email,
-            'picture': picture
+        codigo = guardar_codigo_nativo(reto, {
+            'token': create_jwt_token(user['id']),
+            'user': {'id': user['id'], 'name': name, 'email': email, 'picture': picture}
         })
-        
-        # IF ANDROID DEEP LINK FLOW
-        if platform == 'android':
-            import urllib.parse
-            user_encoded = urllib.parse.quote(user_json)
-            deep_link = f"ytdlauth://auth?token={session_token}&user={user_encoded}"
-            
-            return f"""
-            <!DOCTYPE html>
-            <html>
-                <head>
-                    <meta name="viewport" content="width=device-width, initial-scale=1">
-                    <style>
-                        body {{ background: #010101; color: #fff; font-family: -apple-system, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}
-                        .container {{ text-align: center; padding: 30px; width: 100%; box-sizing: border-box; }}
-                        h2 {{ font-size: 2.8rem; color: #ff0000; margin: 0 0 10px 0; font-weight: 800; letter-spacing: -1px; }}
-                        p {{ font-size: 1.3rem; margin: 0 0 40px 0; opacity: 0.9; font-weight: 400; }}
-                        .btn {{ 
-                            color: #4CAF50; text-decoration: none; border: 2px solid #4CAF50; 
-                            padding: 16px 32px; border-radius: 34px; font-weight: 600;
-                            display: inline-block; transition: all 0.2s; font-size: 1.1rem;
-                            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2);
-                        }}
-                        .btn:active {{ transform: scale(0.95); opacity: 0.8; }}
-                    </style>
-                </head>
-                <body>
-                    <div class="container">
-                        <h2>¡Éxito!</h2>
-                        <p>Iniciando sesión en la App...</p>
-                        <a href="{deep_link}" class="btn">Volver a la aplicación</a>
-                    </div>
-                    <script>
-                        window.location.href = "{deep_link}";
-                        setTimeout(() => {{
-                             window.close();
-                        }}, 5000);
-                    </script>
-                </body>
-            </html>
-            """
-        
-        # STANDARD HTML BRIDGE (For Browser fallback)
-        return f"""
-        <!DOCTYPE html>
-        <html>
-            <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <style>
-                    body {{ background: #0f0f0f; color: #fff; font-family: -apple-system, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}
-                    .loader {{ border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid #ff0000; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; margin-bottom: 20px; }}
-                    @keyframes spin {{ 0% {{ transform: rotate(0deg); }} 100% {{ transform: rotate(360deg); }} }}
-                    .container {{ text-align: center; }}
-                </style>
-            </head>
-            <body>
-                <div class="container">
-                    <div class="loader"></div>
-                    <div style="font-size: 1.1rem; font-weight: 500;">Sincronizando...</div>
-                </div>
-                <script>
-                    localStorage.setItem('auth_token', '{session_token}');
-                    localStorage.setItem('auth_user', JSON.stringify({user_json}));
-                    window.location.href = '/';
-                </script>
-            </body>
-        </html>
-        """
-        
+        return pagina_nativa('¡Éxito!', 'Iniciando sesión en la App...',
+                             f'ytdlauth://auth?codigo={codigo}', 'Volver a la aplicación')
+
     except ValueError:
         app.logger.info("Token de Google rechazado (nativo)")
         return 'Token invalido', 401
@@ -2501,6 +2510,28 @@ def google_auth_native():
         # Misma frontera que el flujo web: fallo interno, no token inválido.
         app.logger.exception("Fallo interno verificando el token de Google (nativo)")
         return 'Error interno', 500
+
+
+@app.route('/api/auth/native/canjear', methods=['POST'])
+@limiter.limit("10 per minute")
+def canjear_codigo_nativo():
+    """Entrega la sesión a la app que la pidió: hace falta el código del enlace y el secreto de la app."""
+    data = request.get_json(silent=True)
+    data = data if isinstance(data, dict) else {}
+    codigo, secreto = data.get('codigo'), data.get('secreto')
+    if not isinstance(codigo, str) or not isinstance(secreto, str):
+        return jsonify({'error': NO_DATA_ERROR}), 400
+
+    # Se gasta al primer intento, acierte o no
+    with _codigos_nativos_lock:
+        reto, sesion, caduca = _codigos_nativos.pop(codigo, ('', None, 0))
+    if sesion is None or caduca < time.time() or not hmac.compare_digest(reto_de(secreto), reto):
+        app.logger.warning("Canje de sesión nativa rechazado")
+        return jsonify({'error': 'Invalid or expired code'}), 401
+
+    respuesta = jsonify(sesion)
+    respuesta.headers['Cache-Control'] = 'no-store'
+    return respuesta
 
 
 @app.route('/api/auth/me', methods=['GET'])

@@ -117,6 +117,7 @@ export default {
     hud_imported: '{count} importiert',
     import_done: 'Import fertig! Hinzugefügt: {count}',
     auth_linked: 'Konto erfolgreich verknüpft!',
+    auth_link_error: 'Anmeldung fehlgeschlagen. Versuche es erneut.',
     auth_script_error: 'Google-Skript konnte nicht geladen werden.',
     player_loading: 'Einen Moment, der Player lädt noch...',
     exit_confirm: 'Zum Beenden erneut drücken',

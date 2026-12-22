@@ -117,6 +117,7 @@ export default {
     hud_imported: '{count} imported',
     import_done: 'Import finished! Added: {count}',
     auth_linked: 'Account linked successfully!',
+    auth_link_error: 'Could not sign in. Please try again.',
     auth_script_error: 'Could not load the Google script.',
     player_loading: 'Hold on, the player is still loading...',
     exit_confirm: 'Press again to exit',

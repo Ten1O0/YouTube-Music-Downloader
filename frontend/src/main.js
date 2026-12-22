@@ -54,9 +54,9 @@ import { initAjustes } from './features/ajustes.js';
 import { initRadio } from './features/radio/puente.js';
 import { PlaylistModule } from './features/playlists/playlists.js';
 import { initListaYoutube } from './features/youtube-playlist.js';
+import { isNative } from './config/env.js';
 import { i18n } from './i18n/language-manager.js';
 import { initComportamientoNativo, ocultarArranque } from './native/app-shell.js';
-import { initDeepLinks } from './native/deep-link.js';
 import { initAvisosSistema } from './native/notifications.js';
 import { initSeguimiento } from './features/follows.js';
 import { setupNativeImporter } from './features/library/importar-entrada.js';
@@ -98,7 +98,8 @@ alQuedarseSinEspacio(() => showStatus(i18n.t('storage_full'), 'error'));
 // Otra pestaña con una versión anterior impide actualizar la base de datos (plan 11, T5)
 globalThis.addEventListener('almacenamiento-bloqueado', () => showStatus(i18n.t('storage_blocked'), 'error'));
 initComportamientoNativo();
-initDeepLinks();
+// Solo la APK recibe enlaces ytdlauth://, así que la web no carga ese módulo
+if (isNative()) import('./native/deep-link.js').then((m) => m.initDeepLinks());
 initAlertaPropia();
 // Avisos del sistema en la APK (plan 14, T5): tocarlos abre la lista o la biblioteca
 initAvisosSistema({

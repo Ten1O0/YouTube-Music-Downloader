@@ -117,6 +117,7 @@ export default {
     hud_imported: '{count} importés',
     import_done: 'Importation terminée ! Ajoutés : {count}',
     auth_linked: 'Compte lié avec succès !',
+    auth_link_error: 'Connexion impossible. Réessaie.',
     auth_script_error: 'Impossible de charger le script Google.',
     player_loading: 'Patientez, le lecteur se charge...',
     exit_confirm: 'Appuyez à nouveau pour quitter',
