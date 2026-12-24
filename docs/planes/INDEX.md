@@ -86,7 +86,7 @@ Qué puede romperse.
 | 29 | [Escuchar desde la nube, y que lo tuyo sea tuyo](29-escuchar-desde-la-nube.md) | 🟡 Medio | propuesta del usuario **(nuevo)**: T0-T8 | hecho · sin desplegar · *en paralelo por dos sesiones* | 13, 15, 16, 26 |
 | 30 | [La música vuelve sola, y el coche funciona](30-coche-y-vuelta-del-audio.md) | 🟠 Alto | la música no vuelve tras YouTube; fallos en el coche **(nuevo)**: C1-C6, T1-T7 | hecho · sin desplegar | 16 |
 | 31 | [Un Inicio de verdad, y los Ajustes por temas](31-inicio-y-ajustes.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: T1-T5 | hecho · sin desplegar | 24, 29 |
-| 32 | [El DJ](32-dj.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: fases 1-4 | fase 1 hecha · sin desplegar | 16, 29, 31 |
+| 32 | [El DJ](32-dj.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: fases 1-4 | fase 1 hecha · sin desplegar · 2-4 medidas en el servidor | 16, 29, 31 |
 | 33 | [Una pantalla para el coche](33-pantalla-de-coche.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · sin desplegar | 30, 31, 32 |
 
 ## Orden recomendado
