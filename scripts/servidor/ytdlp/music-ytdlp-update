@@ -1,0 +1,35 @@
+#!/bin/bash
+# Actualiza yt-dlp del servicio music en un contenedor puntual (sin root, solo lectura, red de salida propia)
+# y avisa por ntfy si algo falla. Lo lanza music-ytdlp-update.timer cada día.
+# La línea IMG= la reescribe aplicar-despliegue.sh en cada despliegue; instalar.sh conserva la que haya.
+set -u
+IMG=music-app:0
+D=/srv/appdata/public/music
+
+OUT=$(docker run --rm --name music-ytdlp-update \
+  --user 10002:10002 --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+  --network music_egress --dns 1.1.1.1 --dns 9.9.9.9 \
+  --memory 1g --cpus 2 --pids-limit 256 \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  -e HOME=/cache -e TMPDIR=/work -e PYTHONPATH= \
+  -v "$D/ytdlp:/opt/ytdlp" -v "$D/cache:/cache" -v "$D/work:/work" \
+  -v /usr/local/lib/music/ytdlp-update.sh:/ytdlp-update.sh:ro \
+  --entrypoint bash "$IMG" /ytdlp-update.sh 2>&1)
+RC=$?
+echo "$OUT"
+
+avisar() { /usr/local/sbin/ntfy-notify --title "$1" --message "$2" --priority "$3" "${@:4}"; }
+if [ "$RC" -eq 2 ]; then
+  avisar "music: YouTube bloquea las descargas" \
+    "Varios vídeos seguidos piden confirmar que no somos un bot. No es la versión de yt-dlp, es la conexión: casi todas las descargas van a fallar." 4 --tags warning
+elif [ "$RC" -ne 0 ]; then
+  avisar "music: fallo al actualizar yt-dlp" "$(echo "$OUT" | tail -3 | cut -c1-300)" 4 --tags warning
+else
+  if echo "$OUT" | grep -q "RECUPERADO"; then
+    avisar "music: YouTube vuelve a funcionar" "Las descargas ya no están bloqueadas." 3
+  fi
+  if echo "$OUT" | grep -q "ACTUALIZADO"; then
+    avisar "music: yt-dlp actualizado" "$(echo "$OUT" | grep ACTUALIZADO | cut -c1-200)" 1
+  fi
+fi
+exit "$RC"

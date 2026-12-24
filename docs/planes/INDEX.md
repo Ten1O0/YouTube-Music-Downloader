@@ -86,7 +86,7 @@ Qué puede romperse.
 | 29 | [Escuchar desde la nube, y que lo tuyo sea tuyo](29-escuchar-desde-la-nube.md) | 🟡 Medio | propuesta del usuario **(nuevo)**: T0-T8 | hecho · sin desplegar · *en paralelo por dos sesiones* | 13, 15, 16, 26 |
 | 30 | [La música vuelve sola, y el coche funciona](30-coche-y-vuelta-del-audio.md) | 🟠 Alto | la música no vuelve tras YouTube; fallos en el coche **(nuevo)**: C1-C6, T1-T7 | hecho · sin desplegar | 16 |
 | 31 | [Un Inicio de verdad, y los Ajustes por temas](31-inicio-y-ajustes.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: T1-T5 | hecho · sin desplegar | 24, 29 |
-| 32 | [El DJ](32-dj.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: fases 1-4 | fases 1, 2 y 3 hechas · sin desplegar · 4 medida | 16, 29, 31 |
+| 32 | [El DJ](32-dj.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: fases 1-4 | fases 1, 2 y 3 desplegadas (2.6.0) · 4 medida | 16, 29, 31 |
 | 33 | [Una pantalla para el coche](33-pantalla-de-coche.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · sin desplegar | 30, 31, 32 |
 
 ## Orden recomendado
@@ -239,6 +239,7 @@ login enviaba siempre vacío y se marcaba como completado con un flag persistent
 | 09 | Al modal de descarga de la APK le faltaba su `</div>` de cierre y envolvía al de permisos: en Android anterior al 13 el aviso de permisos de almacenamiento no se veía nunca |
 | 09 | La APK no tenía forma de saber que había una versión nueva: ahora pregunta a `/api/app/version` al arrancar (src/ui/app-update.js) |
 | 09 | Nada actualizaba yt-dlp en el servidor: un temporizador diario lo actualiza y comprueba que sigue extrayendo audio (scripts/servidor/actualizar-yt-dlp.sh) |
+| 32 | YouTube bloquea la conexión de casa desde el 2026-12-23 («confirm you're not a bot») y la comprobación diaria no lo veía: probaba solo con Rick Astley, que sí se dejaba leer. Con la misma versión de yt-dlp, el mismo vídeo se lee desde el VPS: es la conexión, no la versión. La nueva (`scripts/servidor/ytdlp/`) prueba hasta tres vídeos distintos cada día y separa «YouTube bloquea» de «yt-dlp está roto». El bloqueo en sí sigue abierto |
 | 09 | En la APK, el enlace del café abría Buy Me a Coffee dentro de la propia app y el botón atrás ya no volvía: había que cerrarla. Los enlaces externos se abren ahora en el navegador del sistema |
 | 09 | Importar audios del móvil solo mostraba el progreso en la tarjeta de Inicio. Ahora va en la isla o el banner, como las descargas, y se puede cancelar |
 | 08 | Al separar `app.js` en módulos aparecieron trece piezas sin usar que en un único ámbito no se veían: entre ellas, el modal para ordenar las canciones de una lista y sus funciones, que nada abría porque se ordena arrastrando. Se borra el código y ESLint (`no-unused-vars`) lo vigila; el HTML del modal (`#playlistSortModal`) queda huérfano en `index.html` |
