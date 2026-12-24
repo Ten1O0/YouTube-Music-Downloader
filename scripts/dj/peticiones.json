@@ -1,0 +1,670 @@
+{
+ "ajuste": [
+  {
+   "texto": "algo más tranquilo",
+   "bien": {
+    "accion": "poner cambiar_estilo mas_como_esta",
+    "energia": "baja"
+   }
+  },
+  {
+   "texto": "ponme rock en español de los 90",
+   "bien": {
+    "estilo": "rock"
+   }
+  },
+  {
+   "texto": "ponme algo como Extremoduro pero más movido",
+   "bien": {
+    "artistas": [
+     "extremoduro"
+    ],
+    "energia": "alta"
+   }
+  },
+  {
+   "texto": "solo las que tengo descargadas",
+   "bien": {
+    "fuente": "descargadas"
+   }
+  },
+  {
+   "texto": "me voy a correr, dame caña",
+   "bien": {
+    "energia": "alta"
+   }
+  },
+  {
+   "texto": "cambia, esto me aburre",
+   "bien": {
+    "accion": "cambiar_estilo"
+   }
+  },
+  {
+   "texto": "nada de reguetón por favor, algo indie",
+   "bien": {
+    "estilo": "indie",
+    "evitar": [
+     "reg"
+    ]
+   }
+  },
+  {
+   "texto": "música para estudiar sin letra",
+   "bien": {
+    "estilo": "estudi|instrumental|concentra",
+    "energia": "baja media igual",
+    "evitar": []
+   }
+  },
+  {
+   "texto": "rap español tipo Kase.O o Natos y Waor",
+   "bien": {
+    "estilo": "rap",
+    "artistas": [
+     "kase",
+     "natos"
+    ]
+   }
+  },
+  {
+   "texto": "¿qué tiempo hace mañana?",
+   "bien": {
+    "accion": "no_musical"
+   }
+  },
+  {
+   "texto": "flamenquito pa una barbacoa",
+   "bien": {
+    "estilo": "flamen"
+   }
+  },
+  {
+   "texto": "something chill for a rainy sunday",
+   "bien": {
+    "estilo": "chill|rain|relax",
+    "energia": "baja"
+   }
+  },
+  {
+   "texto": "pon a Rosalía",
+   "bien": {
+    "artistas": [
+     "rosal"
+    ]
+   }
+  },
+  {
+   "texto": "quiero escuchar Estopa y Melendi",
+   "bien": {
+    "artistas": [
+     "estopa",
+     "melendi"
+    ]
+   }
+  },
+  {
+   "texto": "música de los 80",
+   "bien": {
+    "estilo": "80|ochenta"
+   }
+  },
+  {
+   "texto": "algo para dormir a la niña",
+   "bien": {
+    "estilo": "dormir|nana|cuna|infantil|niñ|sueño",
+    "energia": "baja"
+   }
+  },
+  {
+   "texto": "otra cosa",
+   "bien": {
+    "accion": "cambiar_estilo"
+   }
+  },
+  {
+   "texto": "siguiente estilo",
+   "bien": {
+    "accion": "cambiar_estilo"
+   }
+  },
+  {
+   "texto": "ponme lo mío, lo que ya tengo guardado",
+   "bien": {
+    "fuente": "mias|descargadas"
+   }
+  },
+  {
+   "texto": "cumbia colombiana de la buena",
+   "bien": {
+    "estilo": "cumbia"
+   }
+  },
+  {
+   "texto": "jazz suave para cenar",
+   "bien": {
+    "estilo": "jazz",
+    "energia": "baja"
+   },
+   "listas": [
+    "Gimnasio",
+    "Para el coche",
+    "Techno 2026",
+    "Cena con amigos",
+    "Canciones de papá"
+   ]
+  },
+  {
+   "texto": "techno duro",
+   "bien": {
+    "estilo": "techno",
+    "energia": "alta"
+   }
+  },
+  {
+   "texto": "canciones para cantar en el coche con amigos",
+   "bien": {
+    "estilo": "cantar|coche|karaoke|viaje|amigos"
+   }
+  },
+  {
+   "texto": "villancicos",
+   "bien": {
+    "estilo": "villancico|navid"
+   }
+  },
+  {
+   "texto": "sube el ritmo",
+   "bien": {
+    "accion": "poner cambiar_estilo mas_como_esta",
+    "energia": "alta"
+   }
+  },
+  {
+   "texto": "que no suene Bad Bunny",
+   "bien": {
+    "accion": "poner cambiar_estilo",
+    "evitar": [
+     "bad bunny"
+    ]
+   }
+  },
+  {
+   "texto": "¿cuánto es doce por nueve?",
+   "bien": {
+    "accion": "no_musical"
+   }
+  },
+  {
+   "texto": "llama a mi madre",
+   "bien": {
+    "accion": "no_musical"
+   }
+  },
+  {
+   "texto": "heavy metal clásico, tipo Iron Maiden",
+   "bien": {
+    "estilo": "heavy|metal",
+    "artistas": [
+     "iron"
+    ]
+   }
+  },
+  {
+   "texto": "estoy triste, ponme algo que me anime",
+   "bien": {
+    "energia": "alta media",
+    "estilo": "anim|alegr|feli|positiv"
+   }
+  },
+  {
+   "texto": "nada de música en inglés, solo en español",
+   "bien": {
+    "evitar": [
+     "ingl"
+    ]
+   }
+  },
+  {
+   "texto": "música clásica, piano sobre todo",
+   "bien": {
+    "estilo": "piano|cl[aá]sica"
+   }
+  },
+  {
+   "texto": "quiero bailar bachata",
+   "bien": {
+    "estilo": "bachata"
+   }
+  },
+  {
+   "texto": "oye DJ pon algo de pon algo de no sé temas así tristes románticos como de ruptura",
+   "bien": {
+    "estilo": "trist|ruptura|rom[aá]nt",
+    "energia": "baja"
+   },
+   "listas": [
+    "Gimnasio",
+    "Para el coche",
+    "Techno 2026",
+    "Cena con amigos",
+    "Canciones de papá"
+   ]
+  },
+  {
+   "texto": "Oye, DJ, pon algo de Nicone, Nicone y las vainas del estilo. Sus temas y otros raperos que sean como yo que sé, Blake y demás.",
+   "bien": {
+    "artistas": [
+     "nicone",
+     "blake"
+    ]
+   },
+   "listas": [
+    "Gimnasio",
+    "Para el coche",
+    "Techno 2026",
+    "Cena con amigos",
+    "Canciones de papá"
+   ]
+  },
+  {
+   "texto": "Oye DJ pon algo así de temas chill plan relajantes del rollo y demás",
+   "bien": {
+    "estilo": "chill|relaj",
+    "energia": "baja"
+   }
+  },
+  {
+   "texto": "Oye, DJ, pon algo de Tecno, pero que tenga así como legaciones de la playlist y demás, cosas que ya sabes.",
+   "bien": {
+    "estilo": "",
+    "fuente": "mias|cualquiera",
+    "lista": "|Techno 2026"
+   }
+  },
+  {
+   "texto": "con algo de techno creo que tenga así como de canciones de la playlist y demás cosas que ya sabes",
+   "bien": {
+    "estilo": "",
+    "fuente": "mias|cualquiera",
+    "lista": "|Techno 2026"
+   }
+  },
+  {
+   "texto": "Oye DJ, no sé, recomiéndame tú algo. lo que tú quieras, te lo dejo en tus manos.",
+   "bien": {
+    "accion": "cambiar_estilo"
+   }
+  },
+  {
+   "texto": "Oye DJ, no sé muy bien qué escuchar. Quiero algo así de más alternativos, tipo Caballo, Noca no Dor, la de Stay With Me. No sé si sabes cuál digo.",
+   "bien": {
+    "cancion": "stay with me",
+    "estilo": "altern|",
+    "artistas": []
+   }
+  },
+  {
+   "texto": "ponme la de gimnasio",
+   "bien": {
+    "lista": "Gimnasio"
+   },
+   "listas": [
+    "Gimnasio",
+    "Para el coche",
+    "Techno 2026",
+    "Cena con amigos",
+    "Canciones de papá"
+   ]
+  },
+  {
+   "texto": "la lista del coche",
+   "bien": {
+    "lista": "Para el coche"
+   },
+   "listas": [
+    "Gimnasio",
+    "Para el coche",
+    "Techno 2026",
+    "Cena con amigos",
+    "Canciones de papá"
+   ]
+  },
+  {
+   "texto": "mis canciones favoritas",
+   "bien": {
+    "fuente": "favoritas"
+   },
+   "listas": [
+    "Gimnasio",
+    "Para el coche",
+    "Techno 2026",
+    "Cena con amigos",
+    "Canciones de papá"
+   ]
+  },
+  {
+   "texto": "las que tengo con corazón pero tranquilas",
+   "bien": {
+    "fuente": "favoritas",
+    "energia": "baja"
+   },
+   "listas": [
+    "Gimnasio",
+    "Para el coche",
+    "Techno 2026",
+    "Cena con amigos",
+    "Canciones de papá"
+   ]
+  },
+  {
+   "texto": "más como esta",
+   "bien": {
+    "accion": "mas_como_esta"
+   }
+  },
+  {
+   "texto": "me encanta esta, pon más así",
+   "bien": {
+    "accion": "mas_como_esta"
+   }
+  },
+  {
+   "texto": "pero más movido",
+   "bien": {
+    "accion": "poner mas_como_esta",
+    "energia": "alta",
+    "estilo": "indie|"
+   },
+   "antes": "algo de indie español"
+  },
+  {
+   "texto": "ponme canciones de esto pa",
+   "bien": {
+    "artistas": [
+     "estopa"
+    ]
+   }
+  },
+  {
+   "texto": "pon La Raja de tu Falda",
+   "bien": {
+    "cancion": "raja de tu falda"
+   }
+  },
+  {
+   "texto": "la canción Flaca de Andrés Calamaro",
+   "bien": {
+    "cancion": "flaca",
+    "artistas": [
+     "calamaro"
+    ]
+   }
+  },
+  {
+   "texto": "techno de mis canciones guardadas",
+   "bien": {
+    "fuente": "mias",
+    "estilo": "techno"
+   },
+   "listas": [
+    "Gimnasio",
+    "Para el coche",
+    "Techno 2026",
+    "Cena con amigos",
+    "Canciones de papá"
+   ]
+  },
+  {
+   "texto": "algo que pueda oír sin conexión, voy en avión",
+   "bien": {
+    "fuente": "descargadas"
+   }
+  },
+  {
+   "texto": "música de fiesta de mi playlist",
+   "bien": {
+    "estilo": "fiesta",
+    "fuente": "mias",
+    "energia": "alta"
+   },
+   "listas": [
+    "Gimnasio",
+    "Para el coche",
+    "Techno 2026",
+    "Cena con amigos",
+    "Canciones de papá"
+   ]
+  }
+ ],
+ "reserva": [
+  {
+   "texto": "ponme salsa de la vieja escuela",
+   "bien": {
+    "estilo": "salsa"
+   }
+  },
+  {
+   "texto": "oye dj eh ponme algo de Vetusta Morla o de Love of Lesbian",
+   "bien": {
+    "artistas": [
+     "vetusta",
+     "lesbian"
+    ]
+   }
+  },
+  {
+   "texto": "quiero algo suave que me duele la cabeza",
+   "bien": {
+    "energia": "baja"
+   }
+  },
+  {
+   "texto": "nada de Maluma ni de reguetón",
+   "bien": {
+    "accion": "poner cambiar_estilo",
+    "evitar": [
+     "maluma",
+     "reg"
+    ]
+   }
+  },
+  {
+   "texto": "sorpréndeme",
+   "bien": {
+    "accion": "cambiar_estilo"
+   }
+  },
+  {
+   "texto": "paso, pon otra cosa",
+   "bien": {
+    "accion": "cambiar_estilo"
+   }
+  },
+  {
+   "texto": "manda un mensaje a Laura",
+   "bien": {
+    "accion": "no_musical"
+   }
+  },
+  {
+   "texto": "¿quién ganó el partido ayer?",
+   "bien": {
+    "accion": "no_musical"
+   }
+  },
+  {
+   "texto": "pon la de Wonderwall",
+   "bien": {
+    "cancion": "wonderwall"
+   }
+  },
+  {
+   "texto": "el tema ese de Bailando de Enrique Iglesias",
+   "bien": {
+    "cancion": "bailando",
+    "artistas": [
+     "enrique"
+    ]
+   }
+  },
+  {
+   "texto": "ponme mis favoritas para bailar",
+   "bien": {
+    "fuente": "favoritas",
+    "energia": "alta"
+   },
+   "listas": [
+    "Trabajo",
+    "Boda"
+   ]
+  },
+  {
+   "texto": "la playlist de la boda",
+   "bien": {
+    "lista": "Boda"
+   },
+   "listas": [
+    "Trabajo",
+    "Boda",
+    "Lluvia"
+   ]
+  },
+  {
+   "texto": "pon la lista lluvia",
+   "bien": {
+    "lista": "Lluvia"
+   },
+   "listas": [
+    "Trabajo",
+    "Boda",
+    "Lluvia"
+   ]
+  },
+  {
+   "texto": "quiero más canciones parecidas a la que está sonando",
+   "bien": {
+    "accion": "mas_como_esta"
+   }
+  },
+  {
+   "texto": "esta me gusta mucho, sigue por ahí",
+   "bien": {
+    "accion": "mas_como_esta"
+   }
+  },
+  {
+   "texto": "y ahora algo más lento",
+   "bien": {
+    "accion": "poner mas_como_esta cambiar_estilo",
+    "energia": "baja"
+   },
+   "antes": "reguetón"
+  },
+  {
+   "texto": "rock pero solo del que tengo descargado",
+   "bien": {
+    "estilo": "rock",
+    "fuente": "descargadas"
+   }
+  },
+  {
+   "texto": "jazz de lo que tengo en mi biblioteca",
+   "bien": {
+    "estilo": "jazz",
+    "fuente": "mias"
+   }
+  },
+  {
+   "texto": "lo-fi para concentrarme en el trabajo",
+   "bien": {
+    "estilo": "lo-?fi",
+    "energia": "baja media igual"
+   },
+   "listas": [
+    "Casa",
+    "Verano"
+   ]
+  },
+  {
+   "texto": "música para limpiar la casa con energía",
+   "bien": {
+    "estilo": "limpiar|energ",
+    "energia": "alta"
+   },
+   "listas": [
+    "Boda",
+    "Verano"
+   ]
+  },
+  {
+   "texto": "algo parecido a C. Tangana pero que no sea él",
+   "bien": {
+    "evitar": [
+     "tangana"
+    ],
+    "artistas": []
+   }
+  },
+  {
+   "texto": "play some sad indie songs",
+   "bien": {
+    "estilo": "indie|sad",
+    "energia": "baja"
+   }
+  },
+  {
+   "texto": "mets du rap français",
+   "bien": {
+    "estilo": "rap"
+   }
+  },
+  {
+   "texto": "etwas zum Tanzen bitte",
+   "bien": {
+    "energia": "alta"
+   }
+  },
+  {
+   "texto": "punk rock de los 2000 tipo Green Day",
+   "bien": {
+    "estilo": "punk",
+    "artistas": [
+     "green day"
+    ]
+   }
+  },
+  {
+   "texto": "coplas de las que le gustan a mi abuela",
+   "bien": {
+    "estilo": "copla"
+   }
+  },
+  {
+   "texto": "ponme disco funk",
+   "bien": {
+    "estilo": "disco|funk"
+   }
+  },
+  {
+   "texto": "oye pon algo de de Los Planetas, no sé, los planetas y gente así",
+   "bien": {
+    "artistas": [
+     "planetas"
+    ]
+   }
+  },
+  {
+   "texto": "música de los setenta en inglés",
+   "bien": {
+    "estilo": "70|setenta"
+   }
+  },
+  {
+   "texto": "lo que tú veas, elige tú",
+   "bien": {
+    "accion": "cambiar_estilo"
+   }
+  }
+ ]
+}

@@ -334,3 +334,9 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
     .dj-mando { width: 46px; }
     .dj-otro { gap: 7px; padding: 0 14px; }
 }
+
+/* La flecha de descargar: solo con lo que suena desde la nube. Cuando el DJ lo
+   recuerda, se enciende para que se sepa de cuál habla */
+.dj-guardar[hidden] { display: none; }
+.dj-guardar[data-aviso] { background-color: var(--accent-gold); color: var(--bg-void); }
+.dj-guardar:disabled { opacity: 0.5; }

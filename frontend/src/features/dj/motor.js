@@ -16,14 +16,21 @@
 
 import { apiBase } from '../../config/env.js';
 import { StorageModule } from '../../core/storage.js';
+import { nombreDe } from '../../core/titles.js';
 import { FavoritesModule } from '../favorites/store.js';
 import { LibraryModule } from '../library/library.js';
+import { suenaDesdeLaNube } from '../nube/modelo.js';
 import { CLAVE_CONTADORES } from '../player/listens.js';
 import { PlayerModule } from '../player/player.js';
 import { ajustesReproduccion } from '../player/settings.js';
+import { getPlaylists } from '../playlists/store.js';
 import { redMovil } from '../radio/red.js';
 import { leerAjustesDj } from './ajustes-dj.js';
-import { bloqueDe, completarBloque, conocer, entenderPeticion, MINIMO_BLOQUE, recordar, siguienteBloque } from './bloques.js';
+import { bloqueDePlan, permitida, vetar } from './atender.js';
+import { consejo } from './consejo.js';
+import { bloqueDe, completarBloque, conocer, MINIMO_BLOQUE, recordar, siguienteBloque } from './bloques.js';
+import { anotar, cerrarAnotacion, preguntar } from './modelo.js';
+import { juntar, leerPeticion, mismoNombre, seguirCon } from './peticion.js';
 
 /** Con estas o menos por delante, entra el siguiente estilo en la cola. */
 const QUEDAN_POCAS = 2;
@@ -43,7 +50,7 @@ export function alCambiarDj(fn) {
 const notificar = () => suscritos.forEach((fn) => { try { fn(estadoDj()); } catch (err) { console.error('[DJ]', err); } });
 
 export function estadoDj() {
-    return { activo: Boolean(e), bloque: e?.bloques[e.actual] ?? null, ocupado: e?.ocupado ?? null, soloMias: e?.soloMias ?? false };
+    return { activo: Boolean(e), bloque: e?.bloques[e.actual] ?? null, ocupado: e?.ocupado ?? null, consejo: e?.consejo ?? null };
 }
 
 async function conectividad() {
@@ -57,10 +64,17 @@ async function conocerTuMusica(conNube) {
         StorageModule.get(CLAVE_CONTADORES).catch(() => null),
         StorageModule.leerEscuchas().catch(() => []),
     ]);
-    return {
-        biblioteca,
-        yo: conocer({ biblioteca, contadores: contadores ?? {}, escuchas, esFavorita: (s) => FavoritesModule.isFavorite(s.videoId), soloDescargadas: !conNube }),
-    };
+    return { biblioteca, contadores: contadores ?? {}, escuchas, yo: null, soloDescargadas: !conNube };
+}
+
+/** Cruza lo que se sabe de tu música, sin lo que has dicho que no quieres. */
+function repensar(yo) {
+    yo.yo = conocer({
+        biblioteca: yo.biblioteca.filter((s) => permitida(s, yo.veto)), contadores: yo.contadores, escuchas: yo.escuchas,
+        esFavorita: (s) => FavoritesModule.isFavorite(s.videoId), soloDescargadas: yo.soloDescargadas,
+    });
+    yo.siguiente = null;
+    return yo;
 }
 
 // ── La nube: mezclas y búsquedas ──
@@ -85,6 +99,23 @@ async function buscarEnLaNube(texto) {
     }
 }
 
+/** La nube, sin lo que no se quiere oír. */
+const nubeDe = (yo) => ({
+    buscar: async (texto) => (await buscarEnLaNube(texto)).filter((c) => permitida(c, yo.veto)),
+    mezcla: async (id) => (await mezclaDe(id)).filter((c) => permitida(c, yo.veto)),
+    estilo: async (texto) => (await estiloEnLaNube(texto)).map((l) => l.filter((c) => permitida(c, yo.veto))),
+});
+
+/** Canciones de un estilo, por listas de YouTube: buscarlo a secas da mezclas de una hora. */
+async function estiloEnLaNube(texto) {
+    try {
+        const res = await fetch(`${apiBase()}/api/dj/estilo?q=${encodeURIComponent(texto)}`);
+        return res.ok ? (await res.json()).listas ?? [] : [];
+    } catch {
+        return [];
+    }
+}
+
 const tope = (promesa, ms, siNo) => Promise.race([promesa, new Promise((ok) => setTimeout(() => ok(siNo), ms))]);
 
 /** Cuántas de las que no tienes: lo elegido en Ajustes, y ninguna sin red o con «Solo las mías». */
@@ -92,7 +123,7 @@ const nuevasAhora = (yo) => (yo.soloMias || !yo.conNube ? 'ninguna' : yo.nuevas)
 
 async function completar(yo, bloque) {
     if (!bloque.semillas?.length || nuevasAhora(yo) === 'ninguna') return bloque;
-    const mezclas = await Promise.all(bloque.semillas.map(mezclaDe));
+    const mezclas = await Promise.all(bloque.semillas.map(nubeDe(yo).mezcla));
     return completarBloque(bloque, mezclas, { biblioteca: yo.biblioteca, sonadas: yo.memoria.sonadas, nuevas: yo.nuevas });
 }
 
@@ -126,6 +157,8 @@ const preparar = (yo) => (yo.siguiente ??= crearSiguiente(yo).catch((err) => { c
 
 /** Sin las que ya han sonado mientras se preparaba (si quedan bastantes) y empezando por una que suene al momento. */
 function repasar(yo, bloque) {
+    // La canción que se ha pedido va la primera, haya sonado o no
+    if (bloque.enOrden) return bloque;
     const frescas = bloque.canciones.filter((s) => !yo.memoria.sonadas.has(idDe(s)));
     const canciones = frescas.length >= MINIMO_BLOQUE ? frescas : [...bloque.canciones];
     // Y que no sea la que está sonando: «Otro estilo» tiene que cambiar la canción
@@ -194,10 +227,10 @@ async function ampliar(yo, bloque) {
 
 async function nuevoDj() {
     const [conNube, { nuevas }] = await Promise.all([conectividad(), leerAjustesDj()]);
-    return {
-        ...(await conocerTuMusica(conNube)), conNube, nuevas, soloMias: false, turno: 0, actual: 0, bloques: [],
+    return repensar({
+        ...(await conocerTuMusica(conNube)), veto: null, anterior: null, deNube: new Set(), consejo: null, conNube, nuevas, soloMias: false, turno: 0, actual: 0, bloques: [],
         memoria: { sonadas: new Set(), artistasPuestos: new Set() }, siguiente: null, encolando: false, ocupado: null,
-    };
+    });
 }
 
 /** Enciende el DJ. Devuelve false si no hay música con la que empezar. */
@@ -214,6 +247,7 @@ export async function ponerDj() {
 export async function otroEstilo() {
     const yo = e;
     if (!yo || yo.ocupado) return;
+    cerrarAnotacion('otro_estilo');
     const encolado = yo.bloques[yo.actual + 1];
     if (encolado) { cambiarA(yo, encolado); return; }
     yo.ocupado = { clave: 'cambio' };
@@ -229,63 +263,90 @@ export async function otroEstilo() {
 
 const bonito = (texto) => texto.trim().replace(/\s+/g, ' ').slice(0, 60);
 
-async function bloqueDePeticion(yo, texto, pedido) {
-    if (pedido.tipo !== 'busqueda') {
-        const b = bloqueDe(pedido.tipo, yo.yo, { ...yo.memoria, artista: pedido.artista })
-            // Todo lo suyo ya ha sonado: se repite antes que decir que no
-            ?? bloqueDe(pedido.tipo, yo.yo, { artista: pedido.artista });
-        if (b) return completar(yo, b);
-        if (!['tranquilo', 'cana', 'descubrir'].includes(pedido.tipo)) return null;
-    }
-    if (!yo.conNube) return null;
-    const resultados = (await buscarEnLaNube(pedido.busqueda ?? texto)).filter((r) => r.duration >= 60 && r.duration <= 600);
-    if (!resultados.length) return null;
-    // De qué partir: las dos primeras. Y con ellas, los propios resultados: a «rock de los 90» ya responden bien
-    const mezclas = await Promise.all(resultados.slice(0, 2).map((r) => mezclaDe(r.id)));
-    const b = completarBloque(
-        { tipo: 'busqueda', dato: { texto: bonito(texto) }, canciones: [], semillas: [] },
-        [resultados.slice(0, 6), ...mezclas],
-        { biblioteca: yo.biblioteca, sonadas: yo.memoria.sonadas, nuevas: 'alguna' },
-    );
-    return b.canciones.length ? b : null;
+/** ¿La petición es solo «lo mío» o «lo descargado»? Entonces vale para todo lo que venga. */
+const esModo = (p) => p.accion === 'poner' && ['mias', 'descargadas'].includes(p.fuente) && !p.lista && !p.estilo && !p.cancion && !p.artistas.length && p.energia === 'igual';
+/** ¿Solo «mis favoritas»? Es uno de los estilos de siempre. */
+const soloFavoritas = (p) => p.fuente === 'favoritas' && !p.lista && !p.estilo && !p.cancion && !p.artistas.length && p.energia === 'igual';
+
+/** Pedir a alguien que se había quitado lo devuelve. */
+function perdonar(yo, plan) {
+    const pedidos = [...plan.artistas, plan.estilo].filter(Boolean);
+    if (!yo.veto || !pedidos.length) return;
+    const sigue = (v) => !pedidos.some((p) => mismoNombre(p, v));
+    yo.veto = { artistas: new Set([...yo.veto.artistas].filter(sigue)), palabras: yo.veto.palabras.filter(sigue) };
+    repensar(yo);
 }
 
+/** Lo que se ha entendido, en marcha. Devuelve el bloque, o { clave } con lo que se le dice al usuario. */
+async function cumplir(yo, plan, listas) {
+    if (plan.accion === 'no_musical') return { clave: 'noMusical' };
+    perdonar(yo, plan);
+    if (plan.evitar.length) {
+        yo.veto = await vetar(plan.evitar, yo, { buscar: buscarEnLaNube, mezcla: mezclaDe, estilo: estiloEnLaNube });
+        repensar(yo);
+    }
+    if (plan.nuevas) yo.soloMias = false;
+    if (esModo(plan)) {
+        yo.soloMias = true;
+        if (plan.fuente === 'descargadas') yo.soloDescargadas = true;
+        repensar(yo);
+        const bloque = await crearSiguiente(yo);
+        return bloque ? { bloque, clave: 'soloMias' } : { clave: 'sinMusica' };
+    }
+    if (plan.accion === 'cambiar_estilo') {
+        // Si la nube tarda, uno de lo tuyo
+        const bloque = await tope(crearSiguiente(yo), ESPERA_MS, null) ?? elegirSiguiente({ ...yo, soloMias: true });
+        return bloque ? { bloque } : { clave: 'sinMusica' };
+    }
+    if (soloFavoritas(plan)) {
+        const bloque = bloqueDe('favoritas', yo.yo, yo.memoria) ?? bloqueDe('favoritas', yo.yo);
+        return bloque ? { bloque } : { clave: 'pocas' };
+    }
+    const bloque = await bloqueDePlan(plan, yo, { listas, nube: nubeDe(yo), suena: PlayerModule.cancionActual() });
+    if (bloque?.canciones.length) return { bloque: await completar(yo, bloque) };
+    const pideNube = plan.estilo || plan.cancion || plan.artistas.length || plan.nuevas;
+    if (!yo.conNube && pideNube) return { clave: 'sinRed' };
+    return { clave: plan.fuente === 'cualquiera' && !plan.lista && pideNube && !plan.nuevas ? 'nada' : 'pocas' };
+}
+
+const RESULTADO = { nada: 'nada', pocas: 'pocas', sinRed: 'sin_red', sinMusica: 'pocas', noMusical: 'no_musical' };
+
 /**
- * Una petición, escrita o de un botón. Devuelve null si se ha podido poner, o
- * la clave de lo que se le dice al usuario (textos-dj.js) si no.
+ * Una petición: escrita, hablada o de un botón (`origen`: 'texto', 'voz' o
+ * 'boton'). Devuelve null si se ha podido poner, o la clave de lo que se le dice
+ * al usuario (textos-dj.js) si no. Las de los botones no se anotan: siempre son
+ * las mismas.
  */
-export async function pedirAlDj(texto) {
+export async function pedirAlDj(texto, { origen = 'texto' } = {}) {
     const encendido = Boolean(e);
     const yo = e ?? await nuevoDj();
     if (yo.ocupado) return null;
-    // La conexión puede haber cambiado desde que se encendió
-    yo.conNube = await conectividad();
-    const pedido = entenderPeticion(texto, yo.yo);
-    if (!pedido) return null;
-    if (pedido.tipo === 'soloMias') {
-        yo.soloMias = true;
-        yo.siguiente = null;
-        const bloque = await crearSiguiente(yo);
-        if (!bloque) return 'sinMusica';
-        if (encendido && e === yo) cambiarA(yo, bloque); else empezarCon(yo, bloque);
-        notificar();
-        return 'soloMias';
-    }
-    yo.ocupado = { clave: 'buscando', texto: bonito(texto) };
+    if (!leerPeticion(texto)) return null;
+    yo.ocupado = { clave: 'pensando', texto: bonito(texto) };
     if (encendido) notificar();
-    let bloque = null;
-    try { bloque = await bloqueDePeticion(yo, texto, pedido); } catch (err) { console.warn('[DJ]', err); }
+    let hecho = { clave: 'nada' };
+    try {
+        // La conexión puede haber cambiado desde que se encendió
+        const [conNube, listas] = await Promise.all([conectividad(), getPlaylists()]);
+        yo.conNube = conNube;
+        const leida = leerPeticion(texto, { artistas: yo.yo.artistas.map((a) => a.nombre), canciones: yo.yo.canciones.map((s) => nombreDe(s).titulo), listas: listas.map((l) => l.name) });
+        const ficha = leida.resto && conNube ? await preguntar(leida) : null;
+        const entendido = juntar(leida, ficha);
+        const plan = leida.sigue ? seguirCon(yo.anterior, entendido) : entendido;
+        hecho = await cumplir(yo, plan, listas);
+        if (hecho.bloque && plan.accion === 'poner') yo.anterior = plan;
+        if (origen !== 'boton') anotar({ texto, origen, plan, via: !leida.resto ? 'reglas' : ficha ? 'modelo' : 'sin_modelo', resultado: hecho.bloque ? 'puesto' : RESULTADO[hecho.clave] });
+    } catch (err) {
+        console.warn('[DJ]', err);
+    }
     yo.ocupado = null;
     if (encendido && e !== yo) return null;
-    if (!bloque) {
-        if (encendido) notificar();
-        if (!yo.conNube && ['busqueda', 'descubrir'].includes(pedido.tipo)) return 'sinRed';
-        return pedido.tipo === 'busqueda' ? 'nada' : 'pocas';
+    if (hecho.bloque) {
+        yo.siguiente = null;
+        if (encendido) cambiarA(yo, hecho.bloque); else empezarCon(yo, hecho.bloque);
     }
-    yo.siguiente = null;
-    if (encendido) cambiarA(yo, bloque); else empezarCon(yo, bloque);
-    notificar();
-    return null;
+    if (e) notificar();
+    return hecho.clave ?? null;
 }
 
 export function apagarDj() {
@@ -303,6 +364,11 @@ document.addEventListener('cancion-nueva', (ev) => {
     // Hacia atrás o hacia delante: el estilo de la que suena. Una puesta con «a continuación» no lo cambia
     const i = e.bloques.findLastIndex((b) => b.canciones.some((s) => idDe(s) === id));
     if (i >= 0) e.actual = i;
+    e.consejo = null;
+    if (suenaDesdeLaNube(ev.detail) && !e.deNube.has(id)) {
+        e.deNube.add(id);
+        e.consejo = consejo(e.deNube.size, { laTienes: e.biblioteca.some((s) => s.videoId === id) });
+    }
     notificar();
     // El siguiente estilo se va preparando mientras suena este
     if (e.actual === e.bloques.length - 1) preparar(e);

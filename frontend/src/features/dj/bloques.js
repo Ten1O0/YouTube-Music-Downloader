@@ -13,7 +13,6 @@
  * completa el bloque con canciones que no tienes (radio, GET /api/radio).
  */
 
-import { normalizarArtista } from '../../core/titles.js';
 import { claveEscucha } from '../player/listens.js';
 import { claveArtista, elegir, juntarMezclas } from '../radio/pick.js';
 
@@ -86,7 +85,7 @@ export function conocer({ biblioteca = [], contadores = {}, escuchas = [], esFav
 }
 
 /** Las que no han sonado hace nada en el DJ, sin repetir artista dos veces seguidas. */
-function surtido(canciones, { sonadas, n = POR_BLOQUE, porArtista = 2 }) {
+export function surtido(canciones, { sonadas, n = POR_BLOQUE, porArtista = 2 }) {
     const cuenta = new Map();
     const libres = canciones.filter((s) => !sonadas.has(idDe(s)));
     const elegidas = [];
@@ -178,6 +177,14 @@ const FABRICA = {
     cana: (yo, o) => porVolumen(yo, o, 'cana'),
 };
 
+/** La mitad que suena más fuerte, o más suave, de unas canciones. Con pocas medidas, todas. Pura. */
+export function conEnergia(canciones, energia) {
+    const medidas = canciones.filter((s) => Number.isFinite(s.loudness?.lufs)).sort((a, b) => a.loudness.lufs - b.loudness.lufs);
+    if (energia === 'igual' || !energia || medidas.length < 6) return canciones;
+    const mitad = Math.ceil(medidas.length / 2);
+    return energia === 'baja' ? medidas.slice(0, mitad) : medidas.slice(-mitad);
+}
+
 function porVolumen(yo, { sonadas, azar }, tipo) {
     const medidas = yo.canciones.filter((s) => Number.isFinite(s.loudness?.lufs)).sort((a, b) => a.loudness.lufs - b.loudness.lufs);
     if (medidas.length < 8) return null;
@@ -244,8 +251,8 @@ export function completarBloque(bloque, mezclas, { biblioteca = [], sonadas = ne
     const canciones = [...base, ...elegidas];
     // Sin casi nada parecido, mejor el bloque como estaba
     if (canciones.length < MINIMO_BLOQUE && bloque.canciones.length >= canciones.length) return bloque;
-    // La primera, una que suene ya
-    const i = canciones.findIndex((s) => !s.nube);
+    // La primera, una que suene ya (salvo que se haya pedido una en concreto)
+    const i = bloque.enOrden ? 0 : canciones.findIndex((s) => !s.nube);
     if (i > 0) canciones.unshift(...canciones.splice(i, 1));
     return { ...bloque, canciones };
 }
@@ -256,42 +263,4 @@ export function recordar({ sonadas, artistasPuestos }, bloque, cuantas = Infinit
     const memoria = [...new Set([...sonadas, ...bloque.canciones.map(idDe)])].slice(-tope);
     const artistas = bloque.dato?.clave ? [...artistasPuestos, bloque.dato.clave].slice(-8) : [...artistasPuestos];
     return { sonadas: new Set(memoria), artistasPuestos: new Set(artistas) };
-}
-
-// ── Peticiones, sin IA (la fase 3 cambia solo esta función) ──
-
-const LLANO = (t) => normalizarArtista(t).replace(/[«»"'“”¿?¡!.,;:()]/g, ' ').replace(/\s+/g, ' ').trim();
-
-/** Palabras que piden algo que el DJ ya sabe hacer con lo tuyo, en los seis idiomas. */
-const REGLAS = [
-    ['soloMias', /\b(solo|only|nur|seulement|so|apenas)\b.*\b(mias?|mis|mine|my|meine|mes|miennes|minhas)\b|只.*我/],
-    ['tranquilo', /\b(tranquil\w*|calmad\w*|relajad\w*|relax\w*|suave\w*|chill|calm\w*|quiet|mellow|ruhig\w*|entspann\w*|calme\w*|doux|douce|calmo|calma|sossegad\w*)\b|安静|轻松|舒缓/],
-    ['cana', /\b(cana|marcha|energi\w*|fuerte|movid\w*|animad\w*|upbeat|energetic|louder|power|schneller|kraft\w*|energie\w*|energique|peche|agitad\w*|animado)\b|动感|有劲|嗨/],
-    ['descubrir', /\b(nuev[oa]s?|descubr\w*|no conozc\w*|new(?= (?:music|songs?|stuff|ones?)\b|$)|discover\w*|neues?|entdeck\w*|nouve\w*|decouv\w*|nov[oa]s?|descobr\w*)\b|新歌|发现/],
-    ['favoritas', /\b(favorit\w*|favourit\w*|lieblings\w*|prefere\w*)\b|收藏|最爱/],
-    ['olvidadas', /\b(olvidad\w*|hace tiempo|antigu\w* mias|forgotten|long time|vergessen\w*|oublie\w*|esquecid\w*)\b|很久/],
-];
-const RELLENO = /^(?:(?:oye|dj|hey|ponme|pon|quiero|me apetece|escuchar|oir|algo|de|del|musica|canciones|un poco|play|put on|i want|some|something|music|songs|by|spiel|mach|musik|von|etwas|mets|joue|je veux|de la|du|musique|toca|quero|ouvir|musicas?|la|el|los|las)\s+)+/;
-
-/**
- * Qué se pide: { tipo } si el DJ sabe hacerlo con lo tuyo, { tipo: 'artista',
- * artista } si nombra a uno de tu biblioteca, o { tipo: 'busqueda', busqueda }
- * para todo lo demás. Pura.
- */
-export function entenderPeticion(texto, yo) {
-    const llano = LLANO(texto);
-    if (!llano) return null;
-    const limpio = llano.replace(RELLENO, '').trim() || llano;
-    // El artista gana a las palabras sueltas: «Los Suaves» no pide algo suave.
-    // El de nombre más largo, y entero: «ana» no está en «manana»
-    const nombrado = (yo?.artistas ?? [])
-        .filter((a) => a.clave.length >= 2 && ` ${llano} `.includes(` ${LLANO(a.clave)} `))
-        .sort((a, b) => b.clave.length - a.clave.length)[0];
-    if (nombrado) return { tipo: 'artista', artista: nombrado.clave };
-    // Una frase con más miga («rock tranquilo de los 90») se busca tal cual
-    if (limpio.split(' ').length <= 4) {
-        const regla = REGLAS.find(([, re]) => re.test(llano));
-        if (regla) return { tipo: regla[0] };
-    }
-    return { tipo: 'busqueda', busqueda: limpio };
 }

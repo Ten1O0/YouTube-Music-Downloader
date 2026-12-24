@@ -257,7 +257,7 @@ export async function guardar(song) {
         if (nueva) {
             // Ya con su audio en la biblioteca, y la portada elegida si la tenía. La
             // marca a false (no basta con quitarla: el reproductor fusiona con la de antes)
-            const guardada = { ...nueva, desdeNube: false, ...(song.portada ? { portada: song.portada } : {}) };
+            const guardada = { ...nueva, desdeNube: false, nube: false, ...(song.portada ? { portada: song.portada } : {}) };
             PlayerModule.actualizarCancion(song.src, guardada);
             avisar(textoTuyo('guardada'));
             return alDia();

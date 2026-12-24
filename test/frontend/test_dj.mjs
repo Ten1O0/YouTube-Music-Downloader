@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import * as B from '../../frontend/src/features/dj/bloques.js';
 import { aspectoDe } from '../../frontend/src/features/dj/aspecto.js';
 import { DJ_POR_DEFECTO, NUEVAS, sanearAjustesDj } from '../../frontend/src/features/dj/ajustes-dj.js';
-import { PETICIONES } from '../../frontend/src/features/dj/peticiones.js';
 import { TEXTOS_DJ, textoDj } from '../../frontend/src/features/dj/textos-dj.js';
 import { leer } from './fuentes.mjs';
 
@@ -139,32 +138,6 @@ describe('completar con la nube', () => {
     });
 });
 
-describe('las peticiones', () => {
-    const y = yo();
-    const casos = [
-        ['ponme algo más tranquilo', { tipo: 'tranquilo' }],
-        ['con más caña!', { tipo: 'cana' }],
-        ['something calmer', { tipo: 'tranquilo' }],
-        ['etwas neues', { tipo: 'descubrir' }],
-        ['来点新歌', { tipo: 'descubrir' }],
-        ['solo las mías', { tipo: 'soloMias' }],
-        ['Quiero escuchar a ROSALIA', { tipo: 'artista', artista: 'rosalia' }],
-        ['los suaves', { tipo: 'artista', artista: 'los suaves' }],
-        ['para mañana', { tipo: 'busqueda', busqueda: 'para manana' }],
-        ['ponme rock de los 90', { tipo: 'busqueda', busqueda: 'rock de los 90' }],
-        ['new york', { tipo: 'busqueda', busqueda: 'new york' }],
-    ];
-    for (const [texto, esperado] of casos) test(`«${texto}»`, () => assert.deepEqual(B.entenderPeticion(texto, y), esperado));
-
-    test('vacía o solo signos: nada', () => {
-        assert.equal(B.entenderPeticion('  ¿? ', y), null);
-    });
-
-    test('los botones de un toque se entienden como lo que dicen', () => {
-        for (const [tipo, texto] of Object.entries(PETICIONES)) assert.equal(B.entenderPeticion(texto, y).tipo, tipo);
-    });
-});
-
 describe('lo que se ve y lo que dice', () => {
     test('en los seis idiomas, con las mismas claves, los mismos huecos y ninguna vacía', () => {
         assert.deepEqual(Object.keys(TEXTOS_DJ).sort(), ['de', 'en', 'es', 'fr', 'pt', 'zh']);
@@ -181,7 +154,7 @@ describe('lo que se ve y lo que dice', () => {
 
     test('cada estilo tiene nombre, frase y una luz que existe en la hoja de estilos', () => {
         const luz = leer('frontend/src/features/dj/luz.css');
-        for (const tipo of new Set([...B.TURNO, 'tranquilo', 'cana', 'mezcla', 'busqueda'])) {
+        for (const tipo of new Set([...B.TURNO, 'tranquilo', 'cana', 'mezcla', 'busqueda', 'cancion', 'comoEsta', 'tuyas', 'tuyasDe', 'tuyasSin'])) {
             assert.ok(TEXTOS_DJ.es[`d_${tipo}`], tipo);
             const tramos = tipo === 'hora' ? ['manana', 'tarde', 'noche', 'madrugada'] : [null];
             for (const tramo of tramos) {

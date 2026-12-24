@@ -11,10 +11,10 @@
 
 export const RESPONSABLE = 'Dan Narita';
 export const CORREO = 'remusdannarita@gmail.com';
-export const ACTUALIZADA = '2026-10-08';
+export const ACTUALIZADA = '2026-12-24';
 
 /** Plazos de conservación, en días. */
-export const PLAZOS = { eventos: 90, registros: 30, lapidas: 90, papelera: 30 };
+export const PLAZOS = { eventos: 90, peticiones: 90, registros: 30, lapidas: 90, papelera: 30 };
 
 export const IDIOMAS = ['es', 'en'];
 export const NOMBRES_IDIOMA = { es: 'Español', en: 'English' };
@@ -25,7 +25,7 @@ export const TEXTOS = {
     es: {
         titulo_pagina: 'Privacidad — Music Downloader',
         titulo: 'Política de privacidad',
-        actualizada: 'Actualizada el 8 de octubre de 2026',
+        actualizada: 'Actualizada el 24 de diciembre de 2026',
         volver: 'Volver a la app',
         idioma: 'Idioma',
         resumen: 'En corto: la app funciona sin cuenta y entonces tus cosas se quedan en tu dispositivo. Si inicias sesión con Google, guardamos lo justo para sincronizar tus dispositivos. Sin publicidad, sin analítica y sin vender ni ceder nada a nadie. Puedes borrarlo todo desde la app cuando quieras.',
@@ -36,6 +36,7 @@ export const TEXTOS = {
             ['Si usas la app sin cuenta', [
                 'Tu biblioteca, tus listas, tus favoritos, tu historial y tus ajustes se guardan solo en tu dispositivo (en el almacenamiento del navegador o de la app) y no salen de él.',
                 'Para buscar y descargar canciones, el servidor recibe lo que pides (el enlace o el texto de la búsqueda) y baja el audio de YouTube. Guarda un registro de cada descarga (el título y el id del vídeo, la fecha y si terminó bien) para ver el uso y los fallos, sin relacionarlo contigo.',
+                'Cuando le escribes o le hablas al DJ, el servidor guarda el texto de lo que pides y lo que entendió, para mejorar cómo te entiende. Va sin tu cuenta, tu IP ni tu dispositivo, y se tapan los correos y los números de teléfono. Aun así, no le digas nada privado.',
                 'Como cualquier web, el servidor anota en sus registros técnicos la dirección IP de cada petición, para su funcionamiento y su seguridad.',
             ]],
             ['Si inicias sesión con Google', [
@@ -53,6 +54,7 @@ export const TEXTOS = {
             ['Cuánto tiempo', [
                 'Los datos de tu cuenta, hasta que la borres.',
                 `El registro de descargas, ${PLAZOS.eventos} días; después se borra solo.`,
+                `Lo que se le pide al DJ, ${PLAZOS.peticiones} días como mucho.`,
                 `Los registros técnicos del servidor (con la IP), ${PLAZOS.registros} días.`,
                 `Lo que quitas de tu biblioteca o de tus listas se puede recuperar durante ${PLAZOS.papelera} días desde «Tus datos», y a los ${PLAZOS.lapidas} días desaparece del todo del servidor.`,
             ]],
@@ -75,7 +77,7 @@ export const TEXTOS = {
     en: {
         titulo_pagina: 'Privacy — Music Downloader',
         titulo: 'Privacy policy',
-        actualizada: 'Updated on 8 October 2026',
+        actualizada: 'Updated on 24 December 2026',
         volver: 'Back to the app',
         idioma: 'Language',
         resumen: 'In short: the app works without an account, and then your things stay on your device. If you sign in with Google, we keep just what is needed to sync your devices. No ads, no analytics, and nothing is sold or handed over to anyone. You can delete it all from the app whenever you want.',
@@ -86,6 +88,7 @@ export const TEXTOS = {
             ['If you use the app without an account', [
                 'Your library, playlists, favourites, history and settings are stored only on your device (in the browser or app storage) and never leave it.',
                 'To search for and download songs, the server receives what you ask for (the link or the search text) and gets the audio from YouTube. It keeps a log of each download (the video title and id, the date and whether it finished) to see usage and errors, without linking it to you.',
+                'When you write or speak to the DJ, the server keeps the text of your request and what it understood, to get better at understanding you. It is stored without your account, IP address or device, and email addresses and phone numbers are masked. Even so, do not tell it anything private.',
                 'Like any website, the server writes the IP address of each request to its technical logs, to keep it running and secure.',
             ]],
             ['If you sign in with Google', [
@@ -103,6 +106,7 @@ export const TEXTOS = {
             ['For how long', [
                 'Your account data, until you delete it.',
                 `The download log, ${PLAZOS.eventos} days; after that it is deleted automatically.`,
+                `What people ask the DJ for, ${PLAZOS.peticiones} days at most.`,
                 `The server technical logs (with the IP address), ${PLAZOS.registros} days.`,
                 `What you remove from your library or playlists can be recovered for ${PLAZOS.papelera} days from «Your data», and after ${PLAZOS.lapidas} days it is gone from the server for good.`,
             ]],

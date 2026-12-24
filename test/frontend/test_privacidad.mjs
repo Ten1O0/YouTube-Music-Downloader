@@ -16,6 +16,7 @@ describe('lo que dice, el código lo cumple', () => {
         assert.equal(PLAZOS.eventos, constante('DIAS_EVENTOS'));
         assert.equal(PLAZOS.lapidas, constante('DIAS_LAPIDAS'));
         assert.equal(PLAZOS.papelera, constante('DIAS_PAPELERA'));
+        assert.match(leer('backend/dj.py'), new RegExp(`^DIAS_PETICIONES = ${PLAZOS.peticiones}\\b`, 'm'));
     });
 
     test('«Borrar mi cuenta» existe: el botón en Ajustes y su ruta', () => {

@@ -5038,7 +5038,7 @@ test('172 · sin conexión, una de la nube avisa y salta: se para tras 3 seguida
 });
 
 // ============================================================
-// 173-181 · Inicio, Ajustes, DJ y pantalla de coche (planes 31, 32 y 33)
+// 173-183 · Inicio, Ajustes, DJ y pantalla de coche (planes 31, 32 y 33)
 // ============================================================
 
 /**
@@ -5177,6 +5177,75 @@ test('176 · al DJ se le pide algo, con un botón o escrito; lo que no puede, lo
     await pedirle('jazz para cenar');
     await expect(page.locator('.aviso-flotante')).toContainText('Sin conexión');
     await expect(dj.locator('.dj-titulo')).toHaveText('Más tranquilo');
+});
+
+test('182 · el DJ entiende una frase larga con el modelo, y «mi lista», «más como esta» o «quita a…» sin él', async ({ page }) => {
+    await conMusica(page);
+    const preguntas = [];
+    const anotadas = [];
+    await page.route('**/api/dj/entender', (r) => {
+        preguntas.push(r.request().postDataJSON());
+        return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ficha: { accion: 'poner', estilo: '', cancion: 'Nueva 3', artistas: [], evitar: [] } }) });
+    });
+    await page.route('**/api/dj/registro', (r) => { anotadas.push(r.request().postDataJSON()); return r.fulfill({ status: 204 }); });
+    await page.route('**/api/search', (r) => r.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({ results: [{ id: 'djnueva0003', title: 'Otro 3 - Nueva 3', channel: 'Otro 3', duration: 200 }] }),
+    }));
+    await page.locator('.ini-dj-poner').click();
+    const dj = page.locator('#djVista');
+    const pedirle = async (texto) => { await page.fill('#djPedir', texto); await page.press('#djPedir', 'Enter'); };
+
+    await pedirle('la lista del coche');
+    await expect(dj.locator('.dj-titulo')).toHaveText('Para el coche');
+    await expect(dj.locator('.dj-dice')).toContainText('tu lista «Para el coche»');
+    await pedirle('quita a Bruma y a Norte');
+    await expect(dj.locator('.dj-cancion-artista')).toHaveText(/Cala|Duna/);
+    await pedirle('más como esta');
+    await expect(dj.locator('.dj-titulo')).toContainText('Más como');
+    await pedirle('llama a mi madre');
+    await expect(page.locator('.aviso-flotante')).toContainText('Eso no lo sé hacer');
+    expect(preguntas).toEqual([]);
+
+    await pedirle('oye DJ, no sé, ponme la de Nueva 3, no sé si sabes cuál digo');
+    await expect(dj.locator('.dj-titulo')).toHaveText('Nueva 3');
+    expect(preguntas).toEqual([{ texto: 'ponme la de Nueva 3', pistas: [] }]);
+    // Suena desde la nube: se puede descargar desde aquí
+    await expect(dj.locator('[data-dj="guardar"]')).toBeVisible();
+    // Cada una se apunta cuando llega la siguiente, y sin nada de quién la pide
+    await expect.poll(() => anotadas.length).toBe(4);
+    expect(anotadas.map((a) => [a.via, a.resultado, a.despues])).toEqual([['reglas', 'puesto', 'pidio_otra'], ['reglas', 'puesto', 'pidio_otra'], ['reglas', 'puesto', 'pidio_otra'], ['reglas', 'no_musical', 'pidio_otra']]);
+    expect(Object.keys(anotadas[0]).sort()).toEqual(['despues', 'origen', 'plan', 'resultado', 'texto', 'via']);
+});
+
+test('183 · con lo que no tienes, el DJ enseña la flecha de descargar, lo recuerda alguna vez y se descarga desde ahí', async ({ page }) => {
+    await conMusica(page);
+    await page.route('**/api/dj/registro', (r) => r.fulfill({ status: 204 }));
+    await page.route('**/api/dj/entender', (r) => r.fulfill({ status: 503 }));
+    await page.route('**/api/dj/estilo?**', (r) => r.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({ listas: [Array.from({ length: 8 }, (_, i) => ({ id: `parecida${String(i + 1).padStart(3, '0')}`, title: `Grupo ${i + 1} - Parecida ${i + 1}`, channel: `Canal ${i + 1}`, duration: 200 }))] }),
+    }));
+    await page.locator('.ini-dj-poner').click();
+    const dj = page.locator('#djVista');
+    // Con una tuya no hay nada que descargar
+    await expect(dj.locator('[data-dj="guardar"]')).toBeHidden();
+    // Sin modelo (503), la frase se busca como se dijo
+    await page.fill('#djPedir', 'ponme jazz para una barbacoa');
+    await page.press('#djPedir', 'Enter');
+    await expect(dj.locator('.dj-titulo')).toHaveText('Jazz para una barbacoa');
+    await expect(dj.locator('[data-dj="guardar"]')).toBeVisible();
+    await expect(dj.locator('.dj-dice')).toContainText('Me has pedido');
+    await suenaDeVerdad(page);
+    // Con la segunda de la nube lo dice, y la flecha se enciende
+    await dj.locator('[data-dj="siguiente"]').click();
+    await expect(dj.locator('.dj-dice')).toContainText('Descárgala con la flecha', { timeout: 15_000 });
+    await expect(dj.locator('[data-dj="guardar"]')).toHaveAttribute('data-aviso', '');
+    await suenaDeVerdad(page);
+    await page.evaluate(() => { document.getElementById('mainAudio').loop = true; document.getElementById('deckAudio').loop = true; });
+    await dj.locator('[data-dj="guardar"]').click();
+    await expect(page.locator('#libraryCount')).toContainText('13', { timeout: 15_000 });
+    await expect(dj.locator('[data-dj="guardar"]')).toBeHidden();
 });
 
 test('177 · «Tus datos» desde la biblioteca abre su panel, y atrás vuelve a la biblioteca', async ({ page }) => {

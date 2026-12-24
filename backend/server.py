@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from functools import wraps
 from pathlib import Path
 from urllib.parse import urlparse
+import urllib.request
 from flask import Flask, request, jsonify, send_file, Response
 from flask_cors import CORS
 from flask_limiter import Limiter
@@ -45,6 +46,7 @@ except ImportError:
 
 # Database module
 import database as db
+import dj as dj_mod
 import importar
 import lotes as lotes_mod
 import pico as pico_mod
@@ -412,6 +414,8 @@ def start_sweeper():
                     eventos = db.purgar_eventos()
                     if eventos:
                         app.logger.info(f"Barrido: {eventos} eventos de descarga de más de {db.DIAS_EVENTOS} días borrados")
+                    # Lo que se le pidió al DJ (plan 32), igual
+                    registro_dj.purgar(datetime.now())
             except Exception:
                 # `except Exception` deliberado: si este hilo muere, la fuga de
                 # memoria y de disco vuelve en silencio. Es la excepción a la
@@ -1033,11 +1037,11 @@ RADIO_LIMITE = "20 per minute"
 RADIO_TIMEOUT = 60
 
 
-def _leer_mezcla(url):
-    """Los vídeos de una mezcla RD, con el mismo comando que el selector de listas."""
+def _leer_mezcla(url, hasta=MAX_CANCIONES_RADIO):
+    """Los vídeos de una mezcla RD (o de una lista, para el DJ), con el mismo comando que el selector de listas."""
     try:
         resultado = subprocess.run(  # noqa: S603 — lista de argumentos, sin shell; la URL la construye radio.py
-            build_playlist_cmd(url, 'RD', hasta=MAX_CANCIONES_RADIO), capture_output=True, text=True,
+            build_playlist_cmd(url, 'RD', hasta=hasta), capture_output=True, text=True,
             timeout=RADIO_TIMEOUT, encoding='utf-8', errors='replace',
         )
     except (subprocess.TimeoutExpired, OSError) as e:
@@ -1065,6 +1069,82 @@ def radio_candidatas():
         return jsonify({'error': 'No se pudo leer la mezcla de YouTube'}), 502
     except pico_mod.YoutubeLimita as e:
         return respuesta_de_pico(e)
+
+
+# ========================================
+# El DJ entiende lo que se le pide (plan 32, fase 2)
+# ========================================
+#
+# El modelo va aparte, en un llama-server de la misma máquina al que solo llega
+# este servicio. Sin DJ_MODELO_URL no hay modelo: la ruta contesta 503 y la app
+# sigue con sus reglas. La lógica está en dj.py.
+#
+# Lo que se pide queda en DATA_DIR/dj/peticiones-AAAA-MM.txt, sin decir de quién
+# es, para revisarlo cada cierto tiempo (scripts/dj/revisar.py).
+
+DJ_LIMITE = "12 per minute;120 per hour"
+DJ_MODELO_URL = os.environ.get('DJ_MODELO_URL', '').rstrip('/')
+
+
+def _preguntar_al_modelo(cuerpo, espera):
+    if not DJ_MODELO_URL.startswith(('http://', 'https://')):
+        raise dj_mod.ModeloNoDisponible('sin modelo')
+    peticion = urllib.request.Request(  # noqa: S310 - la dirección es de la configuración, no del cliente
+        f'{DJ_MODELO_URL}/v1/chat/completions', json.dumps(cuerpo).encode(), {'Content-Type': 'application/json'})
+    with urllib.request.urlopen(peticion, timeout=espera) as respuesta:  # noqa: S310 - ídem
+        return json.load(respuesta)
+
+
+interprete_dj = dj_mod.Interprete(_preguntar_al_modelo)
+registro_dj = dj_mod.Registro(os.path.join(db.DATA_DIR, 'dj'))
+
+
+@app.route('/api/dj/entender', methods=['POST'])
+@limiter.limit(DJ_LIMITE)
+def dj_entender():
+    """La ficha de una petición al DJ: { texto, pistas? } -> { ficha }."""
+    datos = request.get_json(silent=True)
+    if not isinstance(datos, dict):
+        return jsonify({'error': NO_DATA_ERROR}), 400
+    try:
+        return jsonify({'ficha': interprete_dj.entender(datos.get('texto'), datos.get('pistas'))})
+    except dj_mod.PeticionNoValida as e:
+        return jsonify({'error': str(e)}), 400
+    except dj_mod.ModeloNoDisponible as e:
+        # El motivo, sin la petición
+        app.logger.info(f'DJ: el modelo no está disponible ({e})')
+        return jsonify({'error': 'El DJ no puede pensar ahora mismo'}), 503
+
+
+estilos_dj = dj_mod.Estilos(_leer_mezcla)
+
+
+@app.route('/api/dj/estilo', methods=['GET'])
+@limiter.limit(DJ_LIMITE)
+def dj_estilo():
+    """Canciones de un estilo (`q`), por listas: { listas: [[candidata…]…] }."""
+    try:
+        return jsonify({'listas': estilos_dj.listas(request.args.get('q', ''))})
+    except dj_mod.PeticionNoValida as e:
+        return jsonify({'error': str(e)}), 400
+    except radio_mod.MezclaNoDisponible:
+        return jsonify({'error': 'No se pudo buscar en YouTube'}), 502
+    except pico_mod.YoutubeLimita as e:
+        return respuesta_de_pico(e)
+
+
+@app.route('/api/dj/registro', methods=['POST'])
+@limiter.limit(DJ_LIMITE)
+def dj_registro():
+    """Apunta cómo fue una petición, resuelta o no por el modelo. Sin cuenta, IP ni dispositivo."""
+    try:
+        registro_dj.apuntar(request.get_json(silent=True), datetime.now())
+    except dj_mod.PeticionNoValida as e:
+        return jsonify({'error': str(e)}), 400
+    except OSError:
+        app.logger.exception('DJ: no se pudo apuntar la petición')
+        return jsonify({'error': 'No se pudo apuntar'}), 500
+    return '', 204
 
 
 @app.route('/api/progress/<download_id>', methods=['GET'])
