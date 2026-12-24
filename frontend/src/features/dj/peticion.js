@@ -25,7 +25,8 @@ const pegado = (t) => palabras(t).join('');
 
 // ── Lo que se dice sin querer decir nada ──
 
-const AL_EMPEZAR = /^(?:(?:oye|hey|hola|eh+|ey|bueno|vale|a ver|mira|dj|d\.? ?j\.?|por favor|mmm+|ehm*)(?![\p{L}\p{N}])[\s,.:;!¡]*)+/u;
+// Con el micrófono, «oye DJ» llega a veces como «o Dj» o «baby Jake»
+const AL_EMPEZAR = /^(?:(?:baby jake|oye jake|(?:o|hoy)(?= d\.? ?j)|oye|hey|hola|eh+|ey|bueno|vale|a ver|mira|dj|d\.? ?j\.?|por favor|mmm+|ehm*)(?![\p{L}\p{N}])[\s,.:;!¡]*)+/u;
 const SUELTAS = /(?<![\p{L}\p{N}])(?:no se muy bien que (?:escuchar|poner)|no se si sabes (?:cual|lo que) (?:te )?digo|yo que se|no se|o sea|en plan|del rollo|plan|y demas|cosas que ya sabes|ya sabes|y (?:las |los )?(?:cosas|vainas|movidas|gente|temas|grupos) (?:asi|(?:de ese|del|por el) (?:estilo|palo|rollo))|por el estilo|del estilo(?! de)|por favor|porfa(?:vor)?|please|bitte|s'il te plait|mmm+|ehm+)(?![\p{L}\p{N}])[\s,.]*/gu;
 const REPETIDO = /(?<![\p{L}\p{N}])([\p{L}\p{N}]+(?:\s+[\p{L}\p{N}]+){0,3})(?:[\s,.…]+\1(?![\p{L}\p{N}]))+/gu;
 

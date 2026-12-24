@@ -21,7 +21,10 @@ import { guardarDesdeLaNube } from '../nube/puente.js';
 import { PlayerModule } from '../player/player.js';
 import { claveArtista } from '../radio/pick.js';
 import { aspectoDe } from './aspecto.js';
+import { puedeOir, SVG_MICRO } from './micro.js';
+import { escucharPeticion } from './microfono.js';
 import { alCambiarDj, estadoDj, otroEstilo, pedirAlDj, ponerDj } from './motor.js';
+import { NoOigo } from './oir.js';
 import { chipsDelDj, PETICIONES } from './peticiones.js';
 import { textoDj } from './textos-dj.js';
 import './luz.css';
@@ -102,10 +105,14 @@ function montar() {
         <footer class="dj-pie">
             <div class="dj-chips"></div>
             <button type="button" class="dj-escribir" data-dj="escribir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></svg></button>
-            <form class="dj-pedir"><input type="text" id="djPedir" maxlength="80" autocomplete="off" enterkeyhint="send"><button type="submit" class="dj-enviar">${SVG.enviar}</button></form>
+            <div class="dj-abajo">
+                <form class="dj-pedir"><input type="text" id="djPedir" placeholder=" " maxlength="80" autocomplete="off" enterkeyhint="send"><button type="submit" class="dj-enviar">${SVG.enviar}</button></form>
+                <button type="button" class="dj-hablar" data-dj="hablar">${SVG_MICRO}<span class="dj-hablar-texto"></span></button>
+            </div>
         </footer>`.toString();
     document.querySelector('.app-layout').append(vista);
     vista.addEventListener('click', alTocar);
+    $('.dj-hablar').hidden = !puedeOir();
     $('.dj-pedir').addEventListener('submit', (ev) => {
         ev.preventDefault();
         const campo = $('#djPedir');
@@ -132,9 +139,10 @@ function montar() {
 function pintarTextos() {
     if (!vista) return;
     vista.setAttribute('aria-label', textoDj('dj'));
-    const nombres = { cerrar: i18n.t('pq_close'), ajustes: textoDj('ajustes'), favorita: i18n.t('t_favorite'), guardar: textoDj('guardar'), anterior: i18n.t('t_prev'), siguiente: i18n.t('t_next'), escribir: textoDj('pide') };
+    const nombres = { cerrar: i18n.t('pq_close'), ajustes: textoDj('ajustes'), favorita: i18n.t('t_favorite'), guardar: textoDj('guardar'), anterior: i18n.t('t_prev'), siguiente: i18n.t('t_next'), escribir: textoDj('pide'), hablar: textoDj('hablar') };
     for (const [k, t] of Object.entries(nombres)) $(`[data-dj="${k}"]`)?.setAttribute('aria-label', t);
     $('.dj-otro-texto').textContent = textoDj('otroEstilo');
+    $('.dj-hablar-texto').textContent = textoDj('hablale');
     $('.dj-despues-titulo').textContent = textoDj('despues');
     $('.dj-chips').innerHTML = chipsDelDj().toString();
     $('#djPedir').placeholder = textoDj('pide');
@@ -198,6 +206,26 @@ async function pedir(texto, origen = 'texto') {
     if (clave) avisar(textoDj(clave, { texto }), { duracion: 3500 });
 }
 
+/**
+ * Pedir hablando. La música calla mientras se escucha y, si lo pedido no la
+ * cambia, sigue donde estaba.
+ */
+export async function hablarle() {
+    if (!navigator.onLine) { avisar(textoDj('oirSinRed'), { duracion: 3500 }); return; }
+    const sonaba = !PlayerModule.tiempo().parado;
+    if (sonaba) PlayerModule.pause();
+    try {
+        const hecho = await escucharPeticion(async (texto) => ({ texto, clave: await pedirAlDj(texto, { origen: 'voz' }) }));
+        if (hecho?.clave) avisar(textoDj(hecho.clave, hecho), { duracion: 4500 });
+        if (hecho && !abierta && estadoDj().activo) await abrirDj();
+    } catch (err) {
+        if (!(err instanceof NoOigo)) throw err;
+        avisar(textoDj(err.clave), { duracion: 4500 });
+    } finally {
+        if (sonaba && PlayerModule.tiempo().parado) PlayerModule.resume();
+    }
+}
+
 /** Descarga la que suena desde la nube: pasa a ser tuya, sin cortar la música. */
 async function guardarLaQueSuena() {
     const song = PlayerModule.cancionActual();
@@ -218,6 +246,7 @@ function alTocar(ev) {
     else if (accion === 'anterior') PlayerModule.prev();
     else if (accion === 'siguiente') PlayerModule.next();
     else if (accion === 'otro') otroEstilo();
+    else if (accion === 'hablar') hablarle();
     else if (accion === 'escribir') { vista.setAttribute('data-escribiendo', ''); $('#djPedir').focus(); }
     else if (accion === 'favorita') {
         const song = PlayerModule.cancionActual();

@@ -38,6 +38,8 @@ Search for a song or paste a YouTube link, download it as M4A or MP3 and listen 
 - Offline. In the browser songs are stored on the device (IndexedDB); on Android they go to `Documents/YTMusic/`, where any other player can open them too.
 - A complete player: drag-to-reorder queue, shuffle and repeat, synced lyrics (from LRCLIB), lock-screen controls and a ⋮ menu for every song.
 - **Radio mode**: when the queue ends, or from any song, similar music keeps playing, spread across many artists of the same style. Upcoming songs are prepared in advance, and one tap saves the one you like.
+- **DJ**: plays your music style by style and takes requests, typed or spoken (“some 90s rock”, “songs from my gym playlist”). Simple requests are understood on the device; the rest, and speech, by two small models on the server ([LFM3 1.7B](https://docs.liquid.ai/lfm/help/model-license) and [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) by NVIDIA, CC BY 4.0). Recordings are never stored.
+- In the car: a screen with large buttons for Android head units and phones in landscape, plus Bluetooth and Android Auto.
 - Sound options: gapless or crossfade, volume normalisation, a visualiser, and a background that takes on the colours of the cover art.
 
 **Organise**
@@ -241,6 +243,7 @@ gunicorn --workers 1 --threads 32 --timeout 120 \
 - Pass `X-Forwarded-For` and `X-Forwarded-Proto` from the proxy; the server uses them to rate-limit by real client IP.
 - The server sends `X-Accel-Buffering: no` for `/api/progress/stream/`, which nginx honours; with another proxy, turn off buffering for that path, or progress only shows up at the end.
 - `scripts/servidor/` has the systemd timers used in production: a daily `yt-dlp` update that checks it still extracts audio, and an hourly check of followed playlists. Adjust their paths and host to your server before installing them.
+- The DJ's models are optional and live in `scripts/servidor/dj/`: two Docker services with no internet access. The app finds them through `DJ_MODELO_URL` and `DJ_OIDO_URL`; without them, typed requests still work with the built-in rules. The proxy must send `Permissions-Policy: microphone=(self)`.
 
 To avoid drawing YouTube's attention, downloads are capped at 200 songs per hour per IP address (per account for batch downloads) and 1,000 per hour for the whole server. If YouTube starts asking the server to prove it isn't a bot, new downloads pause for 10 minutes.
 

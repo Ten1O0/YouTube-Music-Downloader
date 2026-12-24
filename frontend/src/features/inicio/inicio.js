@@ -19,6 +19,7 @@ import { contarCanciones, i18n } from '../../i18n/language-manager.js';
 import { NavigationModule } from '../../ui/navigation.js';
 import { PRIORIDAD, tarea } from '../../ui/tareas.js';
 import { deLaNube } from '../dj/bloques.js';
+import { puedeOir, SVG_MICRO } from '../dj/micro.js';
 import { chipsDelDj } from '../dj/peticiones.js';
 import { downloadFromUrl } from '../download/download.js';
 import { FavoritesModule } from '../favorites/store.js';
@@ -118,7 +119,8 @@ const tarjetaDj = () => html`<section class="ini-dj" id="inicioDj" data-forma="b
     <div class="dj-luz" aria-hidden="true"></div>
     <div class="ini-dj-arriba"><div class="ini-dj-textos"><h2 class="ini-dj-titulo">${textoDj('dj')}</h2><p class="ini-dj-dice">${textoDj('presenta')}</p></div>
         <button type="button" class="ini-dj-poner" data-dj-abrir aria-label="${textoDj('poner')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
-    <div class="ini-dj-chips">${chipsDelDj()}</div></section>`;
+    <div class="ini-dj-abajo"><button type="button" class="ini-dj-hablar" data-dj-hablar aria-label="${textoDj('hablar')}" ${puedeOir() ? '' : 'hidden'}>${SVG_MICRO}<span>${textoDj('hablale')}</span></button>
+        <div class="ini-dj-chips">${chipsDelDj()}</div></div></section>`;
 
 const vacio = () => html`<section class="ini-vacio"><h2>${textoInicio('vacioT')}</h2><p>${textoInicio('vacioD')}</p>
     <button type="button" class="pl-action-btn primary" data-ver="anadirView">${textoInicio('vacioBoton')}</button></section>`;
@@ -249,6 +251,11 @@ async function abrirElDj(peticion = null) {
     }
 }
 
+async function hablarConElDj() {
+    dj ??= await conectarDj();
+    await dj.hablarle();
+}
+
 async function conectarDj() {
     const [pantalla, motor] = await Promise.all([cargarDj(), import('../dj/motor.js')]);
     motor.alCambiarDj(pintarTarjetaDj);
@@ -264,6 +271,7 @@ function alTocar(e) {
     else if (ver) NavigationModule.switchView(ver);
     else if (pedir) abrirElDj(pedir);
     else if ('djAbrir' in el.dataset) abrirElDj();
+    else if ('djHablar' in el.dataset) hablarConElDj();
     else if (de && visto[de]) {
         const cola = visto[de];
         PlayerModule.play(cola[Number(i)], [...cola], Number(i));

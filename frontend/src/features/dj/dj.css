@@ -253,7 +253,11 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
     scrollbar-width: none;
 }
 
+.dj-abajo { display: flex; align-items: center; gap: 10px; }
+
 .dj-pedir {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     height: 54px;
@@ -287,10 +291,36 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
     height: 44px;
     border: 0;
     border-radius: 50%;
-    background: var(--accent-gold);
-    color: #14160f;
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--text-primary);
     cursor: pointer;
 }
+
+/* Enviar solo sale con algo escrito: lo demás del tiempo, el botón que cuenta es el micrófono */
+.dj-pedir input:placeholder-shown + .dj-enviar { display: none; }
+
+.dj-hablar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--accent-gold);
+    color: var(--bg-void);
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.dj-hablar[hidden], .dj-hablar-texto { display: none; }
+.dj-hablar svg { width: 30px; height: 30px; }
 
 .dj-enviar svg { width: 21px; height: 21px; }
 
@@ -321,7 +351,9 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
     .dj-otro { margin-left: 14px; }
     .dj-pie { align-items: center; }
     .dj-chips { max-width: 100%; }
-    .dj-pedir { width: min(620px, 100%); }
+    .dj-abajo { width: min(720px, 100%); }
+    .dj-hablar { padding: 0 26px 0 20px; }
+    .dj-hablar-texto { display: inline; }
 }
 
 @media (prefers-reduced-motion: reduce) {

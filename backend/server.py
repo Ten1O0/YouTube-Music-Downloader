@@ -49,6 +49,7 @@ import database as db
 import dj as dj_mod
 import importar
 import lotes as lotes_mod
+import oido as oido_mod
 import pico as pico_mod
 import radio as radio_mod
 from listas_youtube import ListaNoDisponible, MAX_CANCIONES_AL_SEGUIR, leer_lista, leer_salida, lista_de
@@ -1114,6 +1115,40 @@ def dj_entender():
         # El motivo, sin la petición
         app.logger.info(f'DJ: el modelo no está disponible ({e})')
         return jsonify({'error': 'El DJ no puede pensar ahora mismo'}), 503
+
+
+# El micrófono (fase 3). Parakeet va en otro servicio de la misma máquina, sin
+# salida a internet. Sin DJ_OIDO_URL, la app dice que ahora no puede oír. El
+# audio no se guarda ni se apunta: lo que queda en el registro es el texto.
+DJ_OIDO_URL = os.environ.get('DJ_OIDO_URL', '').rstrip('/')
+
+
+def _preguntar_al_oido(pcm, espera):
+    if not DJ_OIDO_URL.startswith(('http://', 'https://')):
+        raise oido_mod.OidoNoDisponible('sin oído')
+    peticion = urllib.request.Request(  # noqa: S310 - la dirección es de la configuración, no del cliente
+        f'{DJ_OIDO_URL}/oir', pcm, {'Content-Type': 'application/octet-stream'})
+    with urllib.request.urlopen(peticion, timeout=espera) as respuesta:  # noqa: S310 - ídem
+        return json.load(respuesta).get('texto')
+
+
+oido_dj = oido_mod.Oido(_preguntar_al_oido, lambda audio: oido_mod.a_pcm(audio, FFMPEG_PATH))
+
+
+@app.route('/api/dj/oir', methods=['POST'])
+@limiter.limit(DJ_LIMITE)
+def dj_oir():
+    """Lo que dice una grabación: { audio (base64) } -> { texto }, vacío si no se entiende nada."""
+    datos = request.get_json(silent=True)
+    if not isinstance(datos, dict):
+        return jsonify({'error': NO_DATA_ERROR}), 400
+    try:
+        return jsonify({'texto': oido_dj.oir(datos.get('audio'))})
+    except oido_mod.AudioNoValido as e:
+        return jsonify({'error': str(e)}), 400
+    except oido_mod.OidoNoDisponible as e:
+        app.logger.info(f'DJ: el oído no está disponible ({e})')
+        return jsonify({'error': 'El DJ no puede oír ahora mismo'}), 503
 
 
 estilos_dj = dj_mod.Estilos(_leer_mezcla)

@@ -85,6 +85,13 @@ describe('de la nube', () => {
         assert.equal(ids(await pon({ cancion: 'Noca no Dor' }))[0], 'n0');
     });
 
+    test('antes la original que un remix o la letra, salvo que se pida', async () => {
+        const nube = nubeCon({ busca: [r('l', 'Canal', 'Flaca (lyrics)'), r('x', 'Otro', 'Flaca tik tok remix'), r('o', 'Calamaro', 'Flaca')] });
+        assert.equal(ids(await pon({ cancion: 'Flaca' }, { nube }))[0], 'o');
+        assert.equal(ids(await pon({ cancion: 'Flaca remix' }, { nube: nubeCon({ busca: [r('o', 'Calamaro', 'Flaca'), r('x', 'Otro', 'Flaca remix')] }) }))[0], 'x');
+        assert.equal(ids(await pon({ cancion: 'Flaca' }, { nube: nubeCon({ busca: [r('l', 'Canal', 'Flaca (lyrics)')] }) }))[0], 'l');
+    });
+
     test('si la canción es tuya, no se busca', async () => {
         const nube = nubeCon();
         const b = await pon({ cancion: 'Tema 7' }, { nube });

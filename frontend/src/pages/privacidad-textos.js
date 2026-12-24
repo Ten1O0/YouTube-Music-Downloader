@@ -36,6 +36,7 @@ export const TEXTOS = {
             ['Si usas la app sin cuenta', [
                 'Tu biblioteca, tus listas, tus favoritos, tu historial y tus ajustes se guardan solo en tu dispositivo (en el almacenamiento del navegador o de la app) y no salen de él.',
                 'Para buscar y descargar canciones, el servidor recibe lo que pides (el enlace o el texto de la búsqueda) y baja el audio de YouTube. Guarda un registro de cada descarga (el título y el id del vídeo, la fecha y si terminó bien) para ver el uso y los fallos, sin relacionarlo contigo.',
+                'Si le hablas al DJ, el micrófono se enciende solo mientras ves «Te escucho». La grabación, de 18 segundos como mucho, va a nuestro servidor, que la convierte en texto allí mismo y la descarta en el acto: no se guarda ni pasa por ninguna otra empresa.',
                 'Cuando le escribes o le hablas al DJ, el servidor guarda el texto de lo que pides y lo que entendió, para mejorar cómo te entiende. Va sin tu cuenta, tu IP ni tu dispositivo, y se tapan los correos y los números de teléfono. Aun así, no le digas nada privado.',
                 'Como cualquier web, el servidor anota en sus registros técnicos la dirección IP de cada petición, para su funcionamiento y su seguridad.',
             ]],
@@ -88,6 +89,7 @@ export const TEXTOS = {
             ['If you use the app without an account', [
                 'Your library, playlists, favourites, history and settings are stored only on your device (in the browser or app storage) and never leave it.',
                 'To search for and download songs, the server receives what you ask for (the link or the search text) and gets the audio from YouTube. It keeps a log of each download (the video title and id, the date and whether it finished) to see usage and errors, without linking it to you.',
+                'If you speak to the DJ, the microphone is on only while you see “I’m listening”. The recording, 18 seconds at most, goes to our server, which turns it into text right there and discards it immediately: it is not stored and does not go through any other company.',
                 'When you write or speak to the DJ, the server keeps the text of your request and what it understood, to get better at understanding you. It is stored without your account, IP address or device, and email addresses and phone numbers are masked. Even so, do not tell it anything private.',
                 'Like any website, the server writes the IP address of each request to its technical logs, to keep it running and secure.',
             ]],

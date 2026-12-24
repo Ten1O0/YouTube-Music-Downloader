@@ -5248,6 +5248,98 @@ test('183 · con lo que no tienes, el DJ enseña la flecha de descargar, lo recu
     await expect(dj.locator('[data-dj="guardar"]')).toBeHidden();
 });
 
+/** Un micrófono de mentira: `hablar` segundos de voz y silencio. Sin él, o con el permiso negado, `falla`. */
+const conMicrofono = (page, { hablar = 1.2, falla = '' } = {}) => page.addInitScript(([segundos, error]) => {
+    globalThis.microfonos = [];
+    navigator.mediaDevices.getUserMedia = async () => {
+        if (error) throw new DOMException('no', error);
+        const ctx = new AudioContext();
+        const tono = new OscillatorNode(ctx, { frequency: 900 });
+        const nivel = new GainNode(ctx, { gain: 0 });
+        nivel.gain.setValueAtTime(0.4, ctx.currentTime + 0.4);
+        nivel.gain.setValueAtTime(0, ctx.currentTime + 0.4 + segundos);
+        const salida = ctx.createMediaStreamDestination();
+        tono.connect(nivel).connect(salida);
+        tono.start();
+        globalThis.microfonos.push(salida.stream.getTracks()[0]);
+        return salida.stream;
+    };
+}, [hablar, falla]);
+const sinMicrosAbiertos = (page) => expect.poll(() => page.evaluate(() => globalThis.microfonos.every((m) => m.readyState === 'ended'))).toBe(true);
+
+test('184 · al DJ se le habla: calla la música, escucha, para solo y hace lo que se le dice', async ({ page }) => {
+    await conMicrofono(page);
+    await conMusica(page);
+    const mandado = [];
+    let dice = 'Oye DJ, no sé, ponme algo de Bruma';
+    await page.route('**/api/dj/oir', async (r) => { mandado.push(r.request().postDataJSON().audio); await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ texto: dice }) }); });
+    const notas = [];
+    await page.route('**/api/dj/registro', (r) => { notas.push(r.request().postDataJSON()); return r.fulfill({ status: 204 }); });
+    const oido = page.locator('#djOido');
+    const dj = page.locator('#djVista');
+
+    // Desde Inicio, con el DJ apagado
+    await page.locator('.ini-dj-hablar').click();
+    await expect(oido).toContainText('Te escucho');
+    await expect(dj.locator('.dj-titulo')).toHaveText('En la onda de Bruma', { timeout: 15_000 });
+    await expect(oido).toBeHidden();
+    await suenaDeVerdad(page);
+    await sinMicrosAbiertos(page);
+    expect(mandado[0].startsWith('GkXf')).toBe(true);       // webm, en base64
+
+    // Dentro del DJ: mientras escucha no suena nada, y «Listo» lo manda ya
+    dice = 'ponme mis favoritas';
+    await dj.locator('[data-dj="hablar"]').click();
+    await expect(oido).toContainText('Te escucho');
+    expect(await page.evaluate(() => [...document.querySelectorAll('audio')].every((a) => a.paused))).toBe(true);
+    await page.waitForTimeout(900);
+    await oido.locator('[data-oido="listo"]').click();
+    await expect(dj.locator('.dj-titulo')).toHaveText('De tus favoritas');
+    await suenaDeVerdad(page);
+    expect(notas.find((n) => n.texto.includes('Bruma'))?.origen).toBe('voz');
+
+    // Atrás: del DJ a Inicio, sin pasos de más
+    await page.goBack();
+    await expect(dj).toBeHidden();
+    await expect(page.locator('#homeView')).toBeVisible();
+    await suenaDeVerdad(page);
+});
+
+test('185 · hablarle al DJ se puede dejar a medias, y si no se puede lo dice; la música sigue', async ({ page }) => {
+    await conMicrofono(page, { hablar: 30 });
+    await conMusica(page);
+    let mandado = 0;
+    await page.route('**/api/dj/oir', (r) => { mandado++; return r.fulfill({ status: 503 }); });
+    await page.locator('.ini-dj-poner').click();
+    const dj = page.locator('#djVista');
+    const oido = page.locator('#djOido');
+    await suenaDeVerdad(page);
+    const estilo = await dj.locator('.dj-titulo').textContent();
+
+    for (const dejarlo of [() => oido.locator('[data-oido="cerrar"]').click(), () => page.goBack()]) {
+        await dj.locator('[data-dj="hablar"]').click();
+        await expect(oido).toContainText('Te escucho');
+        await dejarlo();
+        await expect(oido).toBeHidden();
+        await expect(dj).toBeVisible();
+        await suenaDeVerdad(page);
+        await sinMicrosAbiertos(page);
+    }
+    expect(mandado).toBe(0);
+
+    await dj.locator('[data-dj="hablar"]').click();
+    await expect(oido).toContainText('Te escucho');
+    await page.waitForTimeout(700);
+    await oido.locator('[data-oido="listo"]').click();
+    await expect(page.locator('.aviso-flotante')).toContainText('no puedo oírte');
+    await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; });
+    await dj.locator('[data-dj="hablar"]').click();
+    await expect(page.locator('.aviso-flotante')).toContainText('permite el micrófono');
+    await expect(oido).toBeHidden();
+    await expect(dj.locator('.dj-titulo')).toHaveText(estilo);
+    await suenaDeVerdad(page);
+});
+
 test('177 · «Tus datos» desde la biblioteca abre su panel, y atrás vuelve a la biblioteca', async ({ page }) => {
     await abrirApp(page);
     await irA(page, 'libraryView');
@@ -5266,7 +5358,7 @@ for (const [nombre, viewport] of [['coche', { width: 800, height: 480 }], ['coch
             await page.locator('.ini-dj-poner').click();
             await expect(page.locator('#djVista')).toBeVisible();
             await page.waitForTimeout(900);
-            for (const [sel, minimo] of [['[data-dj="play"]', 60], ['[data-dj="siguiente"]', 46], ['[data-dj="anterior"]', 46], ['[data-dj="otro"]', 50], [viewport.height <= 480 ? '[data-dj="escribir"]' : '.dj-pedir', 46]]) {
+            for (const [sel, minimo] of [['[data-dj="play"]', 60], ['[data-dj="siguiente"]', 46], ['[data-dj="anterior"]', 46], ['[data-dj="otro"]', 50], [viewport.height <= 480 ? '[data-dj="escribir"]' : '.dj-pedir', 46], ['[data-dj="hablar"]', 58]]) {
                 const c = await page.locator(`#djVista ${sel}`).boundingBox();
                 expect(Math.min(c.width, c.height), sel).toBeGreaterThanOrEqual(minimo);
                 expect(c.x, sel).toBeGreaterThanOrEqual(0);

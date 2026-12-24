@@ -220,8 +220,9 @@ export const NavigationModule = (() => {
             return true;
         }
 
-        // Después, las capas sin ventana (la selección múltiple, el DJ, un panel de Ajustes)
-        for (const capa of capas) {
+        // Después, las capas sin ventana (la selección múltiple, el DJ, un panel de Ajustes):
+        // la última en llegar va encima (la de escuchar, sobre la del DJ)
+        for (const capa of [...capas].reverse()) {
             if (capa.abierta()) { capa.cerrar(); if (capa.id) olvidarOverlay(capa.id); return true; }
         }
 

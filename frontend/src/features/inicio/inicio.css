@@ -142,7 +142,29 @@
     scrollbar-width: none;
 }
 
-.ini-dj-chips { gap: 8px; margin-inline: -20px; padding-inline: 20px; }
+.ini-dj-abajo { display: flex; align-items: center; gap: 10px; margin-right: -20px; }
+.ini-dj-chips { flex: 1; min-width: 0; gap: 8px; padding-right: 20px; }
+
+/* Hablarle: el botón que más se ve de la tarjeta, junto al de ponerlo */
+.ini-dj-hablar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 20px 0 16px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--accent-gold);
+    color: var(--bg-void);
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.ini-dj-hablar[hidden] { display: none; }
+.ini-dj-hablar svg { width: 24px; height: 24px; }
 
 /* ── Secciones ── */
 .ini-seccion {

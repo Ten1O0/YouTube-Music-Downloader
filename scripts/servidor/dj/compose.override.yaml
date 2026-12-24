@@ -1,0 +1,83 @@
+# El DJ de music (plan 32): el modelo que entiende las peticiones y el que oye.
+#
+# Docker lo suma solo a compose.yaml, que no se toca: para quitar el DJ basta con
+# borrar este archivo y repetir `docker compose up -d --remove-orphans`.
+#
+# «dj» es una red interna sin salida a internet, solo con la app y estos dos. Sin
+# puertos publicados. Con menos prioridad de procesador que la app (cpu_shares).
+services:
+  app:
+    environment:
+      DJ_MODELO_URL: http://modelo:8080
+      DJ_OIDO_URL: http://oido:8081
+    networks: [dj]
+
+  modelo:
+    image: ghcr.io/ggml-org/llama.cpp@sha256:51eedc876589a6ac3f0d99b62aa37a538250801c3045e9fdf344cd3c3bdd63fe   # b13681
+    restart: unless-stopped
+    user: "10003:10003"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    environment:
+      HOME: /tmp
+    command: ["-m", "/modelos/lfm3-1.7b.gguf", "-t", "6", "-c", "4096", "-np", "1", "--reasoning-budget", "0", "--no-webui", "--host", "0.0.0.0", "--port", "8080"]
+    mem_limit: 3g
+    memswap_limit: 3g
+    cpus: "6.0"
+    cpu_shares: 256
+    pids_limit: 128
+    volumes:
+      - /srv/appdata/public/music/modelos:/modelos:ro
+    networks: [dj]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 3s
+
+  oido:
+    image: music-oido:1.0.0
+    build:
+      context: ./oido                    # servicio.py; el modelo va en un volumen, no en la imagen
+      network: host                      # como en la app: el DNS de la red por defecto está bloqueado
+      dockerfile_inline: |
+        FROM python:3.12.16-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+        ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+        RUN pip install --only-binary=:all: numpy==2.5.5 sherpa-onnx==2.0.4
+        COPY servicio.py /app/servicio.py
+        USER 10003:10003
+        CMD ["python", "/app/servicio.py"]
+    restart: unless-stopped
+    user: "10003:10003"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    environment:
+      MODELO: /modelo
+      HILOS: "6"
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    cpus: "6.0"
+    cpu_shares: 256
+    pids_limit: 128
+    volumes:
+      - /srv/appdata/public/music/modelos/parakeet:/modelo:ro
+    networks: [dj]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/salud', timeout=4)"]
+      interval: 60s
+      timeout: 6s
+      retries: 3
+      start_period: 60s
+      start_interval: 3s
+
+networks:
+  dj:
+    internal: true

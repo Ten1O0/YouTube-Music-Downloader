@@ -137,6 +137,9 @@
 :root[data-coche] .ini-dj-arriba { flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; }
 :root[data-coche] .ini-dj-textos { flex: none; max-width: 100%; }
 :root[data-coche] .ini-dj-chips { display: none; }
+:root[data-coche] .ini-dj-abajo { position: absolute; left: 18px; bottom: 20px; margin: 0; }
+:root[data-coche] .ini-dj-hablar { min-height: var(--c); padding: 0 24px 0 18px; font-size: 1.02rem; }
+:root[data-coche] .ini-dj-hablar svg { width: 27px; height: 27px; }
 
 :root[data-coche] .ini-dj-titulo {
     display: -webkit-box;
@@ -513,11 +516,16 @@
 :root[data-coche] .dj-chips { flex: 1; margin: 0; padding: 0; }
 :root[data-coche] .dj-chip { min-height: var(--c); padding: 0 20px; font-size: 0.98rem; }
 
-/* Escribir va tras un botón; el del micrófono irá en este sitio */
-:root[data-coche] .dj-escribir { flex: none; display: grid; place-items: center; width: var(--c); height: var(--c); border-radius: 50%; background-color: var(--accent-gold); color: var(--bg-void); cursor: pointer; }
+/* Hablar es lo principal; escribir va tras un botón discreto */
+:root[data-coche] .dj-escribir { flex: none; display: grid; place-items: center; width: var(--c); height: var(--c); border-radius: 50%; background-color: rgba(255, 255, 255, 0.12); color: var(--text-primary); cursor: pointer; }
 :root[data-coche] .dj-escribir svg { width: 28px; height: 28px; }
 :root[data-coche] .dj-vista:not([data-escribiendo]) .dj-pedir,
-:root[data-coche] .dj-vista[data-escribiendo] :is(.dj-chips, .dj-escribir) { display: none; }
+:root[data-coche] .dj-vista[data-escribiendo] :is(.dj-chips, .dj-escribir, .dj-hablar) { display: none; }
+:root[data-coche] .dj-abajo { flex: none; width: auto; }
+:root[data-coche] .dj-vista[data-escribiendo] .dj-abajo { flex: 1; }
+:root[data-coche] .dj-hablar { height: calc(var(--c) + 6px); padding: 0 28px 0 22px; font-size: 1.1rem; }
+:root[data-coche] .dj-hablar[hidden] { display: none; }
+:root[data-coche] .dj-hablar-texto { display: inline; }
 :root[data-coche] .dj-pedir { flex: 1; width: auto; height: calc(var(--c) + 2px); padding-right: 0; }
 :root[data-coche] .dj-pedir input { font-size: 1.08rem; }
 :root[data-coche] .dj-enviar { width: var(--c); height: var(--c); }

@@ -2,6 +2,55 @@
   "url": "https://music.dannarita.com/download",
   "historial": [
     {
+      "versionCode": 25,
+      "versionName": "2.6.0",
+      "fecha": "2026-12-24",
+      "novedades": {
+        "es": [
+          "Nuevo DJ: pone tu música por estilos y entiende lo que le pides, por escrito o hablándole",
+          "Nuevo Inicio, con tus listas y canciones por descubrir. Descargar está ahora en «Añadir»",
+          "Los ajustes se abren con el engranaje y van por apartados; ahí está también el idioma",
+          "En el coche: pantalla propia con botones grandes, y conexión mejorada por Bluetooth y Android Auto",
+          "La música vuelve sola cuando acaba el vídeo o el audio de otra app"
+        ],
+        "en": [
+          "New DJ: it plays your music style by style and takes requests, typed or spoken",
+          "New Home, with your playlists and songs to discover. Downloading is now under “Add”",
+          "Settings open from the gear icon and are split into sections; the language is there too",
+          "In the car: its own screen with large buttons, and better Bluetooth and Android Auto connections",
+          "Your music comes back by itself when a video or audio from another app ends"
+        ],
+        "fr": [
+          "Nouveau DJ : il passe ta musique par styles et comprend tes demandes, écrites ou parlées",
+          "Nouvel accueil, avec tes playlists et des découvertes. Télécharger se trouve dans « Ajouter »",
+          "Les réglages s’ouvrent avec l’engrenage, par sections ; la langue s’y trouve aussi",
+          "En voiture : un écran à grands boutons, et de meilleures connexions Bluetooth et Android Auto",
+          "La musique reprend toute seule quand le son d’une autre appli se termine"
+        ],
+        "de": [
+          "Neuer DJ: Er spielt deine Musik nach Stilen und versteht Wünsche, getippt oder gesprochen",
+          "Neue Startseite mit Playlists und Entdeckungen. Herunterladen ist jetzt unter „Hinzufügen“",
+          "Die Einstellungen öffnen sich über das Zahnrad, nach Bereichen; dort ist auch die Sprache",
+          "Im Auto: Ansicht mit großen Tasten, bessere Verbindung über Bluetooth und Android Auto",
+          "Die Musik läuft von selbst weiter, wenn der Ton einer anderen App endet"
+        ],
+        "pt": [
+          "Novo DJ: toca a sua música por estilos e entende os seus pedidos, escritos ou falados",
+          "Novo Início, com as suas playlists e músicas para descobrir. Baixar agora fica em «Adicionar»",
+          "As configurações abrem pela engrenagem e estão divididas em seções; o idioma também está lá",
+          "No carro: tela própria com botões grandes e conexão melhor por Bluetooth e Android Auto",
+          "A música volta sozinha quando acaba o vídeo ou o áudio de outro app"
+        ],
+        "zh": [
+          "全新 DJ：按风格播放你的音乐，打字或点按“说话”按钮说出来，它都能听懂",
+          "全新首页：你的歌单、最近播放和值得发现的歌曲。下载功能现在在“添加”里",
+          "设置改由齿轮图标打开，并按类别分开；语言也在那里",
+          "车载：专属大按钮界面，蓝牙和 Android Auto 连接更稳定",
+          "其他应用的视频或音频结束后，音乐会自动继续播放"
+        ]
+      }
+    },
+    {
       "versionCode": 24,
       "versionName": "2.5.1",
       "fecha": "2026-12-22",

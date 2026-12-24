@@ -24,6 +24,9 @@ describe('lo que se dice sin querer decir nada', () => {
         ['oye DJ, no sé, techno del rollo y demás', 'techno'],
         ['Pon Nicone, Nicone y las vainas del estilo.', 'Pon Nicone'],
         ['no sé', 'no sé'],
+        ['O Dj pon algo de tecno', 'pon algo de tecno'],
+        ['baby Jake, no sé, jazz', 'jazz'],
+        ['Hoy tengo ganas de rock', 'Hoy tengo ganas de rock'],
     ]) test(`«${dicho}»`, () => assert.equal(limpiarHabla(dicho), queda));
 
     test('las tildes y las mayúsculas del resto se respetan', () => {

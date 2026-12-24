@@ -123,6 +123,8 @@ async function deLoTuyo(plan, yo, listas, nube) {
     return { tipo: encaja && plan.estilo ? 'tuyasDe' : plan.estilo ? 'tuyasSin' : 'tuyas', dato, canciones: van };
 }
 
+const DERIVADA = /\b(?:remix|cover|karaoke|lyrics?|letra|tiktok|tik tok|slowed|sped up|nightcore|instrumental|tutorial|reaction|1 hour|8d)\b/;
+
 /** Una canción concreta y, detrás, lo que se le parece. */
 async function unaCancion(plan, yo, nube) {
     const deQuien = plan.artistas.join(' ');
@@ -135,7 +137,11 @@ async function unaCancion(plan, yo, nube) {
         const resultados = await Promise.all(consultas.map(async (c) => (await nube.buscar(c)).filter(DURA)));
         // La primera que la lleva en el título; si se oyó mal, la primera a secas
         const t = llano(plan.cancion);
-        const r = resultados.map((rs) => rs.find((x) => llano(x.title).includes(t))).find(Boolean) ?? resultados.flat()[0];
+        const laLleva = (x) => llano(x.title).includes(t);
+        // Antes la canción que un remix, una versión o un vídeo con la letra, salvo que se pida eso
+        const buena = (x) => laLleva(x) && !DERIVADA.test(llano(x.title).replace(t, ''));
+        const primeraQue = (vale) => resultados.map((rs) => rs.find(vale)).find(Boolean);
+        const r = (DERIVADA.test(llano(`${plan.cancion} ${plan.estilo}`)) ? null : primeraQue(buena)) ?? primeraQue(laLleva) ?? resultados.flat()[0];
         [primera] = r ? completarBloque({ canciones: [], enOrden: true }, [[r]], { biblioteca: yo.biblioteca }).canciones : [];
     }
     if (!primera) return null;
