@@ -248,18 +248,19 @@ describe('Ajustes: la versión de la app', () => {
         assert.equal(versiones[0].fecha, '2026-09-29');
     });
 
-    test('la hoja tiene la cuenta, la reproducción y la versión, y se abre desde «Ajustes»', () => {
+    test('Ajustes tiene la cuenta, la reproducción y la versión, cada una en su panel (plan 31)', () => {
         const HTML = leer('frontend/index.html');
-        const APP = codigoCliente();
-        const i = HTML.indexOf('<div id="ajustesSheet"');
-        assert.ok(i > 0, 'falta la hoja de ajustes');
-        const hoja = HTML.slice(i, HTML.indexOf('<!-- Tus datos', i));
-        for (const id of ['ajustesLoginBtn', 'ajustesLogoutBtn', 'pbFundido', 'pbIgualar', 'pbVisualizador', 'ajustesActualizarBtn', 'ajustesVersiones']) {
-            assert.match(hoja, new RegExp(`id="${id}"`), `falta #${id} en la hoja`);
-        }
-        // La pantalla completa ya no lleva su propio botón de reproducción
-        assert.doesNotMatch(HTML, /id="fullPlayerSettings"/);
-        assert.doesNotMatch(HTML, /id="playbackSettingsSheet"/);
-        assert.match(APP, /\$\('navProfile'\)\?\.addEventListener\('click', \(\) => abrirAjustes\(/);
+        const vista = HTML.slice(HTML.indexOf('id="ajustesView"'));
+        const panel = (n) => { const i = vista.indexOf(`data-panel="${n}"`); const j = vista.indexOf('data-panel="', i + 12); return vista.slice(i, j < 0 ? undefined : j); };
+        const donde = {
+            cuenta: ['ajustesLoginBtn', 'ajustesLogoutBtn'],
+            reproduccion: ['pbFundido', 'pbIgualar', 'pbVisualizador', 'pbReanudar'],
+            app: ['ajustesActualizarBtn', 'ajustesVersiones'],
+        };
+        for (const [n, ids] of Object.entries(donde)) for (const id of ids) assert.match(panel(n), new RegExp(`id="${id}"`), `falta #${id} en ${n}`);
+        // Una sola vez cada uno: «Seguir después de otro audio» acabó una vez en la cola
+        for (const id of Object.values(donde).flat()) assert.equal(HTML.split(`id="${id}"`).length, 2, id);
+        assert.doesNotMatch(HTML, /id="(fullPlayerSettings|playbackSettingsSheet|ajustesSheet)"/);
+        assert.match(leer('frontend/src/features/ajustes/ajustes.js'), /\['mobileAjustesBtn', 'sidebarAjustesBtn'\]/);
     });
 });

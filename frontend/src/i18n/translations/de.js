@@ -1,9 +1,14 @@
 /** Alemán. */
 export default {
-    subtitle: 'Laden Sie Ihre Lieblingsmusik herunter',
     nav_home: 'Startseite',
     nav_library: 'Bibliothek',
     nav_playlists: 'Playlists',
+    nav_add: 'Hinzufügen',
+    add_title: 'Musik hinzufügen',
+    add_from_app: 'Playlist aus einer anderen App holen',
+    add_from_app_help: 'Spotify, Apple Music, Deezer oder Tidal',
+    add_from_device: 'Songs auf diesem Gerät',
+    add_from_device_help: 'Audiodateien, die du schon hast',
     library_title: 'Meine Bibliothek',
     playlists_title: 'Meine Playlists',
     search_placeholder: 'Suchen Sie ein Lied oder fügen Sie einen Link ein...',
@@ -185,7 +190,6 @@ export default {
     auto_top: 'Meistgehört',
     auto_recent: 'Kürzlich hinzugefügt',
     auto_unplayed: 'Noch nicht gehört',
-    pb_title: 'Wiedergabe',
     pb_transition: 'Zwischen Titeln',
     pb_gapless: 'Lückenlos',
     pb_transition_help: 'Lückenlos: Der nächste Titel beginnt genau am Ende. Mit Überblendung mischen sich beide für diese Sekunden.',
@@ -197,8 +201,6 @@ export default {
     pb_resume_help: 'Stoppt ein Video oder eine andere App die Musik, geht sie danach von selbst weiter.',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: 'Einstellungen',
-    account_title: 'Konto',
-    version_title: 'App-Version',
     version_update: 'Aktualisieren',
     version_download: 'App herunterladen',
     version_history: 'Neu in jeder Version',
@@ -419,8 +421,6 @@ export default {
     radio_save_short: 'Speichern',
 
     // Plan 21, T4: el resto de la interfaz (index.html)
-    change_language: 'Sprache ändern',
-    android_app_title: 'Android-App herunterladen',
     nav_sidebar_label: 'Hauptnavigation (Seitenleiste)',
     nav_bottom_label: 'Untere Navigation',
     t_clear: 'Leeren',

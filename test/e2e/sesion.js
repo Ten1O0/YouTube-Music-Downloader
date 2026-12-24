@@ -11,7 +11,7 @@ import path from 'node:path';
 const SECRETO = process.env.E2E_JWT_SECRET ?? 'secreto-solo-para-e2e';
 
 /** El usuario con ese email, creado si no existe. Devuelve su fila. */
-export function usuarioDePrueba(email, dir = path.resolve('test/e2e/.tmp-data')) {
+export function usuarioDePrueba(email, dir = process.env.E2E_DATOS ?? path.resolve('test/e2e/.tmp-data')) {
     const guion = [
         'import json, sqlite3, sys',
         'con = sqlite3.connect(sys.argv[1])',

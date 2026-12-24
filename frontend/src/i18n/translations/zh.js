@@ -1,9 +1,14 @@
 /** Chino simplificado. */
 export default {
-    subtitle: '下载您喜爱的音乐',
     nav_home: '首页',
     nav_library: '媒体库',
     nav_playlists: '播放列表',
+    nav_add: '添加',
+    add_title: '添加音乐',
+    add_from_app: '从其他应用导入歌单',
+    add_from_app_help: 'Spotify、Apple Music、Deezer 或 Tidal',
+    add_from_device: '此设备上的歌曲',
+    add_from_device_help: '你已有的音频文件',
     library_title: '我的资料库',
     playlists_title: '我的歌单',
     search_placeholder: '搜索歌曲或粘贴链接...',
@@ -185,7 +190,6 @@ export default {
     auto_top: '最常播放',
     auto_recent: '最近添加',
     auto_unplayed: '尚未播放',
-    pb_title: '播放',
     pb_transition: '歌曲之间',
     pb_gapless: '无缝',
     pb_transition_help: '无缝：下一首在这首结束时立即开始。使用淡入淡出时，两首会在这几秒内混合。',
@@ -197,8 +201,6 @@ export default {
     pb_resume_help: '视频或其他应用打断音乐后，结束时会自动继续播放。',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: '设置',
-    account_title: '账户',
-    version_title: '应用版本',
     version_update: '更新',
     version_download: '下载应用',
     version_history: '各版本的新内容',
@@ -419,8 +421,6 @@ export default {
     radio_save_short: '保存',
 
     // Plan 21, T4: el resto de la interfaz (index.html)
-    change_language: '切换语言',
-    android_app_title: '下载 Android 应用',
     nav_sidebar_label: '主侧边导航',
     nav_bottom_label: '底部导航',
     t_clear: '清除',

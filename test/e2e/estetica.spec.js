@@ -292,6 +292,9 @@ for (const [tamano, uso] of [
 
         test('inicio', async ({ page }) => {
             await preparar(page);
+            // «Para descubrir» llega de la nube, en un rato de calma
+            await expect(page.locator('.ini-fila')).toHaveCount(6, { timeout: 20_000 });
+            await quieta(page);
             await captura(page, `${tamano}-inicio`);
         });
 
@@ -355,18 +358,27 @@ for (const [tamano, uso] of [
             await captura(page, `${tamano}-editar`);
         });
 
-        test('ajustes: cuenta, reproducción y versión', async ({ page }) => {
+        test('ajustes: la lista y un panel', async ({ page }) => {
             await preparar(page);
-            await page.locator('#navProfile:visible, #sidebarAjustesBtn:visible').first().click();
+            await page.locator('#mobileAjustesBtn:visible, #sidebarAjustesBtn:visible').first().click();
             await quieta(page);
-            // La versión publicada cambia con cada APK: se enmascara
-            await captura(page, `${tamano}-ajustes`, { mask: [page.locator('#ajustesVersionEstado')] });
+            await captura(page, `${tamano}-ajustes`);
+            await page.locator('#ajustesLista [data-ir="dj"]').click();
+            await quieta(page);
+            await captura(page, `${tamano}-ajustes-dj`);
+        });
+
+        test('añadir música', async ({ page }) => {
+            await preparar(page);
+            await ir(page, 'anadirView');
+            await captura(page, `${tamano}-anadir`);
         });
 
         test('listas largas: favoritos, historial y cola, arriba y a media lista', async ({ page }) => {
             // Seis capturas y 60 canciones: en el escritorio rozaba los 45 s del límite
             test.slow();
             await preparar(page, { largas: true });
+            await ir(page, 'anadirView');
             for (const [panel, lista] of [['favorites', '#favoritesList'], ['history', '#historyList']]) {
                 await page.locator(`#${panel}Toggle`).click();
                 await quieta(page);

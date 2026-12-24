@@ -172,7 +172,7 @@ describe('versión de la caché', () => {
     // están en .gitignore: en CI no existen. Se comprueban los que haya, que en
     // la práctica es "siempre" en la máquina desde la que se despliega, que es
     // justo donde importa acertar.
-    const scriptsDeploy = ['deploy.sh', 'deploy.bat']
+    const scriptsDeploy = ['scripts/deploy.sh']
         .filter((f) => fs.existsSync(path.join(RAIZ, f)));
 
     test('los scripts de deploy suben dist/sw.js, no public/sw.js', { skip: scriptsDeploy.length === 0 && 'no hay scripts de deploy en esta copia (están en .gitignore)' }, () => {
@@ -180,7 +180,7 @@ describe('versión de la caché', () => {
         // caché sin invalidarse nunca entre despliegues.
         for (const fichero of scriptsDeploy) {
             const contenido = fs.readFileSync(path.join(RAIZ, fichero), 'utf8');
-            assert.ok(contenido.includes('dist/sw.js') || contenido.includes('dist\\sw.js'),
+            assert.ok(contenido.includes('dist/sw.js'),
                 `${fichero} no prioriza dist/sw.js`);
         }
     });

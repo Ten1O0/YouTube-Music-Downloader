@@ -1,0 +1,202 @@
+/* Ajustes (plan 31): una lista y un panel por tema. En el móvil se ve una cosa
+   cada vez; en el escritorio, la lista a la izquierda y el panel al lado. Se
+   carga con features/ajustes. Lo que es de cada control (.ajuste, los
+   interruptores) sigue en styles.css: también lo usa «Añadir». */
+#ajustesView [hidden] { display: none !important; }
+
+.ajustes-cabecera { justify-content: flex-start; gap: 6px; }
+.ajustes-cabecera .view-title { outline: none; }
+
+.ajustes-lista,
+.ajustes-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ajustes-grupo {
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    background-color: var(--bg-surface);
+    overflow: hidden;
+}
+
+.ajustes-grupo > .ajuste { padding: 16px; }
+.ajustes-grupo > :first-child, .ajustes-grupo > [hidden]:first-child + .ajuste { border-top: 0; }
+.ajustes-grupo > .ajustes-borrar { padding-top: 0; border-top: 0; }
+.ajustes-paneles .ajuste-ayuda { font-size: 0.85rem; }
+
+.ajustes-paneles .ajuste-opciones { gap: 8px; }
+.ajustes-paneles .ajuste-opciones button { min-height: 44px; padding: 0 16px; font-size: 0.9rem; }
+.ajustes-paneles .pl-action-btn { min-height: 44px; }
+
+.ajustes-seccion {
+    margin: 10px 4px -4px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.fila-cuenta { min-height: 76px; }
+
+.fila-cuenta-foto {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--accent-gold);
+    color: var(--bg-void);
+    overflow: hidden;
+}
+
+.fila-cuenta-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.ajustes-cafe {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    color: var(--accent-gold);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* El idioma: su bandera, su nombre y la marca del elegido */
+.lang-option .lang-flag { flex: none; width: 28px; height: 21px; border-radius: 4px; }
+.lang-option .fila-accion-marca { opacity: 0; }
+.lang-option[aria-checked="true"] .fila-accion-marca { opacity: 1; }
+
+.ajustes-usuario {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.ajustes-usuario .user-avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ajustes-usuario-datos {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.ajustes-usuario-datos > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ajustes-historial summary {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ajustes-historial[open] summary {
+    margin-bottom: 0.75rem;
+}
+
+#ajustesVersiones {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+#ajustesVersiones h4 {
+    margin: 0 0 0.45rem;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+#ajustesVersiones li {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+#ajustesVersiones li::before {
+    content: '·';
+    margin-right: 0.4rem;
+    color: var(--accent-gold);
+}
+
+.ajustes-tuya {
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius-full);
+    background-color: var(--bg-raised);
+    color: var(--accent-gold);
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.ajustes-borrar {
+    padding-top: 0;
+}
+
+.ajustes-enlace-peligro {
+    align-self: flex-start;
+    padding: 6px 0;
+    background: none;
+    border: none;
+    color: var(--accent-error);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.ajustes-enlace-peligro:hover,
+.ajustes-enlace-peligro:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.ajustes-enlace-peligro:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Dos columnas solo donde caben de verdad, con la barra lateral puesta: en una
+   pantalla de coche, baja, el panel se quedaba en una tira */
+@media (max-width: 959px), (max-height: 640px) {
+    /* La lista o un panel, nunca los dos */
+    #ajustesView:not([data-panel-activo="raiz"]) .ajustes-lista { display: none; }
+    .ajustes-cabecera .back-btn { margin-left: -8px; }
+
+    #ajustesView > .ajustes-cabecera { flex-wrap: nowrap; }
+    #ajustesView > .ajustes-cabecera .view-title { flex: 1 1 auto; }
+}
+
+@media (max-width: 767px) { .ajustes-atajos { display: none; } }
+
+@media (min-width: 960px) and (min-height: 641px) {
+    .ajustes-cabecera .back-btn { display: none; }
+
+    .ajustes-columnas {
+        display: grid;
+        grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+    }
+
+    .ajustes-lista .fila-accion-flecha { display: none; }
+    .ajustes-lista .fila-accion[aria-current] { background-color: rgba(224, 206, 173, 0.09); }
+}

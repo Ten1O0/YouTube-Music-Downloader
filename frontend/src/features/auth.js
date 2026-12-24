@@ -35,10 +35,6 @@ const userAvatar = document.getElementById('sidebarUserAvatar');
 
 const userName = document.getElementById('sidebarUserName');
 
-const navProfileIcon = document.getElementById('navProfileIcon');
-
-const navProfileAvatar = document.getElementById('navProfileAvatar');
-
 const authModal = document.getElementById('authModal');
 
 const authModalClose = document.getElementById('authModalClose');
@@ -432,30 +428,12 @@ class AuthManager {
             userAvatar.onerror = () => { userAvatar.style.display = 'none'; };
         }
         if (userName) userName.textContent = this.user.name || this.user.email;
-
-        // Update Mobile Bottom-Nav
-        if (navProfileIcon) navProfileIcon.classList.add('hidden');
-        if (navProfileAvatar) {
-            navProfileAvatar.src = this.user.picture || '';
-            navProfileAvatar.classList.remove('hidden');
-            navProfileAvatar.onerror = () => {
-                navProfileAvatar.classList.add('hidden');
-                if (navProfileIcon) navProfileIcon.classList.remove('hidden');
-            };
-        }
     }
 
     updateLoggedOutUI() {
         // Update Desktop Sidebar
         if (authLoginBtn) authLoginBtn.classList.remove('hidden');
         if (userProfile) userProfile.classList.add('hidden');
-
-        // Update Mobile Bottom-Nav
-        if (navProfileIcon) navProfileIcon.classList.remove('hidden');
-        if (navProfileAvatar) {
-            navProfileAvatar.classList.add('hidden');
-            navProfileAvatar.src = '';
-        }
     }
 
     updateUI(loggedIn) {

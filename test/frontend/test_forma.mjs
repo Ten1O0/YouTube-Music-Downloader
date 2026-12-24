@@ -21,8 +21,7 @@ describe('escala de radios', () => {
         const sueltos = [...CSS.matchAll(/border-radius:\s*([^;]+);/g)]
             .map(m => m[1].replace('!important', '').trim())
             .filter(v => !/^(0|var\(--radius-\w+\)( var\(--radius-\w+\)| 0)*|50%|inherit)$/.test(v));
-        // La única excepción: la bandera de 12 px del selector de idioma
-        assert.deepEqual(sueltos, ['2px']);
+        assert.deepEqual(sueltos, []);
     });
 
     test('las pistas de progreso y volumen son píldoras', () => {

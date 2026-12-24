@@ -70,9 +70,9 @@ describe('cada superficie con su grosor (anexo B)', () => {
 
 describe('barra de pestañas flotante', () => {
     test('cápsula sobre el borde seguro, con el mini reproductor encima', () => {
-        // 58 px de alto con radio completo: 29
-        assert.match(CSS, /\.bottom-nav\s*\{[^}]*bottom:\s*calc\(env\(safe-area-inset-bottom\) \+ 10px\)[^}]*height:\s*58px[^}]*border-radius:\s*var\(--radius-full\)/);
-        assert.match(CSS, /\.player-bar\s*\{[^}]*bottom:\s*calc\(env\(safe-area-inset-bottom\) \+ 76px\)/);
+        // 72 px de alto: los cuatro botones, más grandes (plan 31)
+        assert.match(CSS, /\.bottom-nav\s*\{[^}]*bottom:\s*calc\(env\(safe-area-inset-bottom\) \+ 10px\)[^}]*height:\s*72px[^}]*border-radius:\s*var\(--radius-full\)/);
+        assert.match(CSS, /\.player-bar\s*\{[^}]*bottom:\s*calc\(env\(safe-area-inset-bottom\) \+ 90px\)/);
     });
 });
 

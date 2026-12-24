@@ -9,7 +9,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { app } from './harness.mjs';
-import { FLAGS, flagImg } from '../../frontend/src/ui/flags.js';
+import { FLAGS } from '../../frontend/src/ui/flags.js';
 import { codigoCliente, leer } from './fuentes.mjs';
 
 const { api } = app();
@@ -18,12 +18,6 @@ describe('D15 · el botón dice el formato elegido', () => {
     test('download_btn lleva {format} en los seis idiomas', () => {
         for (const lang of api.SUPPORTED_LANGS) {
             assert.match(api.TRANSLATIONS[lang].download_btn, /\{format\}/, `${lang}: el botón no nombra el formato elegido`);
-        }
-    });
-
-    test('el subtítulo no promete ningún formato', () => {
-        for (const lang of api.SUPPORTED_LANGS) {
-            assert.doesNotMatch(api.TRANSLATIONS[lang].subtitle, /MP3|M4A/i, `${lang}: el subtítulo nombra un formato`);
         }
     });
 
@@ -56,11 +50,6 @@ describe('D17 · banderas, iconos y nombre', () => {
             assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 24 18"/);
             assert.match(svg, /<\/svg>$/);
         }
-    });
-
-    test('flagImg describe la bandera y sobrevive a un idioma raro', () => {
-        assert.match(String(flagImg('es')), /alt="ES"/);
-        assert.equal(flagImg('xx'), 'XX');
     });
 
     test('nada pide banderas a flagcdn.com', () => {
@@ -117,14 +106,16 @@ describe('contador de canciones', () => {
     });
 });
 
-describe('«Invítame a un café» en el móvil', () => {
+describe('«Invítame a un café»', () => {
     const HTML = leer('frontend/index.html');
 
-    test('va en la cabecera, junto al idioma y Android, y se traduce', () => {
+    test('está en Ajustes y se traduce; la cabecera del móvil es solo el engranaje (plan 31)', () => {
+        const enlace = HTML.match(/<a [^>]*id="ajustesCafe"[\s\S]*?<\/a>/)?.[0] ?? '';
+        assert.match(enlace, /href="https:\/\/buymeacoffee\.com\/dannarita"/);
+        assert.match(enlace, /rel="noopener"/);
+        assert.match(enlace, /data-i18n="buy_coffee"/);
         const i = HTML.indexOf('class="mobile-header-controls"');
-        const cabecera = HTML.slice(i, HTML.indexOf('<!-- Sidebar lateral', i));
-        assert.match(cabecera, /<a class="header-coffee-btn"[^>]*href="https:\/\/buymeacoffee\.com\/dannarita"[^>]*rel="noopener"[^>]*data-i18n-title="buy_coffee"/);
-        assert.match(cabecera, /<span class="sr-only" data-i18n="buy_coffee">/);
+        assert.equal((HTML.slice(i, HTML.indexOf('</div>', i)).match(/<(button|a) /g) ?? []).length, 1);
     });
 
     test('ya no hay un botón flotante que la cabecera tape', () => {

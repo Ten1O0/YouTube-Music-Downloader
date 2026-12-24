@@ -211,6 +211,7 @@ export const PlayerModule = (() => {
     async function mostrar(song) {
         avisarRadio(song);
         avisarCola();
+        document.dispatchEvent(new CustomEvent('cancion-nueva', { detail: song }));
         if (!document.getElementById('playbackQueueSheet')?.classList.contains('hidden')) renderQueuePanel();
         // Resolve Local Offline Thumbnail
         const { finalThumb, runtimeThumbnailNative } = await resolveNativeThumbnail(song);
@@ -263,8 +264,6 @@ export const PlayerModule = (() => {
             toggleHeartButtonState(fullPlayerFav, isFav);
         }
     }
-
-    // Link between Favorites and Player is now handled in unified listeners below
 
     // El estado que ve el sistema lo anuncian los eventos 'play' y 'pause' del
     // audio, no estas funciones: así también cuadra cuando pausa el sistema
@@ -343,15 +342,8 @@ export const PlayerModule = (() => {
         isTransitioning = true;
         isShuffled = !isShuffled;
 
-        // Sync player bar
-        if (playerShuffle) playerShuffle.classList.toggle('active', isShuffled);
-
-        // Sync full player
-        if (fullPlayerShuffle) fullPlayerShuffle.classList.toggle('active', isShuffled);
-
-        // Sync playlist header
-        const plShuf = document.getElementById('plShuffleBtn');
-        if (plShuf) plShuf.classList.toggle('active', isShuffled);
+        // Los tres botones: la barra, la pantalla completa y la cabecera de una lista
+        for (const b of [playerShuffle, fullPlayerShuffle, document.getElementById('plShuffleBtn')]) b?.classList.toggle('active', isShuffled);
 
         const currentSong = getCurrentQueue()[currentIndex];
 
@@ -413,6 +405,17 @@ export const PlayerModule = (() => {
             shuffledQueue = [...songs].sort(() => Math.random() - 0.5);
         }
         replanificar();
+    }
+    /** El DJ (features/dj) alarga la cola; con `sustituir`, en lugar de lo que quedaba. */
+    function alargarCola(songs, { sustituir = false } = {}) {
+        if (sustituir) isTransitioning = false; // dos cambios de estilo seguidos: el segundo también salta
+        for (const q of new Set([queue, getCurrentQueue()])) {
+            if (sustituir) q.length = Math.min(q.length, currentIndex + 1);
+            q.push(...songs);
+        }
+        replanificar();
+        avisarRadio();
+        renderQueuePanel();
     }
     // Event Listeners
     // Un solo latido (plan 19, T13): la barra y la letra, solo si se ven; la
@@ -570,7 +573,7 @@ export const PlayerModule = (() => {
     });
 
     return {
-        play, pause, resume, togglePlay, next, prev, setQueue, alCambiarCola: (fn) => { avisarCola = fn; }, showBar, hideBar, removeSongFromQueue,
+        play, pause, resume, togglePlay, next, prev, setQueue, alargarCola, alCambiarCola: (fn) => { avisarCola = fn; }, showBar, hideBar, removeSongFromQueue,
         toggleShuffle, toggleRepeat, addToNextQueue, showFullPlayer, hideFullPlayer, updateFavBtn,
         isShuffled: () => isShuffled,
         getRepeatMode: () => repeatMode,
@@ -583,6 +586,7 @@ export const PlayerModule = (() => {
             audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + segundos));
         },
         hayCancion: () => Boolean(getCurrentQueue()[currentIndex]),
+        tiempo: () => ({ va: audio.currentTime || 0, dura: audio.duration || 0, parado: audio.paused }),
         pantallaCompletaAbierta: abierta,
         alternarFavoritoActual: () => alternarFavoritoActual(),
         cancionActual: () => getCurrentQueue()[currentIndex] ?? null,

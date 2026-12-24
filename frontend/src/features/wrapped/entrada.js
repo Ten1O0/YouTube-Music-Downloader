@@ -1,9 +1,8 @@
 /**
  * Dónde aparece «Tu año en música» (plan 17, T6).
  *
- * - **Del 1 de diciembre al 15 de enero:** una tarjeta en Inicio, «Tu 2026 en
- *   música». Hasta el 15 de enero sigue siendo la del año anterior, que es
- *   cuando la gente mira estas cosas.
+ * - **Del 1 al 23 de diciembre:** una tarjeta en Inicio, «Tu 2026 en música».
+ *   En Navidad se retira sola: ya la ha visto quien quería (2026-12-24).
  * - **El resto del año:** desde «Tus datos», como «Tu año hasta ahora».
  * - La tarjeta se puede cerrar y no vuelve hasta el año siguiente.
  *
@@ -17,28 +16,17 @@ import { traducirCon } from '../../i18n/language-manager.js';
 /** La historia y el resumen se cargan al abrirla (plan 19, T11): casi nunca se abren. */
 export const cargarHistoria = () => import('./historia.js');
 
-/** Último día de enero en que la tarjeta sigue enseñando el año anterior. */
-export const ULTIMO_DIA_ENERO = 15;
+/** Último día de diciembre en que la tarjeta sale en Inicio. */
+export const ULTIMO_DIA = 23;
 
 const DICIEMBRE = 11;
-const ENERO = 0;
 
 /** true si toca enseñar la tarjeta en Inicio. Se mira en la fecha local. */
 export function tarjetaVisible(fecha = new Date()) {
-    const mes = fecha.getMonth();
-    return mes === DICIEMBRE || (mes === ENERO && fecha.getDate() <= ULTIMO_DIA_ENERO);
+    return fecha.getMonth() === DICIEMBRE && fecha.getDate() <= ULTIMO_DIA;
 }
 
-/**
- * El año que enseña la tarjeta: en diciembre, el que acaba; en enero, el que
- * acaba de terminar. Fuera de la temporada no significa nada, y por eso solo se
- * usa cuando `tarjetaVisible` dice que sí.
- */
-export function anioDeCampana(fecha = new Date()) {
-    return fecha.getMonth() === DICIEMBRE ? fecha.getFullYear() : fecha.getFullYear() - 1;
-}
-
-/** El año de «hasta ahora»: el que está en curso. */
+/** El año en curso: el de la tarjeta (solo sale en diciembre) y el de «hasta ahora». */
 export const anioEnCurso = (fecha = new Date()) => fecha.getFullYear();
 
 /** La clave del descarte, por año: cerrarla un año no la calla para siempre. */
@@ -66,7 +54,7 @@ async function descartar(anio) {
  */
 export async function estadoTarjeta(fecha = new Date(), { yaDescartada = estaDescartada } = {}) {
     if (!tarjetaVisible(fecha)) return { visible: false, anio: null };
-    const anio = anioDeCampana(fecha);
+    const anio = anioEnCurso(fecha);
     if (await yaDescartada(anio)) return { visible: false, anio };
     return { visible: true, anio };
 }
@@ -95,21 +83,17 @@ export async function initEntradaResumen(fecha = new Date()) {
         .then(({ HistoriaModule }) => HistoriaModule.abrir(anio))
         .catch((e) => console.warn('[Resumen] No se pudo abrir:', e));
 
-    $('wrappedCardOpen')?.addEventListener('click', () => abrir(anioDeCampana(fecha)));
+    $('wrappedCardOpen')?.addEventListener('click', () => abrir(anioEnCurso(fecha)));
 
     $('wrappedCardDismiss')?.addEventListener('click', async () => {
-        const anio = anioDeCampana(fecha);
+        const anio = anioEnCurso(fecha);
         await descartar(anio);
         $('wrappedCard')?.classList.add('hidden');
     });
 
     // La entrada del resto del año: siempre el año en curso, «hasta ahora».
-    // La hoja de «Tus datos» se cierra antes por su propio botón, para que su
-    // contabilidad del historial quede bien y no se quede debajo de la historia.
-    $('wrappedOpenBtn')?.addEventListener('click', () => {
-        $('dataSheetClose')?.click();
-        abrir(anioEnCurso(fecha));
-    });
+    // Vive en Ajustes → Tus datos (plan 31)
+    $('wrappedOpenBtn')?.addEventListener('click', () => abrir(anioEnCurso(fecha)));
 
     return anioTarjeta;
 }

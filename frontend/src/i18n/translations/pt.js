@@ -1,9 +1,14 @@
 /** Portugués. */
 export default {
-    subtitle: 'Baixe suas músicas favoritas',
     nav_home: 'Início',
     nav_library: 'Biblioteca',
     nav_playlists: 'Playlists',
+    nav_add: 'Adicionar',
+    add_title: 'Adicionar música',
+    add_from_app: 'Trazer uma playlist de outro app',
+    add_from_app_help: 'Spotify, Apple Music, Deezer ou Tidal',
+    add_from_device: 'Músicas deste dispositivo',
+    add_from_device_help: 'Arquivos de áudio que você já tem',
     library_title: 'A minha biblioteca',
     playlists_title: 'As minhas playlists',
     search_placeholder: 'Pesquise uma música ou cole um link...',
@@ -185,7 +190,6 @@ export default {
     auto_top: 'Mais ouvidas',
     auto_recent: 'Adicionadas recentemente',
     auto_unplayed: 'Ainda não ouvidas',
-    pb_title: 'Reprodução',
     pb_transition: 'Entre músicas',
     pb_gapless: 'Sem cortes',
     pb_transition_help: 'Sem cortes, a seguinte começa assim que esta acaba. Com transição, as duas misturam-se durante esses segundos.',
@@ -197,8 +201,6 @@ export default {
     pb_resume_help: 'Se um vídeo ou outra app parar a música, ela volta sozinha quando terminar.',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: 'Definições',
-    account_title: 'Conta',
-    version_title: 'Versão da app',
     version_update: 'Atualizar',
     version_download: 'Transferir a app',
     version_history: 'Novidades de cada versão',
@@ -419,8 +421,6 @@ export default {
     radio_save_short: 'Guardar',
 
     // Plan 21, T4: el resto de la interfaz (index.html)
-    change_language: 'Mudar de idioma',
-    android_app_title: 'Transferir a app Android',
     nav_sidebar_label: 'Navegação lateral principal',
     nav_bottom_label: 'Navegação inferior',
     t_clear: 'Limpar',

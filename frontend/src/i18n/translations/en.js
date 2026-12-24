@@ -1,9 +1,14 @@
 /** Inglés. */
 export default {
-    subtitle: 'Download your favorite music',
     nav_home: 'Home',
     nav_library: 'Library',
     nav_playlists: 'Playlists',
+    nav_add: 'Add',
+    add_title: 'Add music',
+    add_from_app: 'Bring a playlist from another app',
+    add_from_app_help: 'Spotify, Apple Music, Deezer or Tidal',
+    add_from_device: 'Songs on this device',
+    add_from_device_help: 'Audio files you already have',
     library_title: 'My Library',
     playlists_title: 'My Playlists',
     search_placeholder: 'Search for a song or paste a link...',
@@ -185,7 +190,6 @@ export default {
     auto_top: 'Most played',
     auto_recent: 'Recently added',
     auto_unplayed: 'Not played yet',
-    pb_title: 'Playback',
     pb_transition: 'Between songs',
     pb_gapless: 'Gapless',
     pb_transition_help: 'Gapless: the next song starts right as this one ends. With a crossfade, both blend for those seconds.',
@@ -197,8 +201,6 @@ export default {
     pb_resume_help: 'If a video or another app stops the music, it comes back when that ends.',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: 'Settings',
-    account_title: 'Account',
-    version_title: 'App version',
     version_update: 'Update',
     version_download: 'Download the app',
     version_history: 'What\'s new in each version',
@@ -419,8 +421,6 @@ export default {
     radio_save_short: 'Save',
 
     // Plan 21, T4: el resto de la interfaz (index.html)
-    change_language: 'Change language',
-    android_app_title: 'Download the Android app',
     nav_sidebar_label: 'Main side navigation',
     nav_bottom_label: 'Bottom navigation',
     t_clear: 'Clear',

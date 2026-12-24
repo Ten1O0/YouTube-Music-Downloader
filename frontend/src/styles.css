@@ -320,30 +320,6 @@ a {
     color: var(--accent-error) !important;
 }
 
-.sidebar-coffee {
-    width: 100% !important;
-    height: 36px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    padding: 0 !important;
-    border-radius: var(--radius-xs) !important;
-    border: 1px solid var(--border-subtle) !important;
-    background-color: var(--bg-raised) !important;
-    color: var(--text-secondary) !important;
-    font-size: 0.775rem !important;
-    font-weight: 600 !important;
-    cursor: pointer !important;
-    transition: var(--transition-ui) !important;
-}
-
-.sidebar-coffee:hover {
-    color: var(--text-primary) !important;
-    border-color: var(--border-hover) !important;
-    background-color: var(--bg-hover) !important;
-}
-
 /* Cabecera móvil (E1, elegida con el usuario; solo existe por debajo de
    768 px): sin barra. A la derecha, los tres botones juntos en una cápsula de
    cristal, como las pestañas de abajo; el nombre de la app no se repite en
@@ -361,7 +337,14 @@ a {
     justify-content: flex-end;
     align-items: center;
     padding: calc(10px + env(safe-area-inset-top, 0px)) calc(1.25rem + env(safe-area-inset-right, 0px)) 18px calc(1.25rem + env(safe-area-inset-left, 0px));
+    /* Ocupa todo el ancho: lo que no es un botón deja pasar los toques a la vista */
+    pointer-events: none;
 }
+
+.mobile-header-bar > * { pointer-events: auto; }
+
+/* En Ajustes ya estás: el engranaje sobra */
+.app-layout:has(#ajustesView:not(.hidden)) .mobile-header-controls { visibility: hidden; }
 
 /* El degradado, en un pseudoelemento que se funde: un fondo degradado no se
    puede animar */
@@ -394,45 +377,45 @@ a {
 }
 
 .mobile-header-controls {
-    display: flex;
-    align-items: center;
-    padding: 4px;
+    width: 46px;
+    height: 46px;
 }
 
-.mobile-header-controls > * + * {
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
+.ajustes-boton {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-primary);
+    cursor: pointer;
 }
 
-.mobile-header-controls .lang-btn,
-.mobile-header-controls .android-app-btn,
-.mobile-header-controls .header-coffee-btn {
-    width: 46px !important;
-    height: 34px !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 4px !important;
-    border: none !important;
-    border-radius: 0 !important;
-    background: none !important;
-    color: var(--text-secondary) !important;
-    transition: var(--transition-ui) !important;
-}
+.ajustes-boton svg { width: 23px; height: 23px; }
 
-.mobile-header-controls .lang-btn:hover,
-.mobile-header-controls .android-app-btn:hover,
-.mobile-header-controls .header-coffee-btn:hover {
-    color: var(--text-primary) !important;
+/* Hay una versión nueva de la APK: un punto en el engranaje */
+html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--accent-gold);
+    box-shadow: 0 0 0 2px var(--bg-void);
 }
 
 /* A la izquierda y a la altura de la cápsula, sin llegar a ella: centrado, un
    título como «Mi Biblioteca» se montaba sobre el botón de idioma */
 .mobile-header-titulo {
     position: absolute;
-    top: calc(32px + env(safe-area-inset-top, 0px));
+    top: calc(33px + env(safe-area-inset-top, 0px));
     left: calc(1.25rem + env(safe-area-inset-left, 0px));
-    max-width: calc(100% - 2.5rem - 170px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    max-width: calc(100% - 2.5rem - 60px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     padding: 0 18px;
     overflow: hidden;
     font-family: var(--font-heading);
@@ -453,27 +436,6 @@ a {
 .mobile-header-bar[data-compacta] .mobile-header-titulo {
     opacity: 1;
     translate: 0 -50%;
-}
-
-.mobile-header-controls .lang-btn .chevron-icon {
-    width: 10px !important;
-    height: 10px !important;
-    color: var(--text-muted) !important;
-    flex-shrink: 0 !important;
-    display: block !important;
-}
-
-.mobile-header-controls .lang-btn .current-lang {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-.mobile-header-controls .lang-btn .current-lang img {
-    width: 18px !important;
-    height: 12px !important;
-    object-fit: cover !important;
-    border-radius: 2px !important;
 }
 
 /* Hide on Desktop */
@@ -504,9 +466,10 @@ a {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     color: var(--text-secondary);
-    font-size: 0.725rem;
+    font-size: 0.78rem;
+    font-weight: 600;
     flex: 1;
     height: 100%;
     cursor: pointer;
@@ -514,8 +477,8 @@ a {
 }
 
 .bottom-nav .nav-btn svg {
-    width: 18px;
-    height: 18px;
+    width: 26px;
+    height: 26px;
 }
 
 .bottom-nav .nav-btn.active {
@@ -531,96 +494,6 @@ a {
     margin: 0 auto;
     width: 100%;
 }
-
-.card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 1.75rem;
-    width: 100%;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-}
-
-.header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 2.25rem;
-    position: relative;
-    width: 100%;
-}
-
-.header-controls {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 0.65rem;
-    width: 100%;
-    position: absolute;
-    top: -0.25rem;
-    right: 0;
-}
-
-.lang-selector {
-    position: relative;
-}
-
-.lang-btn {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0.3rem 0.55rem;
-    border-radius: var(--radius-xs);
-    background-color: var(--bg-raised);
-    border: 1px solid var(--border-subtle);
-    font-size: 0.7rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: var(--transition-ui);
-}
-
-.lang-btn:hover {
-    border-color: var(--border-hover);
-    background-color: var(--bg-hover);
-}
-
-.lang-menu {
-    position: absolute;
-    top: calc(100% + 5px);
-    right: 0;
-    background-color: var(--bg-raised);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-xs);
-    padding: 0.35rem;
-    width: 130px;
-    z-index: 200;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.lang-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0.4rem;
-    border-radius: var(--radius-xs);
-    font-size: 0.75rem;
-    cursor: pointer;
-    width: 100%;
-    text-align: left;
-    transition: var(--transition-ui);
-}
-
-.lang-option:hover {
-    background-color: var(--bg-hover);
-}
-
-.lang-flag {
-    width: 14px;
-    height: 10px;
-    object-fit: cover;
-}
 .android-app-btn {
     display: flex;
     align-items: center;
@@ -634,20 +507,6 @@ a {
     color: var(--text-secondary);
     transition: var(--transition-ui);
 }
-.android-app-btn:hover {
-    color: var(--text-primary);
-    border-color: var(--border-hover);
-    background-color: var(--bg-hover);
-}
-
-.android-app-btn {
-    width: auto;
-    padding: 0 0.65rem;
-    gap: 5px;
-    font-size: 0.7rem;
-    font-weight: 600;
-}
-
 .auth-area {
     display: flex;
     align-items: center;
@@ -713,36 +572,6 @@ a {
 .auth-logout-btn svg {
     width: 12px;
     height: 12px;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 1.25rem;
-}
-
-.logo h1 {
-    font-family: var(--font-heading);
-    font-size: 1.6rem;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--text-primary);
-}
-
-.youtube-icon {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-    filter: brightness(0.9) sepia(0.2) saturate(0.5);
-    opacity: 0.7;
-}
-
-.subtitle {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    margin-top: 4px;
-    font-weight: 400;
 }
 
 /* Input / Search Form */
@@ -3693,10 +3522,6 @@ a {
         height: 13px !important;
     }
 
-    .bottom-nav .nav-btn {
-        gap: 3px !important;
-        font-size: 0.675rem !important;
-    }
 }
 
 /* Difuminado de bordes progresivo para scroll en resultados de modales de biblioteca */
@@ -4044,7 +3869,7 @@ a {
 :is(.player-ctrl-btn, .fp-ctrl-secondary, .full-player-close-btn, .full-player-more-btn,
     .full-player-fav-btn, .fp-footer-btn, .fp-volume-btn, .library-item-btn, .clear-btn,
     .dl-cancelar, .auth-modal-close, .pl-action-btn, .lyrics-back-to-player-btn,
-    .favorite-btn, .preview-btn, .lang-btn, .android-app-btn, .header-coffee-btn,
+    .favorite-btn, .preview-btn,
     .lista-boton, .pq-ctrl-btn) {
     --press: 0.9;
 }
@@ -4056,19 +3881,19 @@ a {
 }
 
 :is(.library-item, .result-item, .history-item, .playlist-card, .custom-option,
-    .lang-option) {
+    .fila-accion, .ini-rapido, .ini-teja) {
     --press: 0.98;
 }
 
 :is(.player-ctrl-btn, .fp-ctrl-secondary, .full-player-close-btn, .full-player-more-btn,
     .full-player-fav-btn, .fp-footer-btn, .fp-volume-btn, .library-item-btn, .clear-btn,
     .dl-cancelar, .auth-modal-close, .pl-action-btn, .lyrics-back-to-player-btn,
-    .favorite-btn, .preview-btn, .lang-btn, .android-app-btn, .header-coffee-btn,
+    .favorite-btn, .preview-btn,
     .download-btn, .select-btn, .load-more-btn, .import-audio-btn, .create-playlist-btn, .download-apk-final-btn, .auth-login-btn, .sidebar-login-btn,
     .clear-history-btn, .nav-btn, .fp-play-btn, .fp-ctrl-main,
     .player-play-btn, .custom-select, .history-toggle, .lista-boton, .pq-ctrl-btn,
     .library-item, .result-item, .history-item, .playlist-card, .custom-option,
-    .lang-option):active:not(:disabled) {
+    .fila-accion, .ini-rapido, .ini-teja):active:not(:disabled) {
     transform: scale(var(--press));
     transition-duration: 90ms;
 }
@@ -4115,12 +3940,12 @@ a {
     :is(.player-ctrl-btn, .fp-ctrl-secondary, .full-player-close-btn, .full-player-more-btn,
         .full-player-fav-btn, .fp-footer-btn, .fp-volume-btn, .library-item-btn, .clear-btn,
         .dl-cancelar, .auth-modal-close, .pl-action-btn, .lyrics-back-to-player-btn,
-        .favorite-btn, .preview-btn, .lang-btn, .android-app-btn, .header-coffee-btn,
+        .favorite-btn, .preview-btn,
         .download-btn, .select-btn, .load-more-btn, .import-audio-btn, .create-playlist-btn, .download-apk-final-btn, .auth-login-btn, .sidebar-login-btn,
         .clear-history-btn, .nav-btn, .fp-play-btn, .fp-ctrl-main,
         .player-play-btn, .custom-select, .history-toggle, .lista-boton, .pq-ctrl-btn,
         .library-item, .result-item, .history-item, .playlist-card, .custom-option,
-        .lang-option):active:not(:disabled) {
+        .fila-accion, .ini-rapido, .ini-teja):active:not(:disabled) {
         transform: none;
         opacity: 0.7;
     }
@@ -4183,7 +4008,7 @@ a {
         backdrop-filter: none !important;
     }
 
-    :is(.sidebar, .mobile-header-controls, .mobile-header-titulo, .bottom-nav, .card, .custom-options,
+    :is(.sidebar, .mobile-header-controls, .mobile-header-titulo, .bottom-nav, .custom-options,
         .player-bar, .pq-panel, .auth-modal-content, .dl-banner,
         .glass-thin, .glass-regular, .glass-thick, .sortable-fallback) {
         background-color: #151A15 !important;
@@ -5144,6 +4969,25 @@ a {
         padding-top: calc(2.55rem + 33px + env(safe-area-inset-top, 0px));
     }
 
+    /* En las pestañas y en Ajustes, el título va a la altura del engranaje
+       (plan 31): la cabecera ya solo lleva ese botón. Los detalles, no */
+    :is(#homeView, #anadirView, #libraryView, #playlistsView, #ajustesView) > .view-header {
+        flex-wrap: wrap;
+        row-gap: 10px;
+        min-height: 46px;
+        margin-top: calc(-2.55rem - 23px);
+        margin-bottom: 1.15rem;
+    }
+
+    :is(#homeView, #anadirView, #libraryView, #playlistsView, #ajustesView) > .view-header :is(.view-titulos, .view-title) {
+        flex: 1 0 calc(100% - 58px);
+        padding-right: 58px;
+    }
+
+    #libraryView > .view-header .view-title { padding-right: 0; }
+
+    .view-title { font-size: 1.75rem; }
+
     /* Abajo, el mismo degradado: la lista se funde antes de llegar a la
        barra de pestañas y al borde del móvil (bajo la barra y el reproductor) */
     .app-layout::after {
@@ -5188,7 +5032,7 @@ a {
    Los campos de texto, sí. */
 :where(button, [role="button"], a, label, .nav-btn, .bottom-nav, .sidebar-nav, .player-bar,
     .full-player-controls, .library-item, .result-item, .playlist-card, .pq-item, .custom-option,
-    .custom-select, .lang-option, .dl-island, .dl-banner, .lyrics-line) {
+    .custom-select, .dl-island, .dl-banner, .lyrics-line) {
     -webkit-user-select: none;
     user-select: none;
 }
@@ -5366,19 +5210,19 @@ html[data-glass="lite"] {
         right: 12px;
         bottom: calc(env(safe-area-inset-bottom) + 10px);
         left: 12px;
-        height: 58px;
+        height: 72px;
         padding-bottom: 0;
         border-radius: var(--radius-full);
         --glass-sombra: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
     .player-bar {
-        bottom: calc(env(safe-area-inset-bottom) + 76px);
+        bottom: calc(env(safe-area-inset-bottom) + 90px);
         --glass-sombra: 0 8px 32px rgba(0, 0, 0, 0.5);
     }
 
     .main-content {
-        padding-bottom: calc(env(safe-area-inset-bottom) + 160px);
+        padding-bottom: calc(env(safe-area-inset-bottom) + 174px);
     }
 }
 
@@ -5481,7 +5325,7 @@ html[data-glass="lite"] {
 /* En el móvil, por encima de la barra de pestañas y del mini reproductor */
 @media (max-width: 767px) {
     .aviso-flotante {
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 150px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 164px);
     }
 }
 
@@ -6085,157 +5929,6 @@ html.is-native .android-app-btn-el {
 .playlist-card-cover-auto .material-symbols-outlined {
     font-size: 44px;
     color: var(--accent-gold);
-}
-
-/* Ajustes de reproducción (plan 12, T8) */
-.ajustes-content {
-    max-width: 440px;
-    padding: 1.5rem 1.5rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
-}
-
-/* Ajustes: la cuenta, la reproducción y la versión de la app, en una hoja.
-   El panel no se mueve; solo el cuerpo hace scroll. Si lo hacía el panel, su
-   cristal (borde y grano, ::before y ::after) se iba con el contenido y se veía
-   una segunda tarjeta, y la barra de scroll tapaba sus esquinas (plan 24) */
-#ajustesSheet .ajustes-content {
-    max-height: min(88vh, 760px);
-    display: flex;
-    flex-direction: column;
-    padding: 1.5rem 0 0;
-    overflow: hidden;
-}
-
-#ajustesSheet .auth-modal-header {
-    flex: none;
-    padding-inline: 1.5rem;
-}
-
-.ajustes-cuerpo {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0 1.5rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
-}
-
-/* .ajuste y los botones fijan su display: hidden tiene que ganar */
-#ajustesSheet [hidden] {
-    display: none !important;
-}
-
-.ajustes-seccion {
-    margin: 1.1rem 0 0;
-    padding-bottom: 0.35rem;
-    color: var(--accent-gold);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-align: left;
-    text-transform: uppercase;
-}
-
-.ajustes-seccion + .ajuste {
-    border-top: none;
-    padding-top: 6px;
-}
-
-.ajustes-usuario {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-}
-
-.ajustes-usuario .user-avatar {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.ajustes-usuario-datos {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
-.ajustes-usuario-datos > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.ajustes-historial summary {
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.ajustes-historial[open] summary {
-    margin-bottom: 0.75rem;
-}
-
-#ajustesVersiones {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-#ajustesVersiones h4 {
-    margin: 0 0 0.45rem;
-    color: var(--text-primary);
-    font-size: 0.8rem;
-    font-weight: 700;
-}
-
-#ajustesVersiones li {
-    color: var(--text-secondary);
-    font-size: 0.8rem;
-    line-height: 1.4;
-}
-
-#ajustesVersiones li::before {
-    content: '·';
-    margin-right: 0.4rem;
-    color: var(--accent-gold);
-}
-
-.ajustes-tuya {
-    padding: 0.1rem 0.45rem;
-    border-radius: var(--radius-full);
-    background-color: var(--bg-raised);
-    color: var(--accent-gold);
-    font-size: 0.68rem;
-    font-weight: 600;
-}
-
-/* Hay una versión nueva de la APK: un punto en «Ajustes» */
-#navProfile .nav-profile-wrapper,
-#sidebarAjustesBtn {
-    position: relative;
-}
-
-#navProfile.con-aviso .nav-profile-wrapper::after,
-#sidebarAjustesBtn.con-aviso::after {
-    content: '';
-    position: absolute;
-    top: -2px;
-    right: -5px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: var(--accent-gold);
-    box-shadow: 0 0 0 2px var(--bg-void);
-}
-
-#sidebarAjustesBtn.con-aviso::after {
-    top: 50%;
-    right: 12px;
-    transform: translateY(-50%);
 }
 
 .ajuste {
@@ -7507,48 +7200,70 @@ body.wrapped-open {
 }
 
 /* ==========================================================================
-   Ajustes: borrar la cuenta y la política de privacidad (plan 21, T6)
+   Filas que llevan a algo (plan 31): Ajustes y «Añadir música»
    ========================================================================== */
-
-.ajustes-borrar {
-    padding-top: 0;
-}
-
-.ajustes-enlace-peligro {
-    align-self: flex-start;
-    padding: 6px 0;
+.fila-accion {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 58px;
+    padding: 10px 12px 10px 16px;
+    border: 0;
+    border-top: 1px solid var(--border-subtle);
     background: none;
-    border: none;
-    color: var(--accent-error);
-    font-family: var(--font-body);
-    font-size: 0.85rem;
-    font-weight: 500;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
     cursor: pointer;
 }
 
-.ajustes-enlace-peligro:hover,
-.ajustes-enlace-peligro:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+.fila-accion:first-child { border-top: 0; }
+.fila-accion > .material-symbols-outlined { flex: none; color: var(--accent-gold); font-size: 23px; }
+.fila-accion > .fila-accion-flecha { color: var(--text-secondary); font-size: 20px; }
+.fila-accion-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fila-accion-nombre { font-size: 0.97rem; font-weight: 600; }
+.fila-accion-ayuda { color: var(--text-secondary); font-size: 0.84rem; line-height: 1.35; }
+.fila-accion-ayuda:empty { display: none; }
+
+@media (hover: hover) {
+    .fila-accion:hover { background-color: var(--bg-hover); }
 }
 
-.ajustes-enlace-peligro:disabled {
-    opacity: 0.5;
-    cursor: default;
+/* Añadir música: la columna de siempre, sin la tarjeta que la envolvía */
+.anadir-cuerpo {
+    width: 100%;
+    max-width: 620px;
 }
 
-.ajustes-privacidad {
-    margin-top: 1.25rem;
-    text-align: center;
-    font-size: 0.8rem;
+.anadir-traer {
+    margin-top: 1.5rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface);
+    overflow: hidden;
 }
 
-.ajustes-privacidad a {
-    color: var(--text-muted);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
+/* Con resultados o una lista delante, lo demás no estorba */
+.anadir-cuerpo:has(> :is(#searchResults, #playlistSelector):not(.hidden)) > .anadir-traer { display: none; }
 
-.ajustes-privacidad a:hover {
+.sidebar-ajustes {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    margin-top: auto;
+    padding: 0.65rem 0.85rem;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: none;
     color: var(--text-secondary);
+    text-align: left;
+    cursor: pointer;
 }
+
+.sidebar-ajustes .material-symbols-outlined { font-size: 20px; }
+.sidebar-ajustes:hover { color: var(--text-primary); background-color: var(--bg-hover); }
+.sidebar-nav { flex: none; }

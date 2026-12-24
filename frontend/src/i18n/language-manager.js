@@ -4,7 +4,6 @@
 
 import { StorageModule } from '../core/storage.js';
 import es from './translations/es.js';
-import { flagImg } from '../ui/flags.js';
 
 
 export const SUPPORTED_LANGS = ['es', 'en', 'fr', 'de', 'pt', 'zh'];
@@ -70,25 +69,7 @@ export class LanguageManager {
 
         await this.setLanguage(this.currentLang);
 
-        // Bind all language selectors in the DOM (Desktop & Mobile)
-        document.querySelectorAll('.lang-toggle-el').forEach(toggleEl => {
-            toggleEl.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const menuEl = toggleEl.nextElementSibling;
-                if (menuEl) menuEl.classList.toggle('hidden');
-                toggleEl.parentElement.classList.toggle('open');
-            });
-        });
-
-        document.addEventListener('click', () => {
-            document.querySelectorAll('.lang-menu-el').forEach(menuEl => {
-                menuEl.classList.add('hidden');
-            });
-            document.querySelectorAll('.lang-toggle-el').forEach(toggleEl => {
-                toggleEl.parentElement.classList.remove('open');
-            });
-        });
-
+        // Se elige en Ajustes → Idioma (plan 31)
         document.querySelectorAll('.lang-option').forEach(btn => {
             btn.addEventListener('click', async () => {
                 await this.setLanguage(btn.dataset.lang);
@@ -107,11 +88,6 @@ export class LanguageManager {
 
         this.currentLang = lang;
         await StorageModule.set('language', lang);
-
-        // Update UI Flag
-        document.querySelectorAll('.current-lang').forEach(el => {
-            el.innerHTML = flagImg(lang, 'lang-flag-current');
-        });
 
         const tabla = TABLAS[lang];
 
@@ -146,9 +122,11 @@ export class LanguageManager {
 
         // Update active state in menu
         document.querySelectorAll('.lang-option').forEach(btn => {
-            if (btn.dataset.lang === lang) btn.classList.add('active');
-            else btn.classList.remove('active');
+            btn.classList.toggle('active', btn.dataset.lang === lang);
+            btn.setAttribute('aria-checked', String(btn.dataset.lang === lang));
         });
+        // Lo que se pinta desde JavaScript (Inicio, el DJ, Ajustes) se vuelve a pintar
+        document.dispatchEvent(new CustomEvent('idioma-cambiado', { detail: lang }));
     }
 
     t(key, params = {}) {

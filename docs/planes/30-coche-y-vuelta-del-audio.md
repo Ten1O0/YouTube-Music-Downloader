@@ -41,7 +41,7 @@
   canciones, artistas, favoritas, aleatorio y búsqueda por voz. Las carátulas
   salen de `CaratulasProvider`, que solo da imágenes. El catálogo solo se enseña
   a apps del sistema y a Android Auto.
-- **T6 · Pantallas bajas (C6).** `ui/apaisado.css`: carátula a la izquierda y
+- **T6 · Pantallas bajas (C6).** Rehecho en el [plan 33](33-pantalla-de-coche.md). Era `ui/apaisado.css`: carátula a la izquierda y
   controles a la derecha. Se carga con `ambiente.js`, fuera del arranque.
 - **T7 · iPhone.** Ya no se registran los saltos de 10 s, que en iOS ocupan el
   sitio de anterior y siguiente. **Sin probar en un iPhone.**

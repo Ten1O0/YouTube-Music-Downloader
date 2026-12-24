@@ -1,0 +1,531 @@
+/* La app en una pantalla de coche (plan 33): el mismo diseño, algo más grande y
+   con menos cosas a la vez. Lo que más se usa se dibuja contenido, pero su zona
+   de toque es amplia: el carril llega de arriba abajo y los botones llenan el
+   alto de su barra. Los !important ganan a los de la versión de escritorio. */
+:root[data-coche] {
+    --c: 56px;
+    --carril: 92px;
+    --mini: 72px;
+    --hueco: 10px;
+    --aire: 10px;
+}
+
+@media (min-height: 540px) { :root[data-coche] { --c: 60px; --carril: 100px; --mini: 78px; --hueco: 12px; --aire: 12px; } }
+@media (max-height: 420px) { :root[data-coche] { --c: 52px; --carril: 84px; --mini: 64px; --hueco: 8px; --aire: 8px; } }
+
+/* ── El carril: cinco secciones de arriba abajo. La píldora es pequeña; se toca toda la celda ── */
+:root[data-coche] .app-layout { flex-direction: row; }
+:root[data-coche] :is(.bottom-nav, .mobile-header-bar, .sidebar-logo, .sidebar-auth, .sidebar-listas, .nav-pildora) { display: none !important; }
+
+:root[data-coche] .sidebar {
+    display: flex !important;
+    flex: none;
+    width: calc(var(--carril) + env(safe-area-inset-left, 0px)) !important;
+    padding: 6px 0 6px env(safe-area-inset-left, 0px) !important;
+    gap: 0;
+}
+
+:root[data-coche] .sidebar-nav { flex: 4; display: flex; flex-direction: column; gap: 0; margin: 0; }
+
+:root[data-coche] .sidebar .nav-btn {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+}
+
+:root[data-coche] .sidebar .nav-btn .material-symbols-outlined {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 34px;
+    border-radius: var(--radius-full);
+    font-size: 27px;
+    transition: background-color var(--fade-fast) ease;
+}
+
+:root[data-coche] .sidebar .nav-btn > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-coche] .sidebar .nav-btn:not(.active) { color: #bdbbb3; }
+:root[data-coche] .sidebar .nav-btn.active,
+:root[data-coche]:has(#ajustesView:not(.hidden)) #sidebarAjustesBtn { color: var(--accent-gold); }
+:root[data-coche] .sidebar .nav-btn.active .material-symbols-outlined,
+:root[data-coche]:has(#ajustesView:not(.hidden)) #sidebarAjustesBtn .material-symbols-outlined { background-color: rgba(224, 206, 173, 0.18); }
+
+/* ── El contenido ── */
+:root[data-coche] .main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 14px calc(18px + env(safe-area-inset-right, 0px)) 16px 18px !important;
+}
+
+:root[data-coche]:has(#playerBar:not(.hidden)) .main-content { padding-bottom: calc(var(--mini) + 2 * var(--aire) + 6px) !important; }
+:root[data-coche] .app-view { max-width: none; }
+/* El fundido bajo el mini reproductor, como en el móvil, sin apagar el carril */
+:root[data-coche] .app-layout::after { display: none; }
+
+:root[data-coche]:has(#playerBar:not(.hidden)) .app-layout::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: calc(var(--carril) + env(safe-area-inset-left, 0px));
+    z-index: 80;
+    display: block;
+    height: calc(var(--mini) + 2 * var(--aire));
+    background: linear-gradient(to top, rgba(10, 12, 10, 0.95) 35%, rgba(10, 12, 10, 0));
+    pointer-events: none;
+}
+:root[data-coche] .fondo-ambiente { left: var(--carril); }
+:root[data-coche] #homeView > .view-header,
+:root[data-coche] #wrappedCard { display: none !important; }
+:root[data-coche] .view-header { flex-wrap: nowrap !important; align-items: center; min-height: var(--c) !important; margin: 0 0 var(--hueco) !important; }
+:root[data-coche] .view-title { font-size: 1.55rem; line-height: 1.15; }
+:root[data-coche] .view-header > :is(.view-title, .view-titulos) { flex: 1 1 0 !important; width: auto; min-width: 0; padding: 0; }
+
+:root[data-coche] .back-btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--c) !important;
+    height: var(--c) !important;
+    margin: 0 0 0 -8px !important;
+    border-radius: 50%;
+    color: var(--text-primary);
+}
+
+:root[data-coche] .back-btn svg { width: 26px; height: 26px; }
+
+/* «Más»: enseña lo que se ha recogido */
+.coche-mas { display: none; }
+
+:root[data-coche] .coche-mas {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--c);
+    height: var(--c);
+    border-radius: 50%;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+:root[data-coche] .coche-mas svg { width: 26px; height: 26px; }
+:root[data-coche] .coche-mas[aria-expanded="true"] { background-color: rgba(224, 206, 173, 0.18); color: var(--accent-gold); }
+
+/* ── Inicio: el DJ y tus listas, y debajo lo demás ── */
+:root[data-coche] .inicio-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 18px var(--hueco);
+}
+
+:root[data-coche] .inicio-cuerpo > * { grid-column: 1 / -1; min-width: 0; }
+:root[data-coche] .inicio-cuerpo > .ini-dj { grid-column: 1; grid-row: 1; padding: 16px 18px; border-radius: 20px; }
+:root[data-coche] .ini-dj-arriba { flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; }
+:root[data-coche] .ini-dj-textos { flex: none; max-width: 100%; }
+:root[data-coche] .ini-dj-chips { display: none; }
+
+:root[data-coche] .ini-dj-titulo {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-bottom: 4px;
+    font-size: 1.65rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+:root[data-coche] .ini-dj-dice {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.94rem;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+:root[data-coche] .ini-dj-poner { align-self: flex-end; width: calc(var(--c) + 8px); height: calc(var(--c) + 8px); }
+:root[data-coche] .ini-dj-poner svg { width: 34px; height: 34px; }
+/* Toda la tarjeta pone el DJ, no solo el círculo */
+:root[data-coche] .ini-dj-poner::after { content: ''; position: absolute; inset: -16px -18px; }
+
+:root[data-coche] .inicio-cuerpo > .ini-rapidos {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--hueco);
+}
+
+:root[data-coche] .ini-rapido { min-height: calc(var(--c) + 8px); padding: 6px 10px 6px 6px; gap: 11px; }
+:root[data-coche] .ini-rapido .ini-portada { width: calc(var(--c) - 6px); }
+:root[data-coche] .ini-rapido-nombre { font-size: 0.9rem; }
+
+@media (min-width: 1100px) {
+    :root[data-coche] .inicio-cuerpo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    :root[data-coche] .ini-rapido { min-height: calc(var(--c) + 14px); }
+    :root[data-coche] .ini-rapido-nombre { font-size: 1.05rem; }
+}
+
+:root[data-coche] .ini-seccion { gap: 10px; }
+:root[data-coche] .ini-cabecera h2 { font-size: 1.25rem; }
+:root[data-coche] .ini-cabecera { align-items: center; }
+:root[data-coche] .ini-ver { min-width: var(--c); min-height: var(--c); margin: -14px -10px; padding: 0 12px; font-size: 0.95rem; }
+:root[data-coche] .ini-ayuda { display: none; }
+:root[data-coche] .ini-carrusel { margin-inline: 0; padding-inline: 0; gap: 14px; padding-bottom: 0; scrollbar-width: none; }
+:root[data-coche] .ini-teja { width: 138px; }
+:root[data-coche] .ini-teja-nombre { font-size: 0.98rem; }
+:root[data-coche] .ini-teja-detalle { font-size: 0.88rem; }
+:root[data-coche] .ini-filas { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+:root[data-coche] .ini-fila-poner { min-height: calc(var(--c) + 8px); gap: 14px; }
+:root[data-coche] .ini-mas { width: var(--c); height: var(--c); }
+:root[data-coche] .ini-mas .material-symbols-outlined { font-size: 28px; }
+
+/* ── Biblioteca: título, selector y «Más» en una fila ── */
+:root[data-coche] #libraryView:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: var(--hueco);
+}
+
+:root[data-coche] #libraryView > * { grid-column: 1 / -1; min-width: 0; }
+:root[data-coche] #libraryView > .view-header { grid-column: 1; grid-row: 1; }
+:root[data-coche] #libraryView > .segmentado { grid-column: 2; grid-row: 1; }
+:root[data-coche] #libraryView > .coche-mas { grid-column: 3; grid-row: 1; margin-bottom: var(--hueco); }
+:root[data-coche] #libraryView:not([data-mas]) .view-header-actions { display: none; }
+:root[data-coche] #libraryView[data-mas] > .segmentado { display: none; }
+:root[data-coche] #libraryView[data-mas] > .view-header { grid-column: 1 / 3; }
+
+:root[data-coche] .segmentado { height: calc(var(--c) + 2px); margin: 0 0 var(--hueco); padding: 0; }
+:root[data-coche] .segmentado button { padding: 0 1.25rem; font-size: 0.98rem; }
+
+:root[data-coche] .view-header-actions { display: flex; gap: 8px; }
+
+:root[data-coche] .app-view :is(.import-audio-btn, .create-playlist-btn):not(.hidden) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto !important;
+    min-width: var(--c);
+    height: var(--c) !important;
+    padding: 0 16px !important;
+    border-radius: var(--radius-full);
+    font-size: 0.95rem;
+}
+
+/* Aquí un icono suelto no basta: va con su nombre */
+:root[data-coche] .import-audio-btn::after { content: attr(aria-label); max-width: 190px; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 761px) { :root[data-coche] .create-playlist-btn > span { display: inline !important; } }
+:root[data-coche] .app-view :is(.import-audio-btn, .create-playlist-btn) :is(svg, .material-symbols-outlined),
+:root[data-coche] #libraryView .import-audio-btn :is(svg, .material-symbols-outlined) { flex: none; width: 24px; height: 24px; font-size: 24px; line-height: 1; }
+
+/* ── Las filas de canciones: carátula, dos líneas y el corazón ── */
+:root[data-coche] .library-item { height: calc(var(--c) + 12px); contain-intrinsic-size: auto calc(var(--c) + 12px); }
+:root[data-coche] .library-item-content { padding: 0 6px 0 8px; }
+:root[data-coche] .library-item-thumb { width: calc(var(--c) - 4px); height: calc(var(--c) - 4px); margin-right: 14px; }
+:root[data-coche] .library-item-title { font-size: 1.05rem; }
+:root[data-coche] .library-item-meta { font-size: 0.9rem; }
+:root[data-coche] .library-item-actions { gap: 0; }
+:root[data-coche] .library-item-btn { width: var(--c); height: var(--c); }
+:root[data-coche] .library-item-btn svg { width: 24px; height: 24px; }
+:root[data-coche] #libraryView:not([data-mas]) .library-item-btn:not(.favorite-btn, .lib-redownload-btn, .nube-guardar) { display: none; }
+
+:root[data-coche] .artistas-lista { gap: 8px; }
+:root[data-coche] .artista-fila { min-height: calc(var(--c) + 12px); gap: 14px; }
+:root[data-coche] .artista-fila .artista-foto { width: calc(var(--c) - 4px); height: calc(var(--c) - 4px); }
+:root[data-coche] .artista-nombre { font-size: 1.05rem; }
+:root[data-coche] .artista-cuenta { font-size: 0.9rem; }
+:root[data-coche] .artista-cabecera { gap: var(--hueco); }
+:root[data-coche] .artista-cabecera .artista-foto-grande { width: calc(var(--c) + 12px); height: calc(var(--c) + 12px); }
+:root[data-coche] #artistDetailView:not(.hidden) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--hueco); }
+:root[data-coche] #artistDetailView > * { grid-column: 1 / -1; }
+:root[data-coche] #artistDetailView > .artista-cabecera { grid-column: 1; }
+:root[data-coche] #artistDetailView > .playlist-actions-bar { grid-column: 2; display: flex; gap: 8px; margin: 0 0 var(--hueco); padding: 0; border: 0; }
+:root[data-coche] #artistDetailView > .library-list { margin-top: 0 !important; }
+:root[data-coche] #artistDetailView .pl-action-btn { min-width: var(--c); height: var(--c); padding: 0 18px; border-radius: var(--radius-full); font-size: 0.98rem; }
+:root[data-coche] #artistDetailView .pl-action-btn svg { width: 22px; height: 22px; }
+:root[data-coche] .nube-boton { width: 100%; min-height: var(--c); font-size: 1rem; }
+
+/* ── Playlists: sus portadas, como siempre ── */
+:root[data-coche] #playlistsView > .view-header > div { gap: 8px !important; }
+:root[data-coche] #playlistLayoutToggle { width: var(--c) !important; padding: 0 !important; }
+:root[data-coche] .playlists-grid:not(.list-view) { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 12px; }
+:root[data-coche] .playlists-grid:not(.list-view) .playlist-card { padding: 8px 8px 10px; }
+:root[data-coche] .playlist-card-count { font-size: 0.8rem; }
+
+/* Los nombres, enteros: dos líneas antes que cortarlos */
+:root[data-coche] .playlist-card-name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.96rem;
+    line-height: 1.2;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+/* ── Una lista: su carátula, y al lado el nombre y los botones ── */
+:root[data-coche] #playlistDetailView:not(.hidden) {
+    --lista-sangrado: 18px;
+    --portada: calc(var(--c) * 2 + 24px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-coche] #playlistDetailView { max-width: none; }
+:root[data-coche] #playlistDetailView > * { min-width: 0; }
+:root[data-coche] .lista-fija { display: none; }
+
+:root[data-coche] #playlistDetailView > .lista-cabecera {
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    min-height: var(--portada);
+    margin-bottom: 14px;
+    padding: 0;
+    text-align: left;
+}
+
+:root[data-coche] .lista-portada { flex: none; width: var(--portada); margin: 0 18px 0 6px; }
+:root[data-coche] .lista-textos { flex: 1; padding: 4px 0 0; }
+:root[data-coche] :is(.lista-descripcion, .lista-actualizada) { display: none; }
+:root[data-coche] .lista-datos { margin: 4px 0 0; }
+:root[data-coche] .lista-datos :is(#playlistDetailCount, span) { font-size: 0.92rem; }
+
+:root[data-coche] .lista-nombre {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 1.75rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+}
+
+:root[data-coche] #playlistDetailView > .lista-botones {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: end;
+    z-index: 1;
+    gap: 6px;
+    margin: 0 0 14px calc(var(--c) + var(--portada) + 16px);
+}
+
+:root[data-coche] .lista-play { width: calc(var(--c) + 4px); height: calc(var(--c) + 4px); }
+:root[data-coche] .lista-play svg { width: 30px; height: 30px; }
+:root[data-coche] .lista-boton { width: var(--c); height: var(--c); }
+:root[data-coche] .lista-boton svg { width: 26px; height: 26px; }
+:root[data-coche] .lista-boton .material-symbols-outlined { font-size: 28px; }
+:root[data-coche] .lista-hecho { min-width: var(--c); height: var(--c); padding: 0 1.3rem; font-size: 0.98rem; }
+
+/* Primero sus canciones; las recomendadas, al acabar */
+:root[data-coche] .lista-cuerpo { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+:root[data-coche] .lista-canciones { margin-top: 0; }
+:root[data-coche] .lista-recomendadas { position: static; order: 1; max-height: none; }
+:root[data-coche] .rec-boton { width: var(--c); height: var(--c); }
+:root[data-coche] .rec-boton :is(svg, .material-symbols-outlined) { width: 24px; height: 24px; font-size: 24px; }
+@media (max-width: 1199px) { :root[data-coche] .lista-recomendadas-filas .rec-fila { flex-basis: 146px; width: 146px; } }
+@media (min-width: 1200px) { :root[data-coche] .lista-recomendadas-filas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; } }
+
+/* ── Añadir ── */
+:root[data-coche] .anadir-cuerpo { max-width: none; }
+:root[data-coche] .url-input { height: var(--c); padding-left: 52px; font-size: 1.05rem; }
+:root[data-coche] .input-icon svg { width: 22px; height: 22px; }
+:root[data-coche] :is(.clear-btn, .preview-btn, .select-btn) { min-width: var(--c); min-height: var(--c); }
+:root[data-coche] .clear-btn { right: 0; justify-content: center; }
+:root[data-coche] .clear-btn svg { width: 22px; height: 22px; }
+:root[data-coche] #anadirView :is(.custom-select, .download-btn, .seguir-btn) { min-height: var(--c); font-size: 1rem; }
+:root[data-coche] #anadirView .custom-option { min-height: var(--c); font-size: 1rem; }
+
+/* ── Ajustes ── */
+:root[data-coche] .fila-accion { min-height: calc(var(--c) + 8px); }
+:root[data-coche] .fila-accion .material-symbols-outlined { font-size: 26px; }
+:root[data-coche] .fila-accion-nombre { font-size: 1.05rem; }
+:root[data-coche] .fila-accion-ayuda { font-size: 0.9rem; }
+:root[data-coche] .ajustes-grupo > .ajuste { min-height: calc(var(--c) + 8px); padding: 12px 16px; }
+:root[data-coche] .ajuste-nombre { font-size: 1.05rem; }
+:root[data-coche] .ajustes-paneles .ajuste-ayuda { font-size: 0.9rem; }
+:root[data-coche] .ajustes-paneles :is(.ajuste-opciones button, .pl-action-btn) { min-width: var(--c); min-height: var(--c); padding: 0 16px; font-size: 0.98rem; }
+:root[data-coche] .ajustes-cafe { min-height: var(--c); }
+:root[data-coche] .ajuste-interruptor input[type="checkbox"] { zoom: 1.25; }
+
+/* ── El mini reproductor: flota, como en el móvil ── */
+:root[data-coche] .player-bar {
+    left: calc(var(--carril) + env(safe-area-inset-left, 0px) + 10px);
+    right: calc(env(safe-area-inset-right, 0px) + 10px);
+    bottom: var(--aire);
+    height: var(--mini);
+    padding: 0 6px 0 9px;
+    border: 1px solid rgba(223, 205, 172, 0.15);
+    border-radius: 20px;
+    overflow: hidden;
+    /* Con las carátulas pasando por detrás, menos transparente que en el móvil */
+    background-color: rgba(16, 20, 16, 0.93);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-coche] .player-bar :is(#playerShuffle, #playerRepeat, .player-volume-container) { display: none; }
+:root[data-coche] .player-bar .player-info { flex: 1 1 0; max-width: none; height: 100%; gap: 14px; }
+:root[data-coche] .player-bar .player-thumb { width: calc(var(--mini) - 18px); height: calc(var(--mini) - 18px); border-radius: 12px; }
+:root[data-coche] .player-bar .player-title { font-size: 1.05rem !important; }
+:root[data-coche] .player-bar .player-artist { font-size: 0.9rem !important; }
+:root[data-coche] .player-bar .player-controls { order: 3; flex: none; gap: 2px; padding: 0; }
+:root[data-coche] .player-bar .player-extra { order: 2; flex: none; width: auto; padding: 0; }
+:root[data-coche] .player-bar .player-ctrl-btn:not([hidden]) { width: var(--c) !important; height: var(--c) !important; color: var(--text-primary); }
+:root[data-coche] .player-bar #playerPrev { display: flex !important; }
+:root[data-coche] .player-bar #playerBarFav { border-color: transparent; background: none; }
+:root[data-coche] .player-bar .player-ctrl-btn svg { width: 32px; height: 32px; }
+:root[data-coche] .player-bar #playerBarFav svg { width: 24px; height: 24px; }
+:root[data-coche] .player-bar :is(#playerPrev, #playerNext) svg { fill: currentColor; stroke: none; }
+
+/* ── El reproductor completo: la carátula al lado y los mandos a mano ── */
+:root[data-coche] .full-player { left: 0 !important; width: 100% !important; z-index: 1006; }
+
+:root[data-coche] .full-player-main-view {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto;
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+    max-width: 1100px !important;
+    padding: max(12px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)) !important;
+}
+
+:root[data-coche] .full-player-main-view > * { grid-column: 2; min-width: 0; }
+:root[data-coche] .full-player-main-view > .full-player-artwork-container { grid-column: 1; grid-row: 1 / -1; margin: 0 !important; }
+:root[data-coche] .full-player-artwork { width: min(calc(100dvh - 3rem), 40vw); max-width: none !important; }
+:root[data-coche] :is(.fp-visualizador, .full-player-volume-container) { display: none !important; }
+:root[data-coche] .full-player-header { margin: 0; }
+:root[data-coche] :is(.full-player-close-btn, .full-player-more-btn, .full-player-fav-btn, .lyrics-back-to-player-btn),
+:root[data-coche] .full-player-radio-guardar:not([hidden]) { flex: none; display: grid; place-items: center; width: var(--c); height: var(--c); padding: 0; }
+:root[data-coche] :is(.full-player-close-btn, .full-player-more-btn, .full-player-fav-btn, .lyrics-back-to-player-btn, .full-player-radio-guardar) svg { width: 28px; height: 28px; }
+:root[data-coche] :is(.full-player-close-btn, .full-player-more-btn, .fp-footer-btn:not(.active), .fp-ctrl-secondary:not(.active), .pq-ctrl-btn:not(.active)) { color: #d2d0c8; }
+:root[data-coche] .full-player-close-btn { margin-left: -12px; }
+:root[data-coche] :is(.full-player-more-btn, .full-player-fav-btn) { margin-right: -12px; }
+:root[data-coche] .full-player-info-row { align-self: center; margin: 0; }
+
+:root[data-coche] .full-player-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 1.55rem !important;
+    line-height: 1.15;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+:root[data-coche] .full-player-artist { font-size: 1.05rem !important; }
+:root[data-coche] .full-player-seek-container { margin: 0 0 4px !important; }
+:root[data-coche] .full-player-time-row { font-size: 0.85rem; }
+:root[data-coche] .full-player-controls { justify-content: space-between !important; gap: 0 !important; width: 100%; max-width: 480px; margin: 0 auto !important; }
+:root[data-coche] .fp-ctrl-secondary { width: var(--c); height: var(--c); }
+:root[data-coche] .fp-ctrl-secondary svg { width: 24px; height: 24px; }
+:root[data-coche] .fp-ctrl-main { width: calc(var(--c) + 8px); height: calc(var(--c) + 8px); }
+:root[data-coche] .fp-ctrl-main svg { width: 40px !important; height: 40px !important; }
+:root[data-coche] .fp-play-btn { width: calc(var(--c) + 20px) !important; height: calc(var(--c) + 20px) !important; }
+:root[data-coche] .fp-play-btn svg { width: 38px !important; height: 38px !important; }
+:root[data-coche] .full-player-footer { justify-content: space-between; width: 100%; max-width: 480px; margin: 6px auto 0; padding: 0; }
+:root[data-coche] .fp-footer-btn { width: var(--c); height: var(--c); }
+:root[data-coche] .fp-footer-btn :is(svg, span) { width: 24px; height: 24px; font-size: 24px; line-height: 1; }
+
+/* ── La cola y las hojas ── */
+:root[data-coche] .pq-panel { max-width: 720px; max-height: calc(100dvh - 20px); padding: 10px 16px; }
+:root[data-coche] .pq-handle-bar { display: none; }
+:root[data-coche] .pq-header { margin-bottom: 4px; }
+:root[data-coche] .pq-title { font-size: 1.2rem; }
+:root[data-coche] .pq-header-controls { gap: 0; }
+:root[data-coche] :is(.pq-ctrl-btn, .pq-close-btn, .pq-item-accion) { flex: none; display: grid; place-items: center; width: var(--c); height: var(--c); }
+:root[data-coche] :is(.pq-ctrl-btn, .pq-close-btn, .pq-item-accion) svg { width: 23px; height: 23px; }
+:root[data-coche] .pq-section-label { color: var(--text-secondary); font-size: 0.88rem; letter-spacing: 0; text-transform: none; }
+:root[data-coche] .pq-list { gap: 8px; }
+:root[data-coche] .pq-item { min-height: calc(var(--c) + 6px); gap: 14px; border-radius: var(--radius-md); contain-intrinsic-size: auto calc(var(--c) + 6px); }
+:root[data-coche] .pq-item-thumb { width: calc(var(--c) - 8px); height: calc(var(--c) - 8px); }
+:root[data-coche] .pq-item-title { font-size: 1.02rem; }
+:root[data-coche] .pq-item-artist { font-size: 0.88rem; }
+
+:root[data-coche] .auth-modal-content { max-height: calc(100dvh - 16px); overflow-y: auto; }
+:root[data-coche] .auth-modal-close { display: grid; place-items: center; top: 8px; right: 8px; width: var(--c); height: var(--c); }
+:root[data-coche] .auth-modal-close svg { width: 22px; height: 22px; }
+:root[data-coche] .opciones-content { width: min(520px, 94vw); max-width: none; padding: 1.1rem 1.25rem; }
+:root[data-coche] .opciones-content .auth-modal-header { align-items: flex-start; padding: 2px calc(var(--c) + 4px) 0 2px; text-align: left; }
+:root[data-coche] .opciones-content .auth-modal-header p { max-width: none; font-size: 0.92rem; }
+:root[data-coche] .opciones-accion { min-height: var(--c); font-size: 1.02rem; }
+:root[data-coche] .opciones-accion .material-symbols-outlined { font-size: 25px; }
+
+/* ── El DJ ── */
+:root[data-coche] .dj-vista { left: 0; z-index: 1006; }
+:root[data-coche] .dj-cabecera { position: absolute; top: 0; right: 0; z-index: 2; flex-direction: row-reverse; padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 12px) 0; }
+:root[data-coche] :is(.dj-marca, .dj-despues) { display: none; }
+:root[data-coche] .dj-icono { width: var(--c); height: var(--c); }
+:root[data-coche] .dj-icono svg { width: 28px; height: 28px; }
+:root[data-coche] .dj-icono .material-symbols-outlined { font-size: 26px; }
+
+:root[data-coche] .dj-cuerpo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-content: stretch;
+    gap: 8px clamp(1.25rem, 3.5vw, 2.5rem);
+    max-width: none;
+    padding: 18px max(24px, env(safe-area-inset-right)) 12px 24px;
+}
+
+:root[data-coche] .dj-caratula { grid-row: 1 / 3; grid-column: 1; width: min(38vw, calc(100dvh - var(--c) - 62px)); max-width: none; }
+:root[data-coche] .dj-estilo { grid-column: 2; align-self: center; padding-right: calc(var(--c) * 2); }
+:root[data-coche] .dj-ahora { grid-column: 2; gap: 10px; }
+
+:root[data-coche] .dj-titulo {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: clamp(1.5rem, 6.4dvh, 2.2rem);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+:root[data-coche] .dj-dice { display: -webkit-box; overflow: hidden; min-height: 0; margin-top: 4px; font-size: 0.96rem; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+:root[data-coche] .dj-mandos { gap: 4px; }
+:root[data-coche] .dj-mando { width: calc(var(--c) + 6px); height: calc(var(--c) + 6px); }
+:root[data-coche] .dj-mando svg { width: 38px; height: 38px; }
+:root[data-coche] .dj-play { width: calc(var(--c) + 16px); height: calc(var(--c) + 16px); }
+:root[data-coche] .dj-play svg { width: 36px; height: 36px; }
+:root[data-coche] .dj-otro { min-height: var(--c); margin-left: auto; padding: 0 20px; font-size: 1rem; }
+
+:root[data-coche] .dj-pie { flex-direction: row; align-items: center; gap: 12px; padding: 8px calc(env(safe-area-inset-right, 0px) + 24px) calc(env(safe-area-inset-bottom, 0px) + 8px) 24px; }
+:root[data-coche] .dj-chips { flex: 1; margin: 0; padding: 0; }
+:root[data-coche] .dj-chip { min-height: var(--c); padding: 0 20px; font-size: 0.98rem; }
+
+/* Escribir va tras un botón; el del micrófono irá en este sitio */
+:root[data-coche] .dj-escribir { flex: none; display: grid; place-items: center; width: var(--c); height: var(--c); border-radius: 50%; background-color: var(--accent-gold); color: var(--bg-void); cursor: pointer; }
+:root[data-coche] .dj-escribir svg { width: 28px; height: 28px; }
+:root[data-coche] .dj-vista:not([data-escribiendo]) .dj-pedir,
+:root[data-coche] .dj-vista[data-escribiendo] :is(.dj-chips, .dj-escribir) { display: none; }
+:root[data-coche] .dj-pedir { flex: 1; width: auto; height: calc(var(--c) + 2px); padding-right: 0; }
+:root[data-coche] .dj-pedir input { font-size: 1.08rem; }
+:root[data-coche] .dj-enviar { width: var(--c); height: var(--c); }
+
+@media (max-height: 420px) {
+    :root[data-coche] :is(.dj-dice, .ini-dj-dice) { display: none; }
+    :root[data-coche] .dj-titulo { -webkit-line-clamp: 1; line-clamp: 1; }
+    :root[data-coche] .full-player-artwork { width: min(calc(100dvh - 2.5rem), 38vw); }
+    :root[data-coche] .full-player-title { font-size: 1.35rem !important; -webkit-line-clamp: 1; line-clamp: 1; }
+    :root[data-coche] .full-player-footer { margin-top: 0; }
+}

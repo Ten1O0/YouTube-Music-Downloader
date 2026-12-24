@@ -146,22 +146,18 @@ function escucharFavoritos() {
 
 let faltan = [];
 
-/** «Tu música», delante de «Reproducción»: el recuento, «Descargar las que faltan» y «Por qué descargar». */
+/** «Tu música», en Ajustes → Descargas: el recuento, «Descargar las que faltan» y «Por qué descargar». */
 export async function pintarEnAjustes() {
-    const antes = document.getElementById('ajustesReproduccion');
-    if (!antes) return;
-    let caja = document.getElementById('ajustesTuMusica');
-    if (!caja) {
-        caja = document.createElement('div');
-        caja.id = 'ajustesTuMusica';
-        antes.before(caja);
+    const caja = document.getElementById('ajustesTuMusica');
+    if (!caja) return;
+    if (!caja.dataset.lista) {
+        caja.dataset.lista = '1';
         caja.addEventListener('click', (e) => { if (e.target.closest('#ajustesFaltanBtn')) descargarLasQueFaltan(); });
     }
     const r = recuento(await LibraryModule.getLibrary(), await getPlaylists());
     faltan = r.nube;
     const n = r.nube.length;
     caja.innerHTML = html`
-        <h3 class="ajustes-seccion">${textoTuyo('tuMusica')}</h3>
         <section class="ajuste">
             <span class="ajuste-nombre" id="ajustesRecuento">${textoRecuento(r)}</span>
             <span class="ajuste-ayuda">${textoTuyo('tuyasAyuda')}</span>
@@ -171,6 +167,7 @@ export async function pintarEnAjustes() {
                 <p class="ajuste-ayuda">${textoTuyo('tuyaTexto')}</p>
             </details>
         </section>`;
+    caja.hidden = false;
 }
 
 async function descargarLasQueFaltan() {
@@ -204,11 +201,9 @@ export async function pintarEnBiblioteca() {
 }
 
 function escucharAjustes() {
-    const hoja = document.getElementById('ajustesSheet');
-    if (!hoja) return;
-    new MutationObserver(() => {
-        if (!hoja.classList.contains('hidden')) pintarEnAjustes().catch((e) => console.warn('[Nube] Ajustes:', e));
-    }).observe(hoja, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('panel-ajustes', (e) => {
+        if (e.detail === 'descargas') pintarEnAjustes().catch((err) => console.warn('[Nube] Ajustes:', err));
+    });
 }
 
 // ── Al cargarse ──

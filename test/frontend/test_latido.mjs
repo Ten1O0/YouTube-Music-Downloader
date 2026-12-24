@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 
 // El plugin de la APK, falso: apunta lo que se le manda
 const llamadas = [];
+globalThis.navigator ??= { userAgent: 'node' }; // Node 20 no lo trae
 globalThis.Capacitor = {
     platform: 'android',
     Plugins: {

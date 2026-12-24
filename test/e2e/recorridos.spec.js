@@ -33,13 +33,17 @@ async function abrirApp(page) {
     await page.evaluate(() => localStorage.clear());
 
     await page.goto('/');
-    await expect(page.locator('#youtubeUrl')).toBeVisible();
+    await expect(page.locator('#homeView')).toBeVisible();
     // El contador de biblioteca se pinta al final del arranque
     await expect(page.locator('#libraryCount')).toContainText(/\d/, { timeout: 15_000 });
+    // Casi todos los recorridos empiezan buscando o descargando (plan 31: en «Añadir»)
+    await irA(page, 'anadirView');
+    await expect(page.locator('#youtubeUrl')).toBeVisible();
 }
 
 /** Escribe en la caja y lanza la acción (búsqueda o descarga según el texto). */
 async function pedir(page, texto) {
+    if (!await page.locator('#youtubeUrl').isVisible()) await irA(page, 'anadirView');
     await page.fill('#youtubeUrl', texto);
     await page.click('#downloadBtn');
 }
@@ -54,6 +58,14 @@ async function pedir(page, texto) {
 async function irA(page, vista) {
     await page.locator(`.nav-btn[data-view="${vista}"]:visible`).first().click();
     await page.waitForTimeout(400);
+}
+
+/** Cambia el idioma en Ajustes y vuelve a la vista de antes. */
+async function cambiarIdioma(page, idioma) {
+    await abrirAjustes(page, 'idioma');
+    await page.locator(`.lang-option[data-lang="${idioma}"]`).click();
+    await expect(page.locator(`.lang-option[data-lang="${idioma}"]`)).toHaveAttribute('aria-checked', 'true');
+    await cerrarAjustes(page);
 }
 
 /** Una acción del menú ⋮ de la lista abierta (plan 24, P2): Añadir, Editar, Ordenar, Compartir o Eliminar. */
@@ -113,7 +125,6 @@ test('3 · la canción sobrevive a una recarga y se puede reproducir', async ({ 
 
     // --- recarga ---
     await page.reload();
-    await expect(page.locator('#youtubeUrl')).toBeVisible();
     await irA(page, 'libraryView');
 
     // Sigue en la biblioteca
@@ -209,7 +220,7 @@ test('6 · el reproductor controla la cola', async ({ page }) => {
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 1);
 
-    await irA(page, 'homeView');
+    await irA(page, 'anadirView');
     await pedir(page, 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 2);
@@ -244,9 +255,7 @@ test('7 · la interfaz se traduce al cambiar de idioma', async ({ page }) => {
 
     const textoEs = await page.locator('[data-i18n="nav_library"]').first().textContent();
 
-    // Selector de idioma de la cabecera móvil o de la barra lateral
-    await page.locator('.lang-toggle-el:visible').first().click();
-    await page.locator('.lang-option[data-lang="en"]:visible').first().click();
+    await cambiarIdioma(page, 'en');
     await page.waitForTimeout(600);
 
     const textoEn = await page.locator('[data-i18n="nav_library"]').first().textContent();
@@ -452,7 +461,7 @@ test('15 · con «Reducir movimiento» no hay vuelo y la isla no se expande', as
     // La isla aparece ya abierta: su primer tamaño visible es el definitivo
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route('**/api/progress/**', () => { });
-    await irA(page, 'homeView');
+    await irA(page, 'anadirView');
     await pedir(page, 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
     const isla = page.locator('#queuePanel .dl-island');
     await expect(isla).toBeVisible({ timeout: 20_000 });
@@ -526,7 +535,7 @@ test('20 · la hoja de la cola muestra lo que suena y salta a otra canción', as
     await pedir(page, 'https://www.youtube.com/watch?v=aaaaaaaaaaa');
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 1);
-    await irA(page, 'homeView');
+    await irA(page, 'anadirView');
     await pedir(page, 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 2);
@@ -587,7 +596,7 @@ test('22 · editar una lista y añadirle canciones desde su detalle', async ({ p
     await pedir(page, 'https://www.youtube.com/watch?v=aaaaaaaaaaa');
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 1);
-    await irA(page, 'homeView');
+    await irA(page, 'anadirView');
     await pedir(page, 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 2);
@@ -639,7 +648,7 @@ test('23 · los atajos de teclado controlan el reproductor y no molestan al escr
     await pedir(page, 'https://www.youtube.com/watch?v=aaaaaaaaaaa');
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 1);
-    await irA(page, 'homeView');
+    await irA(page, 'anadirView');
     await pedir(page, 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 2);
@@ -724,8 +733,7 @@ test('25 · la biblioteca vacía tiene ilustración y lleva al buscador', async 
     await expect(page.locator('#youtubeUrl')).toBeFocused();
 
     // Y el texto sigue al idioma
-    await page.locator('.lang-toggle-el:visible').first().click();
-    await page.locator('.lang-option[data-lang="en"]:visible').first().click();
+    await cambiarIdioma(page, 'en');
     await irA(page, 'libraryView');
     await expect(vacio).toContainText('Your library is empty');
 });
@@ -736,7 +744,7 @@ test('26 · artista y canción limpios, editables, y la edición sobrevive a rec
         await pedir(page, `https://www.youtube.com/watch?v=${id}`);
         await irA(page, 'libraryView');
         await esperarBiblioteca(page, id === 'bbbbbbbbbbb' ? 1 : 2);
-        await irA(page, 'homeView');
+        await irA(page, 'anadirView');
     }
     await irA(page, 'libraryView');
     const fila = (texto) => page.locator('#libraryList .library-item', { hasText: texto });
@@ -809,7 +817,7 @@ test('27 · la biblioteca por artistas agrupa, abre el artista y lo reproduce', 
         await pedir(page, `https://www.youtube.com/watch?v=${id}`);
         await irA(page, 'libraryView');
         await esperarBiblioteca(page, n);
-        await irA(page, 'homeView');
+        await irA(page, 'anadirView');
     }
     await irA(page, 'libraryView');
 
@@ -891,24 +899,34 @@ async function descargarTodos(page, ids) {
         await pedir(page, `https://www.youtube.com/watch?v=${id}`);
         await irA(page, 'libraryView');
         await esperarBiblioteca(page, i + 1);
-        await irA(page, 'homeView');
+        await irA(page, 'anadirView');
     }
     await irA(page, 'libraryView');
 }
 
-/** Abre la hoja de Ajustes: «Ajustes» de la barra inferior en el móvil, o de la lateral. */
-async function abrirAjustes(page) {
-    await page.locator('#navProfile:visible, #sidebarAjustesBtn:visible').first().click();
-    await expect(page.locator('#ajustesSheet')).toBeVisible();
+/** Abre Ajustes (el engranaje del móvil o el de la barra lateral), en uno de sus paneles. */
+async function abrirAjustes(page, panel = 'reproduccion') {
+    await page.locator('#mobileAjustesBtn:visible, #sidebarAjustesBtn:visible').first().click();
+    await expect(page.locator('#ajustesView')).toBeVisible();
+    await page.locator(`#ajustesLista [data-ir="${panel}"]`).click();
+    await expect(page.locator(`#ajustesView [data-panel="${panel}"]`)).toBeVisible();
 }
 
-/** Elige la transición en la hoja de Ajustes. */
+/** Atrás hasta salir de Ajustes: en el móvil, primero del panel y luego de la lista. */
+async function cerrarAjustes(page) {
+    for (let i = 0; i < 2 && await page.locator('#ajustesView').isVisible(); i++) {
+        await page.goBack();
+        await page.waitForTimeout(400);
+    }
+    await expect(page.locator('#ajustesView')).toBeHidden();
+}
+
+/** Elige la transición en Ajustes. */
 async function elegirTransicion(page, segundos) {
     await abrirAjustes(page);
     await page.click(`#pbFundido [data-fundido="${segundos}"]`);
     await expect(page.locator(`#pbFundido [data-fundido="${segundos}"]`)).toHaveAttribute('aria-checked', 'true');
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#ajustesSheet')).toBeHidden();
+    await cerrarAjustes(page);
 }
 
 /** Muestrea los dos elementos de audio cada 50 ms mientras dura `ms`. */
@@ -1016,7 +1034,7 @@ test('31 · igualar volumen: el tono fuerte suena más bajo que el suave, y se p
     // Sin igualar, suena a su volumen de origen
     await abrirAjustes(page);
     await page.locator('label:has(#pbIgualar)').click();
-    await page.keyboard.press('Escape');
+    await cerrarAjustes(page);
     expect(await volumenDe('Tono fuerte')).toBe(1);
 });
 
@@ -1053,7 +1071,7 @@ test('32 · el visualizador pinta con la música y se para al cerrar la pantalla
     // Desactivado en los ajustes, ni aparece
     await abrirAjustes(page);
     await page.locator('label:has(#pbVisualizador)').click();
-    await page.keyboard.press('Escape');
+    await cerrarAjustes(page);
     await page.locator('#playerInfo').click();
     await expect(page.locator('#fullPlayer')).not.toHaveClass(/fp-hidden/);
     await expect(lienzo).toBeHidden();
@@ -1066,7 +1084,7 @@ test('33 · un favorito marcado desde la biblioteca se vuelve a descargar de You
     await esperarBiblioteca(page, 1);
     // Favorito desde la fila de la biblioteca: la canción lleva su ruta interna (idb://)
     await page.locator('#libraryList .lib-fav-btn').first().click();
-    await irA(page, 'homeView');
+    await irA(page, 'anadirView');
 
     const pedidas = [];
     page.on('request', (r) => { if (r.url().includes('/api/start-download')) pedidas.push(JSON.parse(r.postData()).url); });
@@ -1160,7 +1178,7 @@ test('35 · exportar, borrar los datos del navegador e importar: vuelven las lis
     await page.click('#closeAddToPlaylistModal');
 
     await page.click('#libraryDataBtn');
-    await expect(page.locator('#dataSheet')).toBeVisible();
+    await expect(page.locator('#backupExportBtn')).toBeVisible();
     const [descarga] = await Promise.all([page.waitForEvent('download'), page.click('#backupExportBtn')]);
     expect(descarga.suggestedFilename()).toMatch(/^music-downloader-copia-\d{4}-\d{2}-\d{2}\.json$/);
     const ruta = await descarga.path();
@@ -1174,11 +1192,12 @@ test('35 · exportar, borrar los datos del navegador e importar: vuelven las lis
     await irA(page, 'libraryView');
     await expect(page.locator('#libraryList .library-item')).toHaveCount(0);
     await page.click('#libraryDataBtn');
+    await expect(page.locator('#backupImportBtn')).toBeVisible();
     await page.setInputFiles('#backupImportInput', ruta);
     await expect(page.locator('#backupSummaryText')).toContainText('1 canciones, 1 listas');
     await page.click('#backupMergeBtn');
 
-    await page.keyboard.press('Escape');
+    await cerrarAjustes(page);
     await expect(page.locator('#libraryList .library-item')).toHaveCount(1);
     await expect(page.locator('#libraryList .library-item')).toHaveClass(/library-item-nube/);
     await irA(page, 'playlistsView');
@@ -1318,7 +1337,7 @@ function guardarEnApp(page, clave, valor) {
     }), [clave, valor]);
 }
 
-const LISTA_EXTRA = path.resolve('test/e2e/.tmp-data/lista_extra.json');
+const LISTA_EXTRA = path.join(process.env.E2E_DATOS, 'lista_extra.json');
 
 test('39 · seguir una lista crea la lista vinculada; lo que YouTube le añade llega con «Buscar novedades»', async ({ page }) => {
     await abrirApp(page);
@@ -1332,7 +1351,7 @@ test('39 · seguir una lista crea la lista vinculada; lo que YouTube le añade l
         await pedir(page, 'https://www.youtube.com/watch?v=eeeeeeeeeee');
         await irA(page, 'libraryView');
         await esperarBiblioteca(page, 1);
-        await irA(page, 'homeView');
+        await irA(page, 'anadirView');
 
         await pedir(page, 'https://www.youtube.com/playlist?list=PLe2eSeguida0123456');
         await expect(page.locator('#playlistSelector')).toBeVisible({ timeout: 30_000 });
@@ -1419,7 +1438,7 @@ test('39b · con sesión, la vigila el servidor: la tarea periódica apunta lo n
 
         // YouTube le añade una canción y pasa la tarea de cada hora (como si hubieran pasado 6 h)
         fs.writeFileSync(LISTA_EXTRA, JSON.stringify([{ id: 'eeeeeeeeeee', title: 'Tono dos', channel: 'Canal Tonos', duration: 6 }]));
-        const datos = path.resolve('test/e2e/.tmp-data');
+        const datos = process.env.E2E_DATOS;
         execFileSync('python3', ['-c', [
             'import sqlite3, sys',
             'con = sqlite3.connect(sys.argv[1])',
@@ -1631,7 +1650,7 @@ test('70 · filas ligeras: sin la canción serializada, y un toque cuenta una so
     await pedir(page, 'https://www.youtube.com/watch?v=aaaaaaaaaaa');
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 1);
-    await irA(page, 'homeView');
+    await irA(page, 'anadirView');
     await pedir(page, 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 2);
@@ -1642,7 +1661,7 @@ test('70 · filas ligeras: sin la canción serializada, y un toque cuenta una so
     const corazon = () => page.locator('#libraryList .library-item', { hasText: 'Cancion de prueba 1' }).locator('.lib-fav-btn');
     for (const esperado of [true, false, true]) {
         // Cada vuelta repinta la lista (ir y volver): con escuchadores repetidos, un toque contaría dos veces
-        await irA(page, 'homeView');
+        await irA(page, 'anadirView');
         await irA(page, 'libraryView');
         await corazon().click();
         if (esperado) await expect(corazon()).toHaveClass(/active/);
@@ -1662,7 +1681,7 @@ test('75 · las fuentes salen de la app, sin Google, y cada icono se ve como ico
     page.on('request', (r) => { if (/fonts\.(googleapis|gstatic)\.com\/.*(inter|jakarta|material)/i.test(r.url())) deGoogle.push(r.url()); });
     await abrirApp(page);
 
-    for (const vista of ['homeView', 'libraryView', 'playlistsView']) {
+    for (const vista of ['homeView', 'libraryView', 'playlistsView', 'anadirView']) {
         await irA(page, vista);
         await page.evaluate(() => document.fonts.ready);
         // Un icono que no está en la fuente recortada se ve como su nombre en
@@ -1697,15 +1716,14 @@ test('76 · lo que se carga aparte responde al primer toque, y cada idioma se de
 
     await irA(page, 'libraryView');
     await page.locator('#libraryDataBtn').click();
-    await expect(page.locator('#dataSheet')).toBeVisible();
-    await page.keyboard.press('Escape');
+    await expect(page.locator('#ajustesView [data-panel="datos"]')).toBeVisible();
+    await cerrarAjustes(page);
 
     // En castellano no se ha pedido ningún otro idioma
     expect(idiomas).toEqual([]);
 
     // Elegir inglés lo descarga y lo aplica entero; al recargar ya arranca en inglés
-    await page.locator('.lang-toggle-el:visible').first().click();
-    await page.locator('.lang-option[data-lang="en"]:visible').first().click();
+    await cambiarIdioma(page, 'en');
     await expect(page.locator('.nav-btn[data-view="libraryView"]:visible').first()).toContainText('Library');
     expect(idiomas).toEqual(['en']);
     await page.reload();
@@ -1783,11 +1801,10 @@ const PARECIDA = /Parecida \d+/;
 async function encenderRadio(page) {
     // La ventana «Tu música, de verdad tuya» (plan 29, T5) ya vista: la prueba el 164
     await page.evaluate(() => localStorage.setItem('nube_tuya_vista', '1'));
-    await abrirAjustes(page);
+    await abrirAjustes(page, 'dj');
     await page.locator('label:has(#pbRadio)').click();
     await expect(page.locator('#pbRadio')).toBeChecked();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#ajustesSheet')).toBeHidden();
+    await cerrarAjustes(page);
 }
 
 /** Biblioteca con solo la semilla, la radio encendida y la semilla sonando. */
@@ -2018,7 +2035,7 @@ test.describe('89 · desde Ajustes', () => {
         await expect(page.locator('#libraryCount')).toContainText(/\d/, { timeout: 15_000 });
 
         // La confirmación de cerrar sesión va antes en el HTML que Ajustes: salía detrás
-        await abrirAjustes(page);
+        await abrirAjustes(page, 'cuenta');
         await page.locator('#ajustesLogoutBtn').click();
         const si = page.locator('#logoutConfirmYesBtn');
         await expect(si).toBeVisible();
@@ -2029,7 +2046,7 @@ test.describe('89 · desde Ajustes', () => {
 
         // Ajustes sigue abierta, ya sin sesión: «Continuar con Google» abre el
         // inicio de sesión, también encima
-        await expect(page.locator('#ajustesSheet')).toBeVisible();
+        await expect(page.locator('#ajustesView')).toBeVisible();
         await page.locator('#ajustesLoginBtn').click();
         const cerrar = page.locator('#authModal .auth-modal-close');
         await expect(cerrar).toBeVisible();
@@ -2038,7 +2055,7 @@ test.describe('89 · desde Ajustes', () => {
         await cerrar.click();
         await expect(page.locator('#authModal')).toBeHidden();
         // Al cerrarlo, Ajustes sigue ahí, y otra vez arriba
-        await expect(page.locator('#ajustesSheet')).toBeVisible();
+        await expect(page.locator('#ajustesView')).toBeVisible();
         expect(await recibeElToque(page.locator('#ajustesLoginBtn'))).toBe(true);
     });
 });
@@ -2105,9 +2122,9 @@ test('90 · «Borrar mi cuenta» en Ajustes: pide confirmación, borra la cuenta
     const token = await page.evaluate(() => localStorage.getItem('auth_token'));
     expect((await request.get('/api/sync', { headers: { Authorization: `Bearer ${token}` } })).status()).toBe(200);
 
-    await abrirAjustes(page);
     // La política, enlazada; el botón, solo con sesión
     await expect(page.locator('#ajustesPrivacidad')).toHaveAttribute('href', /\/privacidad$/);
+    await abrirAjustes(page, 'cuenta');
     const borrar = page.locator('#ajustesBorrarBtn');
     await expect(borrar).toBeVisible();
 
@@ -2122,7 +2139,7 @@ test('90 · «Borrar mi cuenta» en Ajustes: pide confirmación, borra la cuenta
     await borrar.click();
     await expect(page.locator('#confirmYesBtn')).toBeVisible();
     await page.locator('#confirmYesBtn').click();
-    await expect(page.getByText('Cuenta borrada')).toBeVisible();
+    await expect(page.locator('.aviso-flotante', { hasText: 'Cuenta borrada' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => localStorage.getItem('auth_token'))).toBeNull();
     await expect(page.locator('#ajustesLoginBtn')).toBeVisible();
     await expect(borrar).toBeHidden();
@@ -2154,8 +2171,7 @@ test('91 · si YouTube limita al servidor o está lleno, la app lo dice claro, e
     await expect(page.locator('#statusMessage')).toContainText('Hay muchas descargas en marcha');
 
     // En inglés, el mismo aviso traducido (no el texto en castellano del servidor)
-    await page.locator('.lang-toggle-el:visible').first().click();
-    await page.locator('.lang-option[data-lang="en"]:visible').first().click();
+    await cambiarIdioma(page, 'en');
     await pedir(page, 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
     await expect(page.locator('#statusMessage')).toContainText('There are a lot of downloads going on');
 });
@@ -2417,16 +2433,28 @@ test.describe('en el móvil', () => {
 
     test('80 · «Ajustes» reúne la cuenta, la reproducción y la versión de la app, con las novedades de cada una', async ({ page }) => {
         await abrirApp(page);
-        await page.locator('#navProfile').click();
-        const hoja = page.locator('#ajustesSheet');
-        await expect(hoja).toBeVisible();
+        await abrirAjustes(page, 'cuenta');
 
         // Sin sesión, la cuenta ofrece entrar con Google
         await expect(page.locator('#ajustesLoginBtn')).toBeVisible();
         await expect(page.locator('#ajustesConSesion')).toBeHidden();
-        // La reproducción está aquí, y ya no ocupa sitio en la pantalla completa
-        await expect(hoja.locator('#pbFundido')).toBeVisible();
-        await expect(page.locator('#fullPlayerSettings')).toHaveCount(0);
+        // «Continuar con Google» abre el inicio de sesión encima; al cerrarlo, siguen los ajustes
+        await page.locator('#ajustesLoginBtn').click();
+        await expect(page.locator('#authModal')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#authModal')).toBeHidden();
+        await expect(page.locator('#ajustesLoginBtn')).toBeVisible();
+
+        // El botón de volver lleva a la lista, y de ahí a otro panel (plan 31)
+        await page.locator('#ajustesVolver').click();
+        await expect(page.locator('#ajustesLista')).toBeVisible();
+        await expect(page.locator('#ajustesTitulo')).toHaveText('Ajustes');
+        await page.locator('#ajustesLista [data-ir="reproduccion"]').click();
+        await expect(page.locator('#pbFundido')).toBeVisible();
+        await expect(page.locator('#ajustesLista')).toBeHidden();
+        await page.goBack();
+        await expect(page.locator('#ajustesLista')).toBeVisible();
+        await page.locator('#ajustesLista [data-ir="app"]').click();
 
         // En la web: la última versión de la app Android, para descargarla, y
         // las novedades de todas las publicadas
@@ -2439,14 +2467,11 @@ test.describe('en el móvil', () => {
         await expect(page.locator('#ajustesVersiones .actualizacion-version')).toHaveCount(conNovedades);
         await expect(page.locator('#ajustesVersiones h4').first()).toContainText(version.versionName);
 
-        // «Continuar con Google» abre el inicio de sesión encima; al cerrarlo, siguen los ajustes
-        await page.locator('#ajustesLoginBtn').click();
-        await expect(page.locator('#authModal')).toBeVisible();
-        await page.keyboard.press('Escape');
-        await expect(page.locator('#authModal')).toBeHidden();
-        await expect(hoja).toBeVisible();
-        await page.keyboard.press('Escape');
-        await expect(hoja).toBeHidden();
+        // Atrás: del panel a la lista, y de la lista a donde se estaba
+        await page.goBack();
+        await expect(page.locator('#ajustesLista')).toBeVisible();
+        await page.goBack();
+        await expect(page.locator('#anadirView')).toBeVisible();
     });
 
     test('11 · el reproductor se cierra arrastrándolo hacia abajo', async ({ page, context }) => {
@@ -2484,7 +2509,7 @@ test.describe('en el móvil', () => {
                 document.getElementById('syncLibraryBtn')?.classList.remove('hidden');
                 document.getElementById('libraryCount').textContent = '12.345 canciones';
             });
-            for (const vista of ['homeView', 'libraryView', 'playlistsView']) {
+            for (const vista of ['homeView', 'libraryView', 'playlistsView', 'anadirView']) {
                 await page.locator(`.nav-btn[data-view="${vista}"]:visible`).first().click();
                 await page.waitForTimeout(350);
                 // El desplazamiento no se ve en la página: ocurre dentro de .main-content,
@@ -2571,7 +2596,6 @@ async function inyectarEscuchas(page, cuantas = 30) {
 async function abrirResumen(page) {
     await irA(page, 'libraryView');
     await page.locator('#libraryDataBtn').click();
-    await expect(page.locator('#dataSheet')).not.toHaveClass(/hidden/);
     await page.locator('#wrappedOpenBtn').click();
     await expect(page.locator('#wrappedView')).not.toHaveClass(/hidden/, { timeout: 15_000 });
 }
@@ -3040,9 +3064,9 @@ test('103 · borrar una lista: sin confirmación, se queda en Playlists, y atrá
     await expect(aviso).toBeHidden();
     await expect(tarjeta).toHaveCount(0);
 
-    // Atrás desde Playlists va a Inicio, no al detalle de la lista borrada
+    // Atrás desde Playlists va a donde se estaba (Añadir), no al detalle de la lista borrada
     await page.goBack();
-    await expect(page.locator('#homeView')).toBeVisible();
+    await expect(page.locator('#anadirView')).toBeVisible();
 
     // Con una entrada de más en el historial (una hoja que se cerró sin
     // gastar la suya), contar dos pasos atrás dejaba en el detalle de la lista
@@ -3362,9 +3386,6 @@ test('111 · abrir y cerrar las hojas (con la X, el fondo o Escape) no deja entr
     await irA(page, 'playlistsView');
     const estado = () => page.evaluate(() => history.state);
     const hojas = [
-        { abrir: '#sidebarAjustesBtn', hoja: '#ajustesSheet', cerrar: '#ajustesClose' },
-        { abrir: '#sidebarDataBtn', hoja: '#dataSheet', cerrar: '#dataSheetClose' },
-        { abrir: '#sidebarShortcutsBtn', hoja: '#shortcutsSheet', cerrar: '#shortcutsClose' },
         { abrir: '#importPlaylistBtn', hoja: '#importSheet', cerrar: '#importSheetClose' },
         { abrir: '#createPlaylistBtn', hoja: '#createPlaylistModal', cerrar: '#closePlaylistModal' },
     ];
@@ -3715,11 +3736,13 @@ test('122 · la portada elegida en «Editar» sale en la cabecera y en la tarjet
     await expect(page.locator('#plPortada > img')).toHaveCount(0);
 });
 
-test.describe('en una pantalla baja', () => {
-    test.use({ viewport: { width: 1280, height: 300 } });
+test.describe('en el escritorio, con una lista larga', () => {
+    test.use({ viewport: { width: 1280, height: 720 } });
 
     test('123 · al bajar más allá de la portada, arriba quedan el nombre y Reproducir', async ({ page }) => {
         await listaConDos(page, 'Con barra fija');
+        // Sitio para bajar sin tener que llenar la lista. Una ventana baja no vale: es la pantalla de coche (plan 33)
+        await page.addStyleTag({ content: '#playlistDetailView { padding-bottom: 900px; }' });
         const barra = page.locator('#plBarraFija');
         await expect(barra).not.toHaveClass(/lista-fija--visible/);
         // Al abrir la lista, la transición de vista la sube arriba: se baja cuando ya ha terminado
@@ -4159,7 +4182,7 @@ test('141 · al descargar una lista de YouTube se crea una lista propia con sus 
     // Apagado: no se crea otra lista, y la próxima vez sale apagado
     await irA(page, 'playlistsView');
     const tarjetas = await page.locator('.playlist-card').count();
-    await irA(page, 'homeView');
+    await irA(page, 'anadirView');
     await pedir(page, lista);
     await expect(page.locator('#playlistSelector')).toBeVisible({ timeout: 30_000 });
     await page.locator('label[for="ytCrearListaActiva"]').click();
@@ -4619,8 +4642,9 @@ test.describe('161 · en el móvil', () => {
 
     test('161 · una hoja soltada a medio arrastrar vuelve a su sitio con Web Animations y no deja nada puesto', async ({ page, context }) => {
         await abrirApp(page);
-        await page.locator('#navProfile').click();
-        const hoja = page.locator('#ajustesSheet');
+        await irA(page, 'playlistsView');
+        await page.locator('#importPlaylistBtn').click();
+        const hoja = page.locator('#importSheet');
         const panel = hoja.locator('.auth-modal-content');
         await expect(hoja).toBeVisible();
         await page.waitForTimeout(800);
@@ -4635,7 +4659,7 @@ test.describe('161 · en el móvil', () => {
 
         // La vuelta: una animación de Web Animations (no una transición de CSS), con la curva del muelle fotograma a fotograma
         const vuelta = await page.waitForFunction(() => {
-            const el = document.querySelector('#ajustesSheet .auth-modal-content');
+            const el = document.querySelector('#importSheet .auth-modal-content');
             const a = el.getAnimations().find((x) => !('transitionProperty' in x) && !('animationName' in x));
             return a && { easing: a.effect.getTiming().easing, fotogramas: a.effect.getKeyframes().length, primera: a.effect.getKeyframes()[0].transform };
         }, null, { polling: 'raf', timeout: 2_000 }).then((h) => h.jsonValue());
@@ -4841,8 +4865,8 @@ test('164 · la primera vez que algo suena desde la nube sale «Tu música, de v
     await expect(ventana).toBeHidden();
 
     // En Ajustes, «Por qué descargar» con el mismo texto
-    await abrirAjustes(page);
-    await expect(page.locator('#ajustesTuMusica')).toContainText('Tu música');
+    await abrirAjustes(page, 'descargas');
+    await expect(page.locator('#ajustesTuMusica')).toBeVisible();
     await page.locator('#ajustesPorQue summary').click();
     await expect(page.locator('#ajustesPorQue')).toContainText('Si algo te gusta, guárdalo.');
 });
@@ -4940,15 +4964,14 @@ test('169 · Ajustes y la biblioteca cuentan lo tuyo y lo de la nube, y «Descar
     // En la biblioteca, junto a lo descargado (también las que solo están en una lista)
     await irA(page, 'libraryView');
     await expect(page.locator('#libraryRecuento')).toHaveText(/·\s*3 desde la nube/);
-    await abrirAjustes(page);
+    await abrirAjustes(page, 'descargas');
     await expect(page.locator('#ajustesRecuento')).toHaveText('0 canciones tuyas · 3 desde la nube');
     await page.locator('#ajustesFaltanBtn').click();
-    await page.keyboard.press('Escape');
     await irA(page, 'libraryView');
     await esperarDescargadas(page, 3);
     await esperarBiblioteca(page, 3);
     await expect(page.locator('#libraryRecuento')).toBeHidden();
-    await abrirAjustes(page);
+    await abrirAjustes(page, 'descargas');
     await expect(page.locator('#ajustesRecuento')).toHaveText('3 canciones tuyas');
     await expect(page.locator('#ajustesFaltanBtn')).toHaveCount(0);
 });
@@ -5014,3 +5037,273 @@ test('172 · sin conexión, una de la nube avisa y salta: se para tras 3 seguida
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-preparando-nube'))).toBe(false);
 });
 
+// ============================================================
+// 173-181 · Inicio, Ajustes, DJ y pantalla de coche (planes 31, 32 y 33)
+// ============================================================
+
+/**
+ * Doce canciones de cuatro artistas con un minuto de silencio, escuchas de esta
+ * semana, seis favoritas y una lista. Deja la app en Inicio.
+ */
+async function conMusica(page) {
+    await abrirApp(page);
+    await page.evaluate(async () => {
+        const n = 8000 * 60;
+        const v = new DataView(new ArrayBuffer(44 + n * 2));
+        const txt = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+        txt(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true);
+        v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, n * 2, true);
+        const audio = new Blob([v.buffer], { type: 'audio/wav' });
+        const canciones = Array.from({ length: 12 }, (_, i) => {
+            const artist = ['Norte', 'Bruma', 'Cala', 'Duna'][i % 4];
+            const videoId = `djprueba${String(i).padStart(3, '0')}`;
+            return { videoId, src: `idb://${videoId}`, title: `${artist} - Tema ${i}`, artist, track: `Tema ${i}`, channel: artist, duration: 60, thumbnail: '', loudness: { lufs: -20 + i }, addedAt: new Date(Date.now() - i * 3_600_000).toISOString() };
+        });
+        const db = await new Promise((ok) => { const r = indexedDB.open('YTMusicDB'); r.onsuccess = () => ok(r.result); });
+        await new Promise((ok) => {
+            const tx = db.transaction(['kv_store', 'audio_blobs', 'escuchas'], 'readwrite');
+            const kv = tx.objectStore('kv_store');
+            kv.put(canciones, 'ytdl_library');
+            kv.put([{ id: '1790000000555', name: 'Para el coche', description: '', createdAt: new Date().toISOString(), songs: canciones.slice(0, 5) }], 'ytdl_playlists');
+            kv.put(canciones.slice(0, 6).map((c) => ({ id: c.videoId, title: c.title, channel: c.channel, thumbnail: '' })), 'favorites');
+            kv.put(Object.fromEntries(canciones.map((c, i) => [c.videoId, { n: 3 + i, ultima: new Date().toISOString() }])), 'ytdl_escuchas');
+            canciones.forEach((c, i) => {
+                tx.objectStore('audio_blobs').put(audio, c.videoId);
+                tx.objectStore('escuchas').put({ clave: c.videoId, t: Date.now() - i * 60_000, segundos: 60 });
+            });
+            tx.oncomplete = ok;
+        });
+        db.close();
+        localStorage.setItem('nube_tuya_vista', '1');
+    });
+    // La nube del DJ y de «Para descubrir»: siempre las mismas diez
+    await page.route('**/api/radio?**', (r) => r.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({ candidatas: Array.from({ length: 10 }, (_, i) => ({ id: `djnueva${String(i).padStart(4, '0')}`, title: `Otro ${i} - Nueva ${i}`, channel: `Otro ${i}`, duration: 200 })) }),
+    }));
+    await page.reload();
+    await expect(page.locator('#libraryCount')).toContainText('12', { timeout: 15_000 });
+    await expect(page.locator('.ini-dj-poner')).toBeVisible();
+}
+
+const suenaDeVerdad = (page) => expect.poll(() => page.evaluate(() => ['mainAudio', 'deckAudio'].some((i) => { const a = document.getElementById(i); return a && !a.paused && a.currentTime > 0; })), { timeout: 10_000 }).toBe(true);
+
+test('173 · Inicio enseña lo tuyo, y cada cosa lleva a su sitio', async ({ page }) => {
+    await conMusica(page);
+    await expect(page.locator('.ini-rapido').first()).toContainText('Favoritos');
+    const ultimas = page.locator('.ini-seccion', { hasText: 'Lo último que has puesto' });
+    await expect(ultimas.locator('.ini-teja').first()).toContainText('Tema 0');
+    // Lo de hoy por descubrir llega solo, en un rato de calma
+    const descubrir = page.locator('.ini-seccion', { hasText: 'Para descubrir' });
+    await expect(descubrir.locator('.ini-fila')).toHaveCount(6, { timeout: 20_000 });
+
+    await ultimas.locator('.ini-teja').nth(1).click();
+    await expect(page.locator('#playerTitle')).toHaveText('Tema 1');
+    await suenaDeVerdad(page);
+    // Los accesos y «Ver todo» abren su sitio, y atrás vuelve a Inicio
+    await page.locator('.ini-rapido', { hasText: 'Para el coche' }).click();
+    await expect(page.locator('#playlistDetailView')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#homeView')).toBeVisible();
+    await ultimas.locator('.ini-ver').click();
+    await expect(page.locator('#libraryView')).toBeVisible();
+});
+
+test('174 · Inicio sin música invita a añadirla', async ({ page }) => {
+    await abrirApp(page);
+    await irA(page, 'homeView');
+    await expect(page.locator('.ini-vacio')).toBeVisible();
+    await expect(page.locator('.ini-dj')).toHaveCount(0);
+    await page.locator('.ini-vacio button').click();
+    await expect(page.locator('#youtubeUrl')).toBeVisible();
+});
+
+test('175 · el DJ suena, cambia de estilo (nombre, luz y canción) y sigue al salir; poner otra cosa lo apaga', async ({ page }) => {
+    await conMusica(page);
+    await page.locator('.ini-dj-poner').click();
+    const dj = page.locator('#djVista');
+    await expect(dj).toBeVisible();
+    await suenaDeVerdad(page);
+    const titulo = dj.locator('.dj-titulo');
+    const visto = [];
+    for (let i = 0; i < 4; i++) {
+        const antes = await titulo.textContent();
+        const cancion = await dj.locator('.dj-cancion-titulo').textContent();
+        visto.push(`${antes}|${await dj.evaluate((el) => el.style.getPropertyValue('--dj-1') + el.dataset.forma)}`);
+        await dj.locator('[data-dj="otro"]').click();
+        await expect(titulo).not.toHaveText(antes, { timeout: 8_000 });
+        await expect(dj.locator('.dj-cancion-titulo')).not.toHaveText(cancion);
+        await expect(dj.locator('[data-dj="otro"]')).toBeEnabled();
+    }
+    expect(new Set(visto).size).toBe(4);
+    await suenaDeVerdad(page);
+
+    // Atrás: Inicio, con la música sonando y la tarjeta con el estilo puesto
+    const estilo = await titulo.textContent();
+    await page.goBack();
+    await expect(dj).toBeHidden();
+    await expect(page.locator('#homeView')).toBeVisible();
+    await expect(page.locator('.ini-dj-titulo')).toHaveText(estilo);
+    await suenaDeVerdad(page);
+    // Y una canción puesta a mano lo apaga
+    await page.locator('.ini-seccion', { hasText: 'Lo último que has puesto' }).locator('.ini-teja').first().click();
+    await expect(page.locator('.ini-dj-titulo')).toHaveText('DJ');
+});
+
+test('176 · al DJ se le pide algo, con un botón o escrito; lo que no puede, lo dice y sigue', async ({ page }) => {
+    await conMusica(page);
+    // Desde Inicio, sin haberlo encendido
+    await page.locator('.ini-dj [data-pedir="favoritas"]').click();
+    const dj = page.locator('#djVista');
+    await expect(dj.locator('.dj-titulo')).toHaveText('De tus favoritas');
+    await expect(dj.locator('.dj-dice')).toContainText('6');
+    await suenaDeVerdad(page);
+
+    const pedirle = async (texto) => { await page.fill('#djPedir', texto); await page.press('#djPedir', 'Enter'); };
+    await pedirle('ponme algo de Bruma');
+    await expect(dj.locator('.dj-titulo')).toHaveText('En la onda de Bruma');
+    await expect(dj.locator('.dj-cancion-artista')).toHaveText('Bruma');
+    await expect(page.locator('#djPedir')).toHaveValue('');
+
+    // Lo que no tienes se busca en la nube, y el estilo cambia ya, aunque la canción tarde en llegar
+    await pedirle('rock de los 90');
+    await expect(dj.locator('.dj-titulo')).toHaveText('Rock de los 90', { timeout: 15_000 });
+
+    await dj.locator('[data-pedir="tranquilo"]').click();
+    await expect(dj.locator('.dj-titulo')).toHaveText('Más tranquilo');
+    // Sin conexión, una búsqueda no se puede: lo dice y sigue con lo que sonaba
+    await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true }));
+    await pedirle('jazz para cenar');
+    await expect(page.locator('.aviso-flotante')).toContainText('Sin conexión');
+    await expect(dj.locator('.dj-titulo')).toHaveText('Más tranquilo');
+});
+
+test('177 · «Tus datos» desde la biblioteca abre su panel, y atrás vuelve a la biblioteca', async ({ page }) => {
+    await abrirApp(page);
+    await irA(page, 'libraryView');
+    await page.locator('#libraryDataBtn').click();
+    await expect(page.locator('#ajustesView [data-panel="datos"]')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#libraryView')).toBeVisible();
+});
+
+for (const [nombre, viewport] of [['coche', { width: 800, height: 480 }], ['coche ancho', { width: 1280, height: 480 }], ['móvil tumbado', { width: 740, height: 360 }], ['móvil pequeño', { width: 360, height: 640 }]]) {
+    test.describe(nombre, () => {
+        test.use({ viewport, hasTouch: true, isMobile: true });
+
+        test(`178 · los mandos del DJ se ven enteros, sin desplazar, y son grandes (${nombre})`, async ({ page }) => {
+            await conMusica(page);
+            await page.locator('.ini-dj-poner').click();
+            await expect(page.locator('#djVista')).toBeVisible();
+            await page.waitForTimeout(900);
+            for (const [sel, minimo] of [['[data-dj="play"]', 60], ['[data-dj="siguiente"]', 46], ['[data-dj="anterior"]', 46], ['[data-dj="otro"]', 50], [viewport.height <= 480 ? '[data-dj="escribir"]' : '.dj-pedir', 46]]) {
+                const c = await page.locator(`#djVista ${sel}`).boundingBox();
+                expect(Math.min(c.width, c.height), sel).toBeGreaterThanOrEqual(minimo);
+                expect(c.x, sel).toBeGreaterThanOrEqual(0);
+                expect(c.x + c.width, sel).toBeLessThanOrEqual(viewport.width);
+                expect(c.y + c.height, sel).toBeLessThanOrEqual(viewport.height);
+                expect(await page.locator(`#djVista ${sel}`).evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), `${sel} tapado`).toBe(true);
+            }
+        });
+    });
+}
+
+// ── Pantalla de coche (plan 33) ──
+
+const PANTALLAS_COCHE = [['radio 800×480', { width: 800, height: 480 }, 56], ['ancha 1280×480', { width: 1280, height: 480 }, 56], ['de 1024×600', { width: 1024, height: 600 }, 60], ['móvil tumbado', { width: 740, height: 360 }, 52]];
+
+/** Lo que se puede pulsar ahora mismo y no llega al mínimo, o se sale por la derecha (salvo en lo que se desliza de lado). */
+const demasiadoPequenos = (page, minimo) => page.evaluate((min) => [...document.querySelectorAll('button, a, [role="button"], input:not([type="checkbox"], [type="range"])')].filter((el) => {
+    const r = el.getBoundingClientRect();
+    const x = r.x + r.width / 2;
+    const y = r.y + r.height / 2;
+    if (!r.width || x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+    const encima = document.elementFromPoint(x, y);
+    if (!encima || !(el === encima || el.contains(encima))) return false;
+    // Lo que va dentro de otro botón (la carátula del mini reproductor) no cuenta aparte
+    if (el.parentElement.closest('button, a, [role="button"]')) return false;
+    const fuera = r.right > innerWidth + 1 && !el.closest('.ini-carrusel, .dj-chips, .lista-recomendadas-filas');
+    return fuera || Math.min(r.width, r.height) < min - 0.5;
+}).map((el) => `${el.id || el.className} ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`), minimo);
+
+for (const [nombre, viewport, minimo] of PANTALLAS_COCHE) {
+    test.describe(`pantalla de coche, ${nombre}`, () => {
+        test.use({ viewport, hasTouch: true, isMobile: true });
+
+        test(`179 · todo lo que se pulsa es grande, en todas las vistas (${nombre})`, async ({ page }) => {
+            await conMusica(page);
+            const mirar = async (vista) => {
+                await page.waitForTimeout(500);
+                expect(await demasiadoPequenos(page, minimo), vista).toEqual([]);
+                expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${vista}: se sale de lado`).toBeLessThanOrEqual(0);
+            };
+            const ir = (v) => page.locator(`.sidebar .nav-btn[data-view="${v}"]`).click();
+            await expect(page.locator('.sidebar .nav-btn:visible')).toHaveCount(5);
+            await mirar('inicio');
+            await ir('libraryView');
+            await mirar('biblioteca');
+            await page.locator('#libraryView .coche-mas').click();
+            await expect(page.locator('#libraryDataBtn')).toBeVisible();
+            await mirar('biblioteca, con todo');
+            await page.locator('#libraryList .library-item-info').first().click();
+            await expect(page.locator('#playerBar')).toBeVisible();
+            await mirar('mini reproductor');
+            await ir('playlistsView');
+            await mirar('playlists');
+            await page.locator('.playlist-card', { hasText: 'Para el coche' }).click();
+            await mirar('una lista');
+            await ir('anadirView');
+            await mirar('añadir');
+            await page.locator('#sidebarAjustesBtn').click();
+            await expect(page.locator('#ajustesView')).toBeVisible();
+            await mirar('ajustes');
+            await page.locator('[data-ir="reproduccion"]').click();
+            await mirar('un panel de ajustes');
+            await page.locator('#playerInfo').click();
+            await mirar('reproductor');
+            await page.locator('#fullPlayerQueue').click();
+            await mirar('cola');
+        });
+    });
+}
+
+test.describe('pantalla de coche', () => {
+    test.use({ viewport: { width: 800, height: 480 }, hasTouch: true, isMobile: true });
+
+    test('180 · «Más» enseña lo recogido, y al cambiar de vista se recoge solo', async ({ page }) => {
+        await conMusica(page);
+        await page.locator('.sidebar .nav-btn[data-view="libraryView"]').click();
+        const borrar = page.locator('#libraryList .lib-del-btn').first();
+        const mas = page.locator('#libraryView .coche-mas');
+        await expect(borrar).toBeHidden();
+        await mas.click();
+        await expect(mas).toHaveAttribute('aria-expanded', 'true');
+        await expect(borrar).toBeVisible();
+        await page.locator('.sidebar .nav-btn[data-view="playlistsView"]').click();
+        await page.locator('.sidebar .nav-btn[data-view="libraryView"]').click();
+        await expect(borrar).toBeHidden();
+        await expect(mas).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    test('181 · girar el móvil pone y quita la pantalla de coche, y al DJ se le escribe con su botón', async ({ page }) => {
+        await conMusica(page);
+        await page.locator('.ini-dj-poner').click();
+        await expect(page.locator('#djPedir')).toBeHidden();
+        await page.locator('[data-dj="escribir"]').click();
+        await expect(page.locator('#djPedir')).toBeFocused();
+        await page.locator('#djPedir').fill('Bruma');
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#djPedir')).toBeHidden();
+        await expect(page.locator('.dj-chips')).toBeVisible();
+        await page.locator('[data-dj="cerrar"]').click();
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(page.locator('html')).not.toHaveAttribute('data-coche');
+        await expect(page.locator('.bottom-nav')).toBeVisible();
+        await expect(page.locator('.sidebar')).toBeHidden();
+        await page.setViewportSize({ width: 844, height: 390 });
+        await expect(page.locator('.sidebar')).toBeVisible();
+        await expect(page.locator('.bottom-nav')).toBeHidden();
+    });
+});

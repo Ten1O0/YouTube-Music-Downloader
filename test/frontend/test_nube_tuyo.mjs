@@ -139,7 +139,7 @@ describe('importar sin descargar (T4)', () => {
 describe('sin coste de arranque', () => {
     test('tuyo.js se carga en reposo desde main.js, y nada del arranque lo importa sin import()', () => {
         assert.match(leer('frontend/src/main.js'), /\(\) => import\('\.\/features\/nube\/tuyo\.js'\)\]\) \{\s*tarea\(cargar, \{ prioridad: PRIORIDAD\.baja \}\)/);
-        for (const f of ['frontend/src/main.js', 'frontend/src/features/library/library.js', 'frontend/src/features/ajustes.js', 'frontend/src/features/favorites/store.js']) {
+        for (const f of ['frontend/src/main.js', 'frontend/src/features/library/library.js', 'frontend/src/features/ajustes/ajustes.js', 'frontend/src/features/favorites/store.js']) {
             assert.doesNotMatch(leer(f), /^import .*nube\/(tuyo|recordatorios|textos-tuyo|recuento)/m, f);
         }
     });

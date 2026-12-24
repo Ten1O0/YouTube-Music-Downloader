@@ -1,0 +1,131 @@
+/* La luz de cada estilo del DJ (plan 32): tres colores (--dj-1 … --dj-3) y una
+   forma propia. La usan su pantalla y la tarjeta del Inicio. Los colores se
+   registran para que el paso de un estilo a otro sea un fundido y no un corte. */
+@property --dj-1 { syntax: '<color>'; inherits: true; initial-value: #7a4a2c; }
+@property --dj-2 { syntax: '<color>'; inherits: true; initial-value: #4b2f78; }
+@property --dj-3 { syntax: '<color>'; inherits: true; initial-value: #1f5f5a; }
+
+:is(.dj-vista, .ini-dj) {
+    --dj-base: #0c0f0c;
+    transition: --dj-1 900ms ease, --dj-2 900ms ease, --dj-3 900ms ease;
+}
+
+.dj-luz {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--dj-base);
+}
+
+.dj-luz::before,
+.dj-luz::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+/* Bienvenida: los tres colores a la vez, todos los estilos por venir */
+[data-forma="bienvenida"] > .dj-luz::before {
+    background:
+        radial-gradient(80% 130% at 0% 0%, var(--dj-1), transparent 62%),
+        radial-gradient(75% 130% at 100% 10%, var(--dj-2), transparent 66%),
+        radial-gradient(70% 90% at 60% 110%, var(--dj-3), transparent 70%);
+}
+
+/* Halo: un artista. Una luz cálida que lo rodea desde arriba */
+[data-forma="halo"] > .dj-luz::before {
+    background:
+        radial-gradient(90% 60% at 12% 0%, var(--dj-1), transparent 70%),
+        radial-gradient(80% 60% at 100% 32%, var(--dj-2), transparent 72%),
+        linear-gradient(to top, var(--dj-base), var(--dj-3) 160%);
+}
+
+/* Horizonte: la hora del día, con el sol o la luna a su altura */
+[data-forma="horizonte"] > .dj-luz::before {
+    background:
+        radial-gradient(60% 26% at 50% 42%, var(--dj-1), transparent 100%),
+        linear-gradient(to bottom, var(--dj-3), var(--dj-2) 26%, var(--dj-1) 42%, var(--dj-base) 42.4%, var(--dj-base));
+    opacity: 0.85;
+}
+
+.ini-dj[data-forma="horizonte"] > .dj-luz::before {
+    background: linear-gradient(to bottom, var(--dj-3), var(--dj-2) 45%, var(--dj-1) 100%);
+}
+
+/* Polvo: lo que hace tiempo que no suena. Luz de tarde vieja con grano */
+[data-forma="polvo"] > .dj-luz::before {
+    background: radial-gradient(110% 70% at 70% 0%, var(--dj-1), var(--dj-3) 60%, var(--dj-base));
+}
+
+[data-forma="polvo"] > .dj-luz::after {
+    background-image:
+        radial-gradient(circle, rgba(255, 240, 210, 0.5) 0.7px, transparent 1.2px),
+        radial-gradient(circle, rgba(255, 240, 210, 0.3) 0.6px, transparent 1.1px);
+    background-position: 0 0, 17px 23px;
+    background-size: 41px 53px, 29px 37px;
+    opacity: 0.35;
+}
+
+/* Focos: las que nunca fallan y las peticiones, como en un escenario */
+[data-forma="focos"] > .dj-luz::before {
+    background:
+        conic-gradient(from 160deg at 18% -6%, transparent 0 12deg, var(--dj-1) 22deg, transparent 38deg),
+        conic-gradient(from 172deg at 82% -6%, transparent 0 0deg, var(--dj-2) 14deg, transparent 32deg),
+        linear-gradient(to bottom, var(--dj-3), var(--dj-base) 65%);
+    opacity: 0.9;
+}
+
+/* Estrellas: por descubrir */
+[data-forma="estrellas"] > .dj-luz::before {
+    background:
+        radial-gradient(80% 60% at 80% 10%, var(--dj-1), transparent 70%),
+        radial-gradient(70% 60% at 0% 40%, var(--dj-2), transparent 70%),
+        linear-gradient(to bottom, var(--dj-3), var(--dj-base) 80%);
+}
+
+[data-forma="estrellas"] > .dj-luz::after {
+    background-image:
+        radial-gradient(circle, #fff 0.9px, transparent 1.4px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.7) 0.7px, transparent 1.2px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.5) 0.6px, transparent 1px);
+    background-position: 12px 18px, 63px 71px, 34px 110px;
+    background-size: 97px 131px, 71px 89px, 53px 67px;
+    opacity: 0.5;
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 75%);
+}
+
+/* Ondas: más tranquilo. Círculos anchos, como en el agua */
+[data-forma="ondas"] > .dj-luz::before {
+    background:
+        repeating-radial-gradient(120% 70% at 50% 0%, transparent 0 46px, rgba(255, 255, 255, 0.05) 47px 48px),
+        linear-gradient(to bottom, var(--dj-1), var(--dj-2) 40%, var(--dj-3) 75%, var(--dj-base));
+}
+
+/* Rayos: con más caña */
+[data-forma="rayos"] > .dj-luz::before {
+    background:
+        repeating-conic-gradient(from 0deg at 50% 30%, var(--dj-1) 0 7deg, var(--dj-2) 7deg 14deg);
+    opacity: 0.55;
+    mask-image: radial-gradient(90% 60% at 50% 30%, #000 10%, transparent 90%);
+}
+
+.dj-chip {
+    flex: none;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-full);
+    background-color: rgba(8, 10, 8, 0.45);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--fade-fast) ease;
+}
+
+@media (hover: hover) {
+    .dj-chip:hover { background-color: rgba(8, 10, 8, 0.7); }
+}

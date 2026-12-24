@@ -1,5 +1,5 @@
 /**
- * La hoja «Tus datos» (plan 13, T7): el estado de la sincronización, la copia
+ * «Tus datos», en Ajustes (plan 13, T7; un panel desde el 31): el estado de la sincronización, la copia
  * de seguridad y las canciones eliminadas en los últimos 30 días.
  */
 
@@ -7,7 +7,6 @@ import { apiBase } from '../../config/env.js';
 import { html } from '../../core/html.js';
 import { nombreDe } from '../../core/titles.js';
 import { i18n } from '../../i18n/language-manager.js';
-import { NavigationModule } from '../../ui/navigation.js';
 import { showStatus } from '../../ui/status.js';
 import { auth } from '../auth.js';
 import { aplicarCopia, exportarCopia, leerCopia } from './backup.js';
@@ -112,23 +111,19 @@ async function aplicar(modo) {
     }
 }
 
-export async function abrirTusDatos() {
-    const hoja = $('dataSheet');
-    if (!hoja || !hoja.classList.contains('hidden')) return;
+const aLaVista = () => Boolean($('dataSyncStatus')?.offsetParent);
+
+/** Pone al día el panel cada vez que se entra en él. */
+export async function pintarTusDatos() {
     ocultarResumen();
     pintarEstado(await estadoSincronizacion());
-    hoja.classList.remove('hidden');
-    NavigationModule.pushOverlayState('dataSheet');
     pintarPapelera();
 }
 
 export function initTusDatos() {
-    const hoja = $('dataSheet');
-    if (!hoja) return;
-    const cerrar = () => NavigationModule.closeOverlay();
-    $('dataSheetClose')?.addEventListener('click', cerrar);
-    hoja.querySelector('.auth-modal-backdrop')?.addEventListener('click', cerrar);
-    for (const id of ['libraryDataBtn', 'sidebarDataBtn']) $(id)?.addEventListener('click', abrirTusDatos);
+    if (!$('dataSyncStatus')) return;
+    document.addEventListener('panel-ajustes', (e) => { if (e.detail === 'datos') pintarTusDatos(); });
+    if (aLaVista()) pintarTusDatos();
 
     $('backupExportBtn')?.addEventListener('click', async () => {
         try {
@@ -168,5 +163,5 @@ export function initTusDatos() {
         if (boton) restaurar(boton);
     });
 
-    alCambiarEstado((estado) => { if (!hoja.classList.contains('hidden')) pintarEstado(estado); });
+    alCambiarEstado((estado) => { if (aLaVista()) pintarEstado(estado); });
 }

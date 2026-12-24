@@ -70,5 +70,5 @@ __pycache__/
 !test/e2e/ficheros/*.mp3
 
 playwright-report/
-test-results/
-test/e2e/.tmp-data/
+test-results*/
+test/e2e/.tmp-data*/

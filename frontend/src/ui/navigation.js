@@ -7,7 +7,7 @@ import { i18n } from '../i18n/language-manager.js';
 import { staggerIn } from './motion/list.js';
 import { createTabPill, direccionDeNavegacion, initCabeceraCompacta, rebotarIcono, transicionDeVista } from './nav.js';
 import { initModales } from './sheets.js';
-import { showStatus } from './status.js';
+import { avisar } from './toast.js';
 
 // Hojas, alertas y foco de los modales (plan 09, T17)
 export const modales = initModales();
@@ -88,6 +88,11 @@ export const NavigationModule = (() => {
             cabecera.actualizar();
         };
 
+        // Atrás vuelve a donde se estaba: una lista abierta desde Inicio, a Inicio.
+        // Entre detalles no, que se podría dar vueltas sin salir
+        if (pushToHistory && (viewId === 'ajustesView' || (DETALLES[viewId] && PESTANAS.has(currentView)))) origen.set(viewId, currentView);
+        else if (pushToHistory && DETALLES[viewId]) origen.delete(viewId);
+
         currentView = viewId;
         transicionDeVista(direccion, aplicar);
         marcarPestana(viewId);
@@ -100,12 +105,18 @@ export const NavigationModule = (() => {
         }
     }
 
+    // De qué vista se vino a un detalle o a Ajustes
+    const origen = new Map();
+    const PESTANAS = new Set(['homeView', 'libraryView', 'playlistsView', 'anadirView']);
+
     // Parent map: defines where "back" goes from each view
     const viewParent = {
         'playlistDetailView': 'playlistsView',
         'artistDetailView': 'libraryView',
         'playlistsView': 'homeView',
-        'libraryView': 'homeView'
+        'libraryView': 'homeView',
+        'anadirView': 'homeView',
+        'ajustesView': 'homeView'
     };
 
     // Pushes overlay state to history stack to prevent app exit on Back Button
@@ -166,7 +177,9 @@ export const NavigationModule = (() => {
     function registrarReproductor(r) { reproductor = r; }
 
     // Capas que no son ventanas ni van al historial (la selección múltiple,
-    // plan 24): el «atrás» de Android las cierra antes de cambiar de vista
+    // plan 24): el «atrás» de Android las cierra antes de cambiar de vista.
+    // Una con `id` sí apunta su entrada en el historial (el DJ y los paneles de
+    // Ajustes, plan 31): el «atrás» del navegador también la cierra
     const capas = new Set();
     function registrarCapa(capa) {
         capas.add(capa);
@@ -207,13 +220,13 @@ export const NavigationModule = (() => {
             return true;
         }
 
-        // Después, las capas sin ventana (la selección múltiple)
+        // Después, las capas sin ventana (la selección múltiple, el DJ, un panel de Ajustes)
         for (const capa of capas) {
-            if (capa.abierta()) { capa.cerrar(); return true; }
+            if (capa.abierta()) { capa.cerrar(); if (capa.id) olvidarOverlay(capa.id); return true; }
         }
 
         // Third priority: Navigate to parent view
-        const parent = viewParent[currentView];
+        const parent = origen.get(currentView) ?? viewParent[currentView];
         if (parent) {
             switchView(parent, false);
             return true;
@@ -244,6 +257,7 @@ export const NavigationModule = (() => {
             if (hasOverlayOpen) {
                 goBack();
             } else {
+                for (const capa of capas) if (capa.id && capa.abierta()) capa.cerrar();
                 switchView(e.state.view, false);
             }
         } else {
@@ -264,7 +278,7 @@ export const NavigationModule = (() => {
                         globalThis.Capacitor.Plugins.App.exitApp();
                     } else {
                         lastBackPress = now;
-                        showStatus(i18n.t('exit_confirm'), 'info');
+                        avisar(i18n.t('exit_confirm'));
                     }
                 }
             });
@@ -299,6 +313,9 @@ export const NavigationModule = (() => {
         });
     });
     marcarPestana(currentView);
+    // Al recargar, el navegador conserva el estado de esa entrada (la vista de
+    // antes), pero la app arranca en Inicio: sin esto, atrás iba a la de antes
+    try { window.history.replaceState({ type: 'view', view: currentView }, '', ''); } catch { /* sin historial */ }
 
     return { switchView, goBack, pushOverlayState, closeOverlay, olvidarOverlay, salirDelDetalle, registrarCapa, registrarReproductor, getCurrentView: () => currentView };
 })();

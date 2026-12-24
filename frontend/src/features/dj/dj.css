@@ -1,0 +1,336 @@
+/* La pantalla del DJ (plan 32). En vertical, una columna; en una pantalla
+   ancha, la carátula a un lado y lo demás al otro. La del coche está en
+   ui/pantalla-coche.css. */
+.dj-vista {
+    position: absolute;
+    inset: 0;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    color: var(--text-primary);
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+
+.dj-vista.hidden, .dj-escribir { display: none; }
+.dj-vista > :not(.dj-luz) { position: relative; z-index: 1; }
+
+body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: hidden; }
+
+.dj-cabecera {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 0;
+}
+
+.dj-marca {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.dj-icono {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.dj-icono svg { width: 24px; height: 24px; }
+.dj-icono .material-symbols-outlined { font-size: 24px; }
+
+.dj-cuerpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 8px 24px 16px;
+    scrollbar-width: none;
+}
+
+.dj-titulo {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+    outline: none;
+}
+
+.dj-dice {
+    margin: 8px 0 0;
+    min-height: 3em;
+    color: #e6e4dc;
+    font-size: 1rem;
+    line-height: 1.45;
+}
+
+/* El cambio de estilo: el nombre entra una vez */
+.dj-entra { animation: djEntra var(--spring-smooth-duration) var(--spring-smooth) both; }
+
+@keyframes djEntra {
+    from { opacity: 0; transform: translateY(14px); }
+}
+
+.dj-caratula {
+    align-self: center;
+    flex: none;
+    /* Lo que deje libre la pantalla: los mandos se ven siempre sin desplazar */
+    width: min(56vw, clamp(84px, calc(100dvh - 556px), 232px));
+    aspect-ratio: 1;
+    border-radius: 18px;
+    object-fit: cover;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+}
+
+.dj-ahora {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.dj-cancion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dj-textos { flex: 1; min-width: 0; }
+
+.dj-textos p {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dj-cancion-titulo {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.dj-cancion-artista { color: #d2d0c8; font-size: 0.95rem; }
+.dj-favorita[aria-pressed="true"] { color: #e08a85; }
+.dj-favorita[aria-pressed="true"] svg { fill: currentColor; }
+
+.dj-progreso {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+}
+
+.dj-progreso i {
+    display: block;
+    height: 100%;
+    background: var(--accent-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.dj-mandos {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dj-mando { width: 52px; height: 52px; }
+.dj-mando svg { width: 28px; height: 28px; }
+
+.dj-play {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text-primary);
+    color: var(--bg-void);
+    cursor: pointer;
+}
+
+.dj-play svg { width: 30px; height: 30px; }
+.dj-vista[data-parado] .dj-ico-pausa,
+.dj-vista:not([data-parado]) .dj-ico-poner { display: none; }
+
+.dj-otro {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 52px;
+    margin-left: auto;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.dj-otro .material-symbols-outlined { font-size: 21px; }
+.dj-otro:disabled { opacity: 0.55; }
+.dj-vista[aria-busy] .dj-otro .material-symbols-outlined { animation: djGira 1.1s linear infinite; }
+
+@keyframes djGira { to { transform: rotate(180deg); } }
+
+.dj-despues-titulo {
+    margin: 0 0 8px;
+    color: #d2d0c8;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.dj-cola {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dj-cola li {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+}
+
+.dj-cola img {
+    grid-row: 1 / 3;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.dj-cola span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dj-cola-titulo { align-self: end; font-size: 0.92rem; font-weight: 600; }
+.dj-cola-artista { align-self: start; color: #d2d0c8; font-size: 0.82rem; }
+
+.dj-pie {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 14px);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(6, 8, 6, 0.55);
+}
+
+.dj-chips {
+    display: flex;
+    gap: 8px;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.dj-pedir {
+    display: flex;
+    align-items: center;
+    height: 54px;
+    padding: 0 5px 0 20px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-full);
+    background: rgba(10, 12, 10, 0.75);
+}
+
+.dj-pedir:focus-within { border-color: var(--accent-gold); }
+
+.dj-pedir input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.dj-pedir input::placeholder { color: #a3a39e; }
+
+.dj-enviar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    color: #14160f;
+    cursor: pointer;
+}
+
+.dj-enviar svg { width: 21px; height: 21px; }
+
+/* Escritorio: al lado de la barra lateral, en dos columnas */
+@media (min-width: 768px) {
+    .dj-vista { left: 240px; }
+
+    .dj-cuerpo {
+        display: grid;
+        grid-template-columns: minmax(200px, 380px) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        align-content: center;
+        column-gap: 48px;
+        max-width: 1040px;
+        padding: 24px 40px;
+    }
+
+    .dj-caratula {
+        grid-row: 1 / 4;
+        grid-column: 1;
+        align-self: center;
+        width: 100%;
+        max-width: 56dvh;
+    }
+
+    .dj-estilo, .dj-ahora, .dj-despues { grid-column: 2; }
+    .dj-titulo { font-size: 2.6rem; }
+    .dj-otro { margin-left: 14px; }
+    .dj-pie { align-items: center; }
+    .dj-chips { max-width: 100%; }
+    .dj-pedir { width: min(620px, 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dj-entra { animation: none; }
+}
+
+/* Móviles estrechos: que «Otro estilo» no se salga */
+@media (max-width: 379px) {
+    .dj-mandos { gap: 2px; }
+    .dj-mando { width: 46px; }
+    .dj-otro { gap: 7px; padding: 0 14px; }
+}

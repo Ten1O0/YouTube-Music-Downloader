@@ -50,7 +50,6 @@ import { PlayerModule } from './features/player/player.js';
 import { initNube } from './features/sync/nube.js';
 import { iniciarSincronizacion } from './features/sync/sync.js';
 import { cargarAjustes, initAjustesReproduccion } from './features/player/settings.js';
-import { initAjustes } from './features/ajustes.js';
 import { initRadio } from './features/radio/puente.js';
 import { PlaylistModule } from './features/playlists/playlists.js';
 import { initListaYoutube } from './features/youtube-playlist.js';
@@ -77,14 +76,39 @@ import { enlazarBotonTema, initTheme } from './ui/theme.js';
 const cargarEditor = diferido(() => import('./features/library/editor.js').then((m) => m.initEditor()));
 // El botón ⋮ de la pantalla completa (plan 21, T5)
 const cargarOpciones = diferido(() => import('./features/player/opciones.js').then((m) => m.initOpciones()));
-const cargarTusDatos = diferido(() => import('./features/sync/datos.js').then((m) => m.initTusDatos()));
 const cargarImportar = diferido(() => import('./features/import/import.js').then((m) => m.initImportarListas()));
 const cargarApk = diferido(() => import('./features/apk.js').then((m) => { m.setupDownloadModal(); return m; }));
+// Ajustes, con «Tus datos» dentro (plan 31)
+const cargarAjustesVista = diferido(async () => {
+    const [ajustes, datos] = await Promise.all([import('./features/ajustes/ajustes.js'), import('./features/sync/datos.js')]);
+    datos.initTusDatos();
+    ajustes.initAjustes({ cargarApk });
+});
+// El Inicio (plan 31) es lo primero que se ve: se pide ya, sin esperar a la biblioteca
+const inicio = import('./features/inicio/inicio.js');
+inicio.catch(() => {}); // se avisa donde se usa
 alPrimerToque('#fullPlayerEdit', cargarEditor);
 alPrimerToque('#fullPlayerMore', cargarOpciones);
-alPrimerToque('#libraryDataBtn, #sidebarDataBtn', cargarTusDatos);
+alPrimerToque('#mobileAjustesBtn, #sidebarAjustesBtn, #libraryDataBtn', cargarAjustesVista);
 alPrimerToque('#importPlaylistBtn', cargarImportar);
 alPrimerToque('.android-app-btn-el', cargarApk);
+
+// En una pantalla de coche o con el móvil tumbado, otra disposición (plan 33): se
+// carga solo ahí. Con el teclado abierto no cambia: encoge la pantalla, pero sigue
+// siendo la misma
+const enCoche = globalThis.matchMedia?.('(orientation: landscape) and (min-width: 600px) and (max-height: 560px), (orientation: landscape) and (min-width: 600px) and (max-height: 640px) and (pointer: coarse)');
+const vestirCoche = () => import('./ui/pantalla-coche.js').then((m) => m.pantallaDeCoche(enCoche.matches)).catch((e) => console.warn('[Pantalla]', e));
+const cocheListo = enCoche?.matches ? vestirCoche() : null;
+enCoche?.addEventListener?.('change', () => {
+    if (document.activeElement?.matches('input:not([type="range"], [type="checkbox"]), textarea')) document.addEventListener('focusout', () => setTimeout(vestirCoche, 400), { once: true });
+    else vestirCoche();
+});
+
+/** A «Añadir música», con el buscador listo para escribir. */
+function buscarCancion() {
+    NavigationModule.switchView('anadirView');
+    urlInput.focus();
+}
 
 // Banderas propias en lugar de PNG de flagcdn.com (plan 09, T6)
 document.querySelectorAll('img[data-flag]').forEach(img => { img.src = FLAGS[img.dataset.flag] ?? ''; });
@@ -110,7 +134,7 @@ initAvisosSistema({
     },
 });
 
-// Pantalla de inicio: descarga, lista de YouTube, favoritos e historial
+// Añadir música: descarga, lista de YouTube, favoritos e historial
 initFormularioDescarga();
 initListaYoutube();
 initPanelFavoritos();
@@ -121,7 +145,7 @@ enlazarBotonTema();
 // index.html y las listas los muestran u ocultan como siempre
 rellenarEstadoVacio(document.getElementById('libraryEmpty'), {
     ilustracion: 'biblioteca', titulo: 'empty_lib_t', texto: 'empty_lib_d',
-    accion: { clave: 'act_search_music', alPulsar: () => { NavigationModule.switchView('homeView'); urlInput.focus(); } },
+    accion: { clave: 'act_search_music', alPulsar: buscarCancion },
     // Y traer una lista de otra app (plan 24, P12)
     acciones: [{ clave: 'import_list_title', secundaria: true, alPulsar: () => { NavigationModule.switchView('playlistsView'); document.getElementById('importPlaylistBtn')?.click(); } }],
 });
@@ -131,10 +155,16 @@ rellenarEstadoVacio(document.getElementById('playlistsEmpty'), {
 });
 // El de una lista vacía lo rellena su vista al abrir la primera (playlists/detalle/vista.js, plan 24)
 
+// «Traer una lista de otra app» y «Canciones de este dispositivo» (plan 31): los mismos botones de Playlists y Biblioteca
+for (const [id, original] of [['anadirImportarBtn', 'importPlaylistBtn'], ['anadirFicherosBtn', 'importAudioBtn']]) {
+    document.getElementById(id)?.addEventListener('click', () => document.getElementById(original)?.click());
+}
+
 // Atajos de teclado (plan 10, T4)
 initAyudaAtajos();
 initAjustesReproduccion();
-initAjustes({ cargarApk });
+// Hay una versión nueva de la APK: un punto en el engranaje, aunque Ajustes no se haya cargado
+document.addEventListener('version-nueva', () => document.documentElement.classList.add('version-nueva'));
 initRadio();
 initNube();
 initAtajos({
@@ -150,8 +180,7 @@ initAtajos({
     pantallaCompleta: () => (PlayerModule.pantallaCompletaAbierta() ? PlayerModule.hideFullPlayer() : PlayerModule.showFullPlayer()),
     buscar: () => {
         if (PlayerModule.pantallaCompletaAbierta()) PlayerModule.hideFullPlayer();
-        NavigationModule.switchView('homeView');
-        urlInput.focus();
+        buscarCancion();
     },
     ayuda: abrirAyudaAtajos,
 }, () => ({ modalAbierto: Boolean(modales.arriba()), hayCancion: PlayerModule.hayCancion() }));
@@ -160,12 +189,13 @@ document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     renderHistory();
     renderFavorites();
-    // Solo con ratón y teclado físico. En el móvil, enfocar por código no abre el
-    // teclado pero sí activa la regla que oculta la barra de pestañas mientras
-    // se escribe: la app arrancaba sin pestañas hasta tocar en otro sitio
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        setTimeout(() => urlInput.focus(), 600);
-    }
+});
+
+// Al entrar en «Añadir», el buscador ya enfocado. Solo con ratón y teclado
+// físico: en el móvil, enfocar por código no abre el teclado pero sí activa la
+// regla que oculta la barra de pestañas mientras se escribe
+document.addEventListener('vista-cambiada', (e) => {
+    if (e.detail === 'anadirView' && matchMedia('(hover: hover) and (pointer: fine)').matches) urlInput.focus();
 });
 
 // El resplandor del fondo sigue al ratón
@@ -226,6 +256,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     await LibraryModule.render();
+    await inicio.then((m) => m.iniciarInicio()).catch((e) => console.warn('[Inicio]', e));
+    await cocheListo;
     ocultarArranque();
 
     // Segundo tiempo: lo demás, en el mismo orden que siempre, pero cediendo
@@ -274,7 +306,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Lo que se carga aparte, ya en reposo: el primer toque no espera, y en la
     // web queda en la caché para cuando no haya conexión
     // Y «que lo tuyo sea tuyo» (plan 29, T5-T7): escucha lo que suena desde la nube, los favoritos y Ajustes
-    for (const cargar of [cargarTusDatos, cargarEditor, cargarOpciones, cargarImportar, cargarApk, cargarHistoria, () => import('./features/nube/tuyo.js')]) {
+    for (const cargar of [cargarAjustesVista, cargarEditor, cargarOpciones, cargarImportar, cargarApk, cargarHistoria, () => import('./features/nube/tuyo.js')]) {
         tarea(cargar, { prioridad: PRIORIDAD.baja }).catch((e) => console.warn('[Carga]', e));
     }
 });

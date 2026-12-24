@@ -1,9 +1,9 @@
 /**
  * Dónde aparece «Tu año en música» (plan 17, T6 y T7).
  *
- * Las fechas son lo delicado: la tarjeta sale del 1 de diciembre al 15 de enero
- * y hasta esa fecha sigue enseñando el año anterior. Las funciones que lo deciden
- * son puras y reciben la fecha, así que se prueban sin tocar el reloj.
+ * Las fechas son lo delicado: la tarjeta sale del 1 al 23 de diciembre. Las
+ * funciones que lo deciden son puras y reciben la fecha, así que se prueban sin
+ * tocar el reloj.
  */
 
 import { test, describe } from 'node:test';
@@ -14,7 +14,7 @@ import { app } from './harness.mjs';
 // que tocan el DOM al cargarse: no se puede importar directamente en Node. Sus
 // funciones de fechas son puras, pero salen del arnés.
 const {
-    ULTIMO_DIA_ENERO, anioDeCampana, anioEnCurso, claveDescarte, estadoTarjeta, tarjetaVisible,
+    ULTIMO_DIA, anioEnCurso, claveDescarte, estadoTarjeta, tarjetaVisible,
 } = app().api;
 
 /** Fecha local, que es con la que se decide (mes en 1-12 para que se lea). */
@@ -25,17 +25,13 @@ describe('cuándo se enseña la tarjeta', () => {
         assert.equal(tarjetaVisible(dia(2026, 12, 1)), true);
     });
 
-    test('todo diciembre, sí', () => {
-        for (const d of [1, 15, 24, 31]) assert.equal(tarjetaVisible(dia(2026, 12, d)), true, `día ${d}`);
-    });
-
-    test('el 15 de enero, sí; el 16, no', () => {
-        assert.equal(tarjetaVisible(dia(2027, 1, ULTIMO_DIA_ENERO)), true);
-        assert.equal(tarjetaVisible(dia(2027, 1, ULTIMO_DIA_ENERO + 1)), false);
+    test('hasta el 23, sí; desde Nochebuena, no', () => {
+        for (const d of [1, 15, ULTIMO_DIA]) assert.equal(tarjetaVisible(dia(2026, 12, d)), true, `día ${d}`);
+        for (const d of [ULTIMO_DIA + 1, 31]) assert.equal(tarjetaVisible(dia(2026, 12, d)), false, `día ${d}`);
     });
 
     test('el resto del año, no', () => {
-        for (const mes of [2, 3, 5, 7, 9, 11]) {
+        for (const mes of [1, 2, 3, 5, 7, 9, 11]) {
             assert.equal(tarjetaVisible(dia(2026, mes, 10)), false, `mes ${mes}`);
         }
     });
@@ -46,20 +42,6 @@ describe('cuándo se enseña la tarjeta', () => {
 });
 
 describe('qué año enseña', () => {
-    test('en diciembre, el que está acabando', () => {
-        assert.equal(anioDeCampana(dia(2026, 12, 20)), 2026);
-    });
-
-    test('en enero, el que acaba de terminar', () => {
-        assert.equal(anioDeCampana(dia(2027, 1, 5)), 2026);
-        assert.equal(anioDeCampana(dia(2027, 1, ULTIMO_DIA_ENERO)), 2026);
-    });
-
-    test('la nochevieja y el día siguiente enseñan años distintos', () => {
-        assert.equal(anioDeCampana(dia(2026, 12, 31, 23)), 2026);
-        assert.equal(anioDeCampana(dia(2027, 1, 1, 1)), 2026, 'el 1 de enero sigue siendo el resumen de 2026');
-    });
-
     test('«hasta ahora» es siempre el año en curso', () => {
         assert.equal(anioEnCurso(dia(2026, 5, 10)), 2026);
         assert.equal(anioEnCurso(dia(2027, 1, 3)), 2027, 'en enero, el nuevo: lo que llevas de este año');

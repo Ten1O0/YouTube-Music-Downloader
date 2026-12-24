@@ -78,17 +78,19 @@ describe('título grande y cabecera', () => {
         assert.doesNotMatch(leer('frontend/index.html'), /class="mobile-logo"/);
     });
 
-    test('los tres botones, juntos en una cápsula; el título, en su globo a la misma altura', () => {
+    test('el engranaje en su círculo y el título en su globo, a la misma altura; lo demás de la cabecera deja pasar los toques', () => {
         assert.match(CSS, /\.mobile-header-controls,\s*\.mobile-header-titulo\s*\{[^}]*height:\s*44px;[^}]*border-radius:\s*var\(--radius-full\)/);
-        assert.match(CSS, /\.mobile-header-controls > \* \+ \*\s*\{[^}]*border-left/);
+        // Ocupa todo el ancho: sin esto tapaba «Atrás» en Ajustes
+        assert.match(CSS, /\n\.mobile-header-bar\s*\{[^}]*pointer-events:\s*none/);
+        assert.match(CSS, /\.mobile-header-bar > \*\s*\{\s*pointer-events:\s*auto/);
     });
 
-    test('el título compacto va a la izquierda y no llega a los botones de la derecha', () => {
+    test('el título compacto va a la izquierda y no llega al engranaje', () => {
         // Centrado, «Mi Biblioteca» se montaba sobre el botón de idioma
         const regla = CSS.match(/\n\.mobile-header-titulo\s*\{\s*position:\s*absolute;[^}]*\}/)?.[0] ?? '';
         assert.ok(regla, 'no se encuentra la regla del título');
         assert.doesNotMatch(regla, /left:\s*50%/);
-        assert.match(regla, /max-width:\s*calc\(100% - 2\.5rem - 170px/);
+        assert.match(regla, /max-width:\s*calc\(100% - 2\.5rem - 60px/);
         assert.match(CSS, /\.mobile-header-bar\[data-compacta\] \.mobile-header-titulo\s*\{[^}]*translate:\s*0 -50%/);
     });
 

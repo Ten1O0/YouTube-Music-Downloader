@@ -1,9 +1,14 @@
 /** Francés. */
 export default {
-    subtitle: 'Téléchargez votre musique préférée',
     nav_home: 'Accueil',
     nav_library: 'Bibliothèque',
     nav_playlists: 'Playlists',
+    nav_add: 'Ajouter',
+    add_title: 'Ajouter de la musique',
+    add_from_app: 'Importer une playlist d’une autre app',
+    add_from_app_help: 'Spotify, Apple Music, Deezer ou Tidal',
+    add_from_device: 'Titres de cet appareil',
+    add_from_device_help: 'Des fichiers audio que tu as déjà',
     library_title: 'Ma bibliothèque',
     playlists_title: 'Mes playlists',
     search_placeholder: 'Cherchez une chanson ou collez un lien...',
@@ -185,7 +190,6 @@ export default {
     auto_top: 'Les plus écoutés',
     auto_recent: 'Ajoutés récemment',
     auto_unplayed: 'Jamais écoutés',
-    pb_title: 'Lecture',
     pb_transition: 'Entre les morceaux',
     pb_gapless: 'Sans coupure',
     pb_transition_help: 'Sans coupure, le suivant démarre juste à la fin. Avec un fondu, les deux se mélangent pendant ces secondes.',
@@ -197,8 +201,6 @@ export default {
     pb_resume_help: 'Si une vidéo ou une autre app coupe la musique, elle reprend toute seule ensuite.',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: 'Réglages',
-    account_title: 'Compte',
-    version_title: 'Version de l\'app',
     version_update: 'Mettre à jour',
     version_download: 'Télécharger l\'app',
     version_history: 'Nouveautés de chaque version',
@@ -419,8 +421,6 @@ export default {
     radio_save_short: 'Ajouter',
 
     // Plan 21, T4: el resto de la interfaz (index.html)
-    change_language: 'Changer de langue',
-    android_app_title: 'Télécharger l\'app Android',
     nav_sidebar_label: 'Navigation latérale principale',
     nav_bottom_label: 'Navigation inférieure',
     t_clear: 'Effacer',

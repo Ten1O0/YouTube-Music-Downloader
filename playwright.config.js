@@ -12,7 +12,13 @@
 import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 
-const PUERTO = 5099;
+// Varias partes a la vez (`--shard`), cada una con su servidor y sus datos:
+//     E2E_PUERTO=5101 E2E_SIN_COMPILAR=1 npx playwright test --shard=1/4
+// La web se compila antes, una sola vez (`npm run build`).
+const PUERTO = Number(process.env.E2E_PUERTO ?? 5099);
+const PARTE = process.env.E2E_PUERTO ? `-${PUERTO}` : '';
+const DATOS = path.resolve(`test/e2e/.tmp-data${PARTE}`);
+process.env.E2E_DATOS = DATOS; // sesion.js crea ahí los usuarios de prueba
 const BASE = `http://127.0.0.1:${PUERTO}`;
 const FAKE_YTDLP = path.resolve('test/e2e/fake_ytdlp');
 
@@ -22,7 +28,9 @@ export default defineConfig({
 
     // Las descargas escriben en disco y el servidor guarda estado en memoria:
     // en serie es más lento pero evita cruces entre recorridos.
-    fullyParallel: false,
+    // (con varias partes, el reparto es por recorrido y no por fichero)
+    fullyParallel: Boolean(PARTE),
+    outputDir: `test-results${PARTE}`,
     workers: 1,
 
     forbidOnly: !!process.env.CI,
@@ -51,7 +59,7 @@ export default defineConfig({
         // El servidor sirve también el frontend, así que no hace falta Vite.
         // Siempre contra un bundle recién hecho: sin dist/ no hay web, y un
         // dist/ viejo haría pasar los recorridos con código antiguo.
-        command: `npm run build && python3 backend/server.py`,
+        command: `${process.env.E2E_SIN_COMPILAR ? '' : 'npm run build && '}${PARTE ? `mkdir -p ${DATOS}/tmp && ` : ''}python3 backend/server.py`,
         url: `${BASE}/api/health`,
         reuseExistingServer: !process.env.CI,
         // El build más el arranque de Flask rozaban los 30 s en este Mac
@@ -60,7 +68,8 @@ export default defineConfig({
             // Anteponer el yt_dlp simulado: server.py invoca `-m yt_dlp`
             PYTHONPATH: FAKE_YTDLP,
             JWT_SECRET: 'secreto-solo-para-e2e',
-            YTDL_DATA_DIR: path.resolve('test/e2e/.tmp-data'),
+            YTDL_DATA_DIR: DATOS,
+            ...(PARTE ? { TMPDIR: `${DATOS}/tmp` } : {}),
             PORT: String(PUERTO),
             FLASK_RUN_PORT: String(PUERTO),
             // Los 17 recorridos descargan más de 10 canciones por minuto: con

@@ -32,11 +32,15 @@ const entorno = {
     hueco: (fn) => (typeof globalThis.requestIdleCallback === 'function'
         ? globalThis.requestIdleCallback(fn, { timeout: 2_000 })
         : setTimeout(fn, 50)),
-    /** Animaciones con final en curso (las infinitas, como la carátula que respira, no cuentan). */
+    /**
+     * Animaciones con final en curso. No cuentan las infinitas (la carátula que
+     * respira) ni las que van con el scroll (el título que se encoge): esas
+     * están siempre «en marcha» y dejaban el trabajo de fondo sin turno.
+     */
     animando: () => {
         try {
             return (globalThis.document?.getAnimations?.() ?? []).some((a) => (
-                a.playState === 'running' && a.effect?.getTiming?.().iterations !== Infinity));
+                a.playState === 'running' && (!a.timeline || a.timeline === globalThis.document.timeline) && a.effect?.getTiming?.().iterations !== Infinity));
         } catch {
             return false;
         }

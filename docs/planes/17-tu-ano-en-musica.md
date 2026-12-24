@@ -68,6 +68,9 @@ el cliente con la misma función que sin sesión: **una sola lógica**.
 
 ### 2.3 Cuándo aparece
 
+> **Cambio (2026-12-24, pedido por el usuario):** la tarjeta sale solo del 1 al
+> 23 de diciembre. «Tu año hasta ahora» sigue en «Tus datos».
+
 - **Del 1 de diciembre al 15 de enero:** una tarjeta en Inicio, «Tu 2026 en
   música», que abre el resumen del año. Hasta el 15 de enero sigue siendo el
   del año anterior.

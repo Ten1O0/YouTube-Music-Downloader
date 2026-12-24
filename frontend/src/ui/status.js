@@ -1,9 +1,9 @@
 /**
- * Mensaje de estado, barra de progreso y estado de carga de la pantalla de
- * inicio.
+ * Mensaje de estado, barra de progreso y estado de carga de «Añadir música».
  */
 
 import { i18n } from '../i18n/language-manager.js';
+import { avisar } from './toast.js';
 
 export const statusMessage = document.getElementById('statusMessage');
 
@@ -13,7 +13,9 @@ const progressFill = document.getElementById('progressFill');
 
 const progressText = document.getElementById('progressText');
 
+/** El mensaje vive en «Añadir música»; desde cualquier otra vista se ve como aviso flotante (plan 31). */
 export function showStatus(message, type = 'info') {
+    if (document.getElementById('anadirView')?.classList.contains('hidden')) avisar(message, { duracion: type === 'error' ? 4000 : undefined });
     statusMessage.textContent = message;
     statusMessage.className = `status-message ${type} visible`;
 }
