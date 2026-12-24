@@ -14,6 +14,7 @@
  */
 
 import './ambiente.css';
+import './apaisado.css'; // también es del reproductor a pantalla completa, y aquí no pesa en el arranque
 
 const RAMPA_MS = 1500;
 let iniciado = false;

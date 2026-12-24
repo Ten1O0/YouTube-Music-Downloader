@@ -183,3 +183,10 @@ export function updatePlayerUI(song, finalThumb) {
         }
     }
 }
+
+/** Enseña u oculta la barra del reproductor, y con ella el hueco que le deja la página. */
+export function alternarBarra(barra, visible) {
+    if (!barra) return;
+    barra.classList.toggle('hidden', !visible);
+    document.body.classList.toggle('player-active', visible);
+}

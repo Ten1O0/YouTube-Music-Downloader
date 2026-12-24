@@ -1,14 +1,20 @@
 /**
- * Controles del sistema (notificación, pantalla de bloqueo, islas): el plugin
- * de Capacitor en la APK y navigator.mediaSession en la web.
+ * Controles del sistema (notificación, pantalla de bloqueo, islas, coche): el
+ * complemento propio en la APK (plan 30) y navigator.mediaSession en la web.
  */
 
 import { isNative } from '../config/env.js';
 
 // ========================================
-// Native Media Session Helper (uses @jofr/capacitor-media-session plugin)
+// Native Media Session Helper (SesionPlugin.java, en la app de Android)
 // Falls back to navigator.mediaSession for web/PWA
 // ========================================
+const DE_SALTO = /^seek[fb]/;
+
+/** iPhone, iPod y iPad (que desde iPadOS 13 dice ser un Mac, pero con pantalla táctil). */
+export const esIOS = (nav = navigator) => /iP(hone|ad|od)/.test(nav.userAgent)
+    || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+
 export const NativeMediaSession = (() => {
     let _plugin = null;
     let _handlersRegistered = false;
@@ -36,8 +42,6 @@ export const NativeMediaSession = (() => {
                 // will exceed this limit and crash the app instantly.
                 // Solution: send at most 1 small artwork to the native plugin.
                 // Además, el plugin descarga y decodifica todas las que recibe.
-                // Y siempre una lista: sin `artwork`, el plugin de Android lanza
-                // una NullPointerException y cierra la app entera (plan 12, T1)
                 const nativeMetadata = { ...metadata, artwork: [] };
                 if (artworkNativa) {
                     nativeMetadata.artwork = [artworkNativa];
@@ -61,11 +65,13 @@ export const NativeMediaSession = (() => {
         }
     }
 
-    async function setPlaybackState(state) {
+    // `esperar`: la ha parado el sistema (otra app, una llamada), no el usuario;
+    // la APK la reanuda cuando lo otro acaba (plan 30)
+    async function setPlaybackState(state, { esperar = false } = {}) {
         const plugin = getPlugin();
         if (plugin) {
             try {
-                await plugin.setPlaybackState({ playbackState: state });
+                await plugin.setPlaybackState({ playbackState: state, esperar });
             } catch (e) {
                 console.warn('[NativeMediaSession] setPlaybackState error:', e);
             }
@@ -118,7 +124,9 @@ export const NativeMediaSession = (() => {
                 }
             }
 
-            // Web fallback handlers
+            // Web fallback handlers. En el iPhone, sin los de ±10 s: ocupan el sitio
+            // de anterior y siguiente en la pantalla de bloqueo y en CarPlay
+            if (DE_SALTO.test(action) && esIOS()) continue;
             if ('mediaSession' in navigator) {
                 try {
                     navigator.mediaSession.setActionHandler(action, callbacks[action]);

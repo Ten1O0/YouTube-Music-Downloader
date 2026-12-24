@@ -64,7 +64,12 @@ export function createSesionSistema({ audio, resume, pause, prev, next, updatePl
         updatePositionState();
         NativeMediaSession.setPlaybackState(audio.paused ? 'paused' : 'playing');
 
-        // Register action handlers (idempotent — only registers once)
+        registrarBotones();
+        updatePositionState();
+    }
+
+    // Idempotente: solo los registra la primera vez
+    function registrarBotones() {
         NativeMediaSession.registerHandlers({
             play: () => resume(),
             pause: () => pause(),
@@ -90,9 +95,9 @@ export function createSesionSistema({ audio, resume, pause, prev, next, updatePl
                 updatePlayPauseBtn(true);
             }
         });
-
-        updatePositionState();
     }
+    // En la APK, desde el arranque: el coche puede pedir música antes de que suene nada
+    if (NativeMediaSession.isAvailable()) registrarBotones();
 
     // Lo último que se le dijo al sistema, para saber dónde cree que va
     let enviada = null;

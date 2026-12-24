@@ -1085,7 +1085,15 @@
                                 style="display:none;position:absolute;font-size:8px;font-weight:bold;top:50%;left:50%;transform:translate(-50%,-50%);">1</span>
                         </div>
                     </button>
-                    <!-- Radio (plan 16): al acabar la cola, sigue con canciones parecidas -->
+                    <!-- Volver tras otro audio (plan 30): solo en la APK -->
+                <label class="ajuste ajuste-interruptor ajuste-apk" hidden>
+                    <span>
+                        <span class="ajuste-nombre" data-i18n="pb_resume">Seguir después de otro audio</span>
+                        <span class="ajuste-ayuda" data-i18n="pb_resume_help">Si un vídeo u otra app para la música, vuelve sola cuando termina.</span>
+                    </span>
+                    <input type="checkbox" id="pbReanudar" role="switch" checked>
+                </label>
+                <!-- Radio (plan 16): al acabar la cola, sigue con canciones parecidas -->
                     <button id="pqRadioBtn" class="pq-ctrl-btn" type="button" title="Radio" data-i18n-title="radio_title" aria-pressed="false">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="2" />
@@ -1552,7 +1560,7 @@
                     </span>
                     <input type="checkbox" id="pbRadio" role="switch">
                 </label>
-                <label class="ajuste ajuste-interruptor" id="pbRadioWifiAjuste" hidden>
+                <label class="ajuste ajuste-interruptor ajuste-apk" hidden>
                     <span>
                         <span class="ajuste-nombre" data-i18n="radio_wifi_only">Radio solo con Wi-Fi</span>
                         <span class="ajuste-ayuda" data-i18n="radio_wifi_only_help">Con datos móviles, la radio no descarga canciones nuevas.</span>

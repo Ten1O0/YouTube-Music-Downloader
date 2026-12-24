@@ -193,6 +193,8 @@ export default {
     pb_normalize_help: 'Baisse les morceaux les plus forts pour qu’ils sonnent tous pareil.',
     pb_visualizer: 'Visualiseur',
     pb_visualizer_help: 'Des barres qui bougent avec la musique sous la pochette.',
+    pb_resume: 'Reprendre après un autre son',
+    pb_resume_help: 'Si une vidéo ou une autre app coupe la musique, elle reprend toute seule ensuite.',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: 'Réglages',
     account_title: 'Compte',

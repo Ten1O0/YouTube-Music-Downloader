@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notificación y pantalla del coche (plan 30): salen en el idioma del móvil -->
+<resources>
+    <string name="coche_listas">Playlists</string>
+    <string name="coche_canciones">Titel</string>
+    <string name="coche_artistas">Künstler</string>
+    <string name="coche_favoritas">Favoriten</string>
+    <string name="coche_aleatorio">Alles zufällig</string>
+    <string name="coche_canal">Wiedergabe</string>
+    <string name="coche_anterior">Zurück</string>
+    <string name="coche_atras">10 s zurück</string>
+    <string name="coche_reproducir">Abspielen</string>
+    <string name="coche_pausar">Pause</string>
+    <string name="coche_adelante">10 s vor</string>
+    <string name="coche_siguiente">Weiter</string>
+    <string name="coche_sin_canciones">Keine heruntergeladenen Titel. App öffnen und Musik herunterladen</string>
+    <string name="coche_sin_resultados">Nicht in deiner heruntergeladenen Musik gefunden</string>
+    <plurals name="coche_n_canciones">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+</resources>

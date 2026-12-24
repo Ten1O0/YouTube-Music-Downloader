@@ -193,6 +193,8 @@ export default {
     pb_normalize_help: 'Baja las canciones más fuertes para que todas suenen parecido.',
     pb_visualizer: 'Visualizador',
     pb_visualizer_help: 'Barras que se mueven con la música bajo la carátula.',
+    pb_resume: 'Seguir después de otro audio',
+    pb_resume_help: 'Si un vídeo u otra app para la música, vuelve sola cuando termina.',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: 'Ajustes',
     account_title: 'Cuenta',

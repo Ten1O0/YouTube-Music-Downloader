@@ -3,10 +3,8 @@
     Icono pequeño de la notificación de lo que suena (barra de estado, pantalla
     de bloqueo e islas del sistema).
 
-    El plugin @jofr/capacitor-media-session usa un recurso con este nombre, un
-    altavoz genérico. Los recursos de la app tienen prioridad sobre los de sus
-    bibliotecas, así que definiéndolo aquí se ve el icono de Music Downloader:
-    la nota musical cuya plica acaba en una flecha de descarga.
+    Es la nota musical de Music Downloader, cuya plica acaba en una flecha de
+    descarga.
 
     Android solo usa la silueta (el canal alfa) de los iconos pequeños, por eso
     va en blanco y sin detalles.

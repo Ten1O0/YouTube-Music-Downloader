@@ -193,6 +193,8 @@ export default {
     pb_normalize_help: 'Baixa as músicas mais altas para que todas soem parecido.',
     pb_visualizer: 'Visualizador',
     pb_visualizer_help: 'Barras que se mexem com a música por baixo da capa.',
+    pb_resume: 'Continuar depois de outro áudio',
+    pb_resume_help: 'Se um vídeo ou outra app parar a música, ela volta sozinha quando terminar.',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: 'Definições',
     account_title: 'Conta',

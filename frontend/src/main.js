@@ -230,6 +230,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Segundo tiempo: lo demás, en el mismo orden que siempre, pero cediendo
     // entre paso y paso a quien ya está tocando la biblioteca
+    // Lo que sonaba en el coche con la app cerrada sigue aquí (plan 30)
+    if (isNative()) import('./features/player/coche.js').then((m) => m.iniciarCoche(PlayerModule)).catch((e) => console.warn('[Coche]', e));
     await soltarHilo();
     await initArtistas();
     await soltarHilo();

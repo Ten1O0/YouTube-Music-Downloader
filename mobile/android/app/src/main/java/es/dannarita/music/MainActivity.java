@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Complementos propios: se registran antes de arrancar el puente
         registerPlugin(PermisoAudioPlugin.class);
+        registerPlugin(SesionPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

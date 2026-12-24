@@ -24,7 +24,7 @@ import { createQueueSheet } from './queue-sheet.js';
 import { ajustesReproduccion, alCambiarAjustes } from './settings.js';
 import { createSesionSistema } from './system-session.js';
 import { createTransiciones } from './transitions.js';
-import { barajar, crearAvance, formatTime, pintarNombre, pintarPlayPause, ponerTexto, syncRepeatButtonState, toggleHeartButtonState, updatePlayerUI } from './ui.js';
+import { alternarBarra, barajar, crearAvance, formatTime, pintarNombre, pintarPlayPause, ponerTexto, syncRepeatButtonState, toggleHeartButtonState, updatePlayerUI } from './ui.js';
 
 let isTransitioning = false; // Prevents rapid clicks (400ms debounce)
 
@@ -74,19 +74,8 @@ export const PlayerModule = (() => {
         engine,
     });
 
-    function showBar() {
-        if (playerBar) {
-            playerBar.classList.remove('hidden');
-            document.body.classList.add('player-active');
-        }
-    }
-
-    function hideBar() {
-        if (playerBar) {
-            playerBar.classList.add('hidden');
-            document.body.classList.remove('player-active');
-        }
-    }
+    const showBar = () => alternarBarra(playerBar, true);
+    const hideBar = () => alternarBarra(playerBar, false);
 
     const updatePlayPauseBtn = (playing) => pintarPlayPause([playerPlay, fullPlayerPlay], playing);
 
@@ -130,6 +119,9 @@ export const PlayerModule = (() => {
             renderQueuePanel();
         },
     });
+    /** La cola ha cambiado: la siguiente puede ser otra, aquí y en el coche (coche.js, solo en la APK). */
+    let avisarCola = () => {};
+    const replanificar = () => { transiciones.replanificar(); avisarCola(); };
     alCambiarAjustes(() => {
         transiciones.replanificar();
         engine.mezclar(engine.actual(), { ganancia: gananciaDe(getCurrentQueue()[currentIndex]) });
@@ -153,7 +145,7 @@ export const PlayerModule = (() => {
             if (isShuffled && sIdx < currentIndex) currentIndex--;
         }
 
-        transiciones.replanificar();
+        replanificar();
         const q = getCurrentQueue();
         if (q.length === 0) {
             pause();
@@ -168,7 +160,8 @@ export const PlayerModule = (() => {
         }
     }
 
-    async function play(song, queueList, startIndex) {
+    // `desde` (segundos) y `parado`: para seguir lo que sonaba con la app cerrada
+    async function play(song, queueList, startIndex, { desde = 0, parado = false } = {}) {
         if (!song?.src) return;
 
         if (queueList) {
@@ -206,7 +199,8 @@ export const PlayerModule = (() => {
         audio.src = finalSrc;
         escuchas.nueva(song);
         audio.load();
-        audio.play().catch(e => {
+        if (desde) audio.currentTime = desde;
+        if (!parado) audio.play().catch(e => {
             console.warn('Audio play error:', e);
             isTransitioning = false;
         });
@@ -216,6 +210,7 @@ export const PlayerModule = (() => {
     /** Lo que cambia con cada canción: barras, pantalla completa, sistema y letras. */
     async function mostrar(song) {
         avisarRadio(song);
+        avisarCola();
         if (!document.getElementById('playbackQueueSheet')?.classList.contains('hidden')) renderQueuePanel();
         // Resolve Local Offline Thumbnail
         const { finalThumb, runtimeThumbnailNative } = await resolveNativeThumbnail(song);
@@ -226,7 +221,7 @@ export const PlayerModule = (() => {
         // Update UI using helper
         updatePlayerUI(song, finalThumb);
 
-        updatePlayPauseBtn(true);
+        updatePlayPauseBtn(!audio.paused);
         showBar();
 
         // Update fav button
@@ -273,7 +268,9 @@ export const PlayerModule = (() => {
 
     // El estado que ve el sistema lo anuncian los eventos 'play' y 'pause' del
     // audio, no estas funciones: así también cuadra cuando pausa el sistema
+    let pausaPedida = false; // para distinguirla de la que hace el sistema
     function pause() {
+        pausaPedida = true;
         audio.pause();
         updatePlayPauseBtn(false);
     }
@@ -316,7 +313,7 @@ export const PlayerModule = (() => {
     function addToNextQueue(song) {
         if (!song) return;
         nextQueue.push({ ...song });
-        transiciones.replanificar();
+        replanificar();
         // Visible desde cualquier vista: el mensaje de estado solo se ve en Inicio
         avisar(i18n.t('queue_next'));
 
@@ -366,7 +363,7 @@ export const PlayerModule = (() => {
         }
 
         if (currentIndex === -1) currentIndex = 0;
-        transiciones.replanificar();
+        replanificar();
         showStatus(i18n.t(isShuffled ? 'shuffle_on' : 'shuffle_off'), 'info');
         setTimeout(() => { isTransitioning = false; }, 400);
     }
@@ -380,7 +377,7 @@ export const PlayerModule = (() => {
         syncRepeatButtonState(fullPlayerRepeat, repeatMode);
         syncRepeatButtonState(document.getElementById('plRepeatBtn'), repeatMode);
 
-        transiciones.replanificar();
+        replanificar();
         const repeatMsgMap = ['repeat_off', 'repeat_all', 'repeat_one'];
         showStatus(i18n.t(repeatMsgMap[repeatMode] || 'repeat_off'), 'info');
         setTimeout(() => { isTransitioning = false; }, 400);
@@ -415,7 +412,7 @@ export const PlayerModule = (() => {
         if (isShuffled) {
             shuffledQueue = [...songs].sort(() => Math.random() - 0.5);
         }
-        transiciones.replanificar();
+        replanificar();
     }
     // Event Listeners
     // Un solo latido (plan 19, T13): la barra y la letra, solo si se ven; la
@@ -462,18 +459,21 @@ export const PlayerModule = (() => {
     // unos auriculares desconectados. Primero la posición: el plugin nativo
     // la reutiliza al cambiar de estado, y sin ella el progreso volvía al
     // principio al pausar.
-    function anunciarEstado(estado) {
+    function anunciarEstado(estado, esperar) {
         updatePositionState();
-        NativeMediaSession.setPlaybackState(estado);
+        NativeMediaSession.setPlaybackState(estado, { esperar });
+        updatePlayPauseBtn(estado === 'playing');
     }
 
     addOptionalEventListener(audio, 'play', () => {
         anunciarEstado('playing');
+        pausaPedida = false;
         respirar(true);
     });
 
     addOptionalEventListener(audio, 'pause', () => {
-        anunciarEstado('paused');
+        // Si la para otra app, la APK la reanuda al acabar lo otro (plan 30)
+        anunciarEstado('paused', !pausaPedida && !audio.ended && ajustesReproduccion().reanudar);
         respirar(false);
     });
 
@@ -570,7 +570,7 @@ export const PlayerModule = (() => {
     });
 
     return {
-        play, pause, resume, togglePlay, next, prev, setQueue, showBar, hideBar, removeSongFromQueue,
+        play, pause, resume, togglePlay, next, prev, setQueue, alCambiarCola: (fn) => { avisarCola = fn; }, showBar, hideBar, removeSongFromQueue,
         toggleShuffle, toggleRepeat, addToNextQueue, showFullPlayer, hideFullPlayer, updateFavBtn,
         isShuffled: () => isShuffled,
         getRepeatMode: () => repeatMode,

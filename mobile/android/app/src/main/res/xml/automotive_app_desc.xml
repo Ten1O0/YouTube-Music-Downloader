@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Esta app tiene música para Android Auto (plan 30) -->
+<automotiveApp>
+    <uses name="media" />
+</automotiveApp>

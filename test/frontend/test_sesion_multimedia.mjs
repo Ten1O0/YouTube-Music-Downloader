@@ -10,11 +10,8 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import { bandasNegras, recorteCuadrado, candidatas, LADO_SISTEMA } from '../../frontend/src/ui/artwork.js';
-import { codigoCliente, leer, RAIZ } from './fuentes.mjs';
-import { PARCHES, parchear } from '../../scripts/parchear-plugins.mjs';
+import { codigoCliente, leer } from './fuentes.mjs';
 
 const APP = codigoCliente();
 
@@ -64,11 +61,11 @@ describe('carátula cuadrada', () => {
 describe('estado y progreso', () => {
     test('los anuncian los eventos del audio, también cuando pausa el sistema', () => {
         assert.match(APP, /addOptionalEventListener\(audio, 'play', \(\) => \{\s*anunciarEstado\('playing'\);/);
-        assert.match(APP, /addOptionalEventListener\(audio, 'pause', \(\) => \{\s*anunciarEstado\('paused'\);/);
+        assert.match(APP, /addOptionalEventListener\(audio, 'pause', \(\) => \{[^}]*anunciarEstado\('paused', /);
     });
 
     test('primero la posición: si no, el progreso volvía al principio al pausar', () => {
-        assert.match(APP, /function anunciarEstado\(estado\) \{\s*updatePositionState\(\);\s*NativeMediaSession\.setPlaybackState\(estado\);/);
+        assert.match(APP, /function anunciarEstado\(estado, esperar\) \{\s*updatePositionState\(\);\s*NativeMediaSession\.setPlaybackState\(estado, \{ esperar \}\);/);
         assert.match(APP, /addOptionalEventListener\(audio, 'seeked', \(\) => updatePositionState\(\)\);/);
     });
 
@@ -80,48 +77,22 @@ describe('estado y progreso', () => {
     });
 });
 
-describe('reproducir y pausar desde la notificación', () => {
+describe('la notificación', () => {
+    const SERVICIO = leer('mobile/android/app/src/main/java/es/dannarita/music/MusicaService.java');
+
     // Con dos acciones juntas, AndroidX no da tecla multimedia y el botón se
     // quedaba sin acción ("Play" -> null en el Vivo): el resto iba bien
-    const [parche] = PARCHES;
-    const original = (accion) => `"${accion === 'PLAY' ? 'Play' : 'Pause'}", MediaButtonReceiver.buildMediaButtonPendingIntent(this, (PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_${accion}))`;
-
-    test('cada botón pasa a mandar una sola acción, y aplicarlo dos veces no cambia nada', () => {
-        const texto = `a\n${original('PLAY')}\nb\n${original('PAUSE')}\n`;
-        const una = parchear(texto, parche.cambios);
-        assert.match(una, /"Play", MediaButtonReceiver\.buildMediaButtonPendingIntent\(this, PlaybackStateCompat\.ACTION_PLAY\)/);
-        assert.match(una, /"Pause", MediaButtonReceiver\.buildMediaButtonPendingIntent\(this, PlaybackStateCompat\.ACTION_PAUSE\)/);
-        assert.doesNotMatch(una, /ACTION_PLAY_PAUSE \|/);
-        assert.equal(parchear(una, parche.cambios), una);
+    test('cada botón manda una sola acción', () => {
+        const pedidas = [...SERVICIO.matchAll(/boton\(([^()]*)\)\)/g)].map((m) => m[1]);
+        assert.equal(pedidas.length, 5);
+        for (const p of pedidas) assert.doesNotMatch(p, /\|/);
+        assert.match(SERVICIO, /boton\(sonando \? PlaybackStateCompat\.ACTION_PAUSE : PlaybackStateCompat\.ACTION_PLAY\)/);
     });
 
-    test('si el plugin cambia, se para en vez de compilar con el botón roto', () => {
-        assert.throws(() => parchear('otro código', parche.cambios), /no aparece/);
-    });
-
-    test('las dos compilaciones de la APK lo aplican antes de sincronizar Capacitor', () => {
-        const sh = leer('scripts/sync-apk.sh');
-        assert.ok(sh.indexOf('node scripts/parchear-plugins.mjs') > 0 && sh.indexOf('node scripts/parchear-plugins.mjs') < sh.indexOf('npx cap sync android'));
-        const bat = leer('scripts/sync-apk.bat');
-        assert.ok(bat.indexOf('parchear-plugins.mjs') > 0 && bat.indexOf('parchear-plugins.mjs') < bat.indexOf('npx cap sync android'));
-    });
-
-    test('el plugin instalado encaja con el parche', { skip: !fs.existsSync(path.join(RAIZ, 'mobile/node_modules/@jofr')) }, () => {
-        assert.doesNotThrow(() => parchear(leer(parche.fichero), parche.cambios));
-    });
-});
-
-describe('icono de la notificación', () => {
-    const ICONO = 'mobile/android/app/src/main/res/drawable/ic_baseline_volume_up_24.xml';
-
-    test('la app define el suyo con el nombre que usa el plugin', () => {
-        const xml = leer(ICONO);
+    test('lleva el icono de la app, en blanco', () => {
+        assert.match(SERVICIO, /setSmallIcon\(R\.drawable\.ic_notificacion\)/);
+        const xml = leer('mobile/android/app/src/main/res/drawable/ic_notificacion.xml');
         assert.match(xml, /<vector /);
         assert.ok((xml.match(/android:fillColor="#FFFFFFFF"/g) || []).length >= 3, 'los iconos pequeños van en blanco');
-    });
-
-    test('el plugin sigue usando ese recurso', { skip: !fs.existsSync(path.join(RAIZ, 'mobile/node_modules/@jofr')) }, () => {
-        const servicio = leer('mobile/node_modules/@jofr/capacitor-media-session/android/src/main/java/io/github/jofr/capacitor/mediasessionplugin/MediaSessionService.java');
-        assert.match(servicio, /setSmallIcon\(R\.drawable\.ic_baseline_volume_up_24\)/, 'el plugin cambió el nombre del icono: hay que renombrar el nuestro');
     });
 });

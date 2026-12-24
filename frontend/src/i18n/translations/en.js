@@ -193,6 +193,8 @@ export default {
     pb_normalize_help: 'Turns down the loudest songs so they all sound alike.',
     pb_visualizer: 'Visualizer',
     pb_visualizer_help: 'Bars that move with the music under the artwork.',
+    pb_resume: 'Resume after other audio',
+    pb_resume_help: 'If a video or another app stops the music, it comes back when that ends.',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: 'Settings',
     account_title: 'Account',

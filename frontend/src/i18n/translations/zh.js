@@ -193,6 +193,8 @@ export default {
     pb_normalize_help: '降低最响的歌曲，让所有歌曲听起来差不多。',
     pb_visualizer: '可视化',
     pb_visualizer_help: '封面下方随音乐跳动的条形。',
+    pb_resume: '其他音频结束后继续播放',
+    pb_resume_help: '视频或其他应用打断音乐后，结束时会自动继续播放。',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: '设置',
     account_title: '账户',

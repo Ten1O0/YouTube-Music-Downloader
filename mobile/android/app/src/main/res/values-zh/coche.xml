@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notificación y pantalla del coche (plan 30): salen en el idioma del móvil -->
+<resources>
+    <string name="coche_listas">歌单</string>
+    <string name="coche_canciones">歌曲</string>
+    <string name="coche_artistas">艺人</string>
+    <string name="coche_favoritas">收藏</string>
+    <string name="coche_aleatorio">全部随机播放</string>
+    <string name="coche_canal">播放</string>
+    <string name="coche_anterior">上一首</string>
+    <string name="coche_atras">后退 10 秒</string>
+    <string name="coche_reproducir">播放</string>
+    <string name="coche_pausar">暂停</string>
+    <string name="coche_adelante">前进 10 秒</string>
+    <string name="coche_siguiente">下一首</string>
+    <string name="coche_sin_canciones">没有已下载的歌曲。请打开应用下载音乐</string>
+    <string name="coche_sin_resultados">在已下载的音乐中找不到</string>
+    <plurals name="coche_n_canciones">
+        <item quantity="other">%d 首歌</item>
+    </plurals>
+</resources>

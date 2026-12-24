@@ -12,9 +12,8 @@
 -keep class com.getcapacitor.** { *; }
 -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
 
-# Plugins de la app: los de @capacitor/* y la sesión multimedia
+# Plugins de la app: los de @capacitor/*
 -keep class com.capacitorjs.plugins.** { *; }
--keep class io.github.jofr.capacitor.** { *; }
 
 # La actividad principal y el paquete de la app
 -keep class es.dannarita.music.** { *; }

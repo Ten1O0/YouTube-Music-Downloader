@@ -193,6 +193,8 @@ export default {
     pb_normalize_help: 'Macht die lautesten Titel leiser, damit alle ähnlich klingen.',
     pb_visualizer: 'Visualisierung',
     pb_visualizer_help: 'Balken unter dem Cover, die sich mit der Musik bewegen.',
+    pb_resume: 'Nach anderem Ton fortsetzen',
+    pb_resume_help: 'Stoppt ein Video oder eine andere App die Musik, geht sie danach von selbst weiter.',
     // Ajustes: la cuenta, la reproducción y la versión de la app
     settings_title: 'Einstellungen',
     account_title: 'Konto',

@@ -155,6 +155,20 @@ cd mobile/android && ./gradlew --write-verification-metadata sha256 help
 
 ---
 
+## Android Auto
+
+Android Auto esconde las apps instaladas fuera de Google Play. Hay que activarlo
+una vez en cada móvil (los nombres cambian un poco según la versión):
+
+1. Ajustes del móvil → buscar «Android Auto».
+2. Abajo del todo, tocar «Versión» varias veces hasta que ofrezca los ajustes de
+   desarrollador, y aceptar.
+3. Menú ⋮ → «Ajustes para desarrolladores» → marcar «Orígenes desconocidos».
+4. En «Personalizar menú de aplicaciones», comprobar que Music Downloader está
+   marcada, y volver a conectar el móvil al coche.
+
+Por Bluetooth no hace falta nada de esto.
+
 ## Desarrollo con recarga en vivo
 
 Para no recompilar en cada cambio de CSS o JS, se puede apuntar temporalmente la

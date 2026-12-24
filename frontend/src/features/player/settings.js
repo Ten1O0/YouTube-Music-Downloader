@@ -52,6 +52,8 @@ function pintar() {
     if (radio) radio.checked = ajustes.radio;
     const wifi = document.getElementById('pbRadioWifi');
     if (wifi) wifi.checked = ajustes.radioSoloWifi;
+    const volver = document.getElementById('pbReanudar');
+    if (volver) volver.checked = ajustes.reanudar;
 }
 
 export function initAjustesReproduccion() {
@@ -63,8 +65,9 @@ export function initAjustesReproduccion() {
     document.getElementById('pbFondo')?.addEventListener('change', (e) => cambiarAjustes({ fondo: e.target.checked }));
     document.getElementById('pbRadio')?.addEventListener('change', (e) => cambiarAjustes({ radio: e.target.checked }));
     document.getElementById('pbRadioWifi')?.addEventListener('change', (e) => cambiarAjustes({ radioSoloWifi: e.target.checked }));
-    // «Solo con Wi-Fi», en la APK: en la web no hay datos móviles que cuidar
-    const ajusteWifi = document.getElementById('pbRadioWifiAjuste');
-    if (ajusteWifi) ajusteWifi.hidden = !isNative();
+    document.getElementById('pbReanudar')?.addEventListener('change', (e) => cambiarAjustes({ reanudar: e.target.checked }));
+    // Solo en la APK: en la web no hay datos móviles que cuidar, y el navegador
+    // no avisa de cuándo acaba el audio de otra app
+    document.querySelectorAll('.ajuste-apk').forEach((a) => { a.hidden = !isNative(); });
     pintar();
 }

@@ -84,6 +84,7 @@ Qué puede romperse.
 | 27 | [Ninguna canción ni lista sin portada](27-ninguna-portada-vacia.md) | 🟡 Medio | portadas generadas y carátulas recuperadas **(nuevo)**: T1-T5 | hecho · sin desplegar · *en paralelo por dos sesiones* | 24 |
 | 28 | [Animaciones fluidas en el móvil](28-animaciones-fluidas.md) | 🟠 Medio | vuelo y animaciones a 15–20 fps en el móvil **(nuevo)**: C1-C8, T0-T7 | hecho · versión 2.3.0 | 09, 19 |
 | 29 | [Escuchar desde la nube, y que lo tuyo sea tuyo](29-escuchar-desde-la-nube.md) | 🟡 Medio | propuesta del usuario **(nuevo)**: T0-T8 | hecho · sin desplegar · *en paralelo por dos sesiones* | 13, 15, 16, 26 |
+| 30 | [La música vuelve sola, y el coche funciona](30-coche-y-vuelta-del-audio.md) | 🟠 Alto | la música no vuelve tras YouTube; fallos en el coche **(nuevo)**: C1-C6, T1-T7 | hecho · sin desplegar | 16 |
 
 ## Orden recomendado
 
