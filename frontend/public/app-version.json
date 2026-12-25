@@ -2,6 +2,55 @@
   "url": "https://music.dannarita.com/download",
   "historial": [
     {
+      "versionCode": 27,
+      "versionName": "2.8.0",
+      "fecha": "2026-12-25",
+      "novedades": {
+        "es": [
+          "El DJ tiene página propia: toca su tarjeta en Inicio para entrar",
+          "Su logo aparece en el reproductor cuando la canción la pone el DJ",
+          "El DJ ya habla también en la app de Android: antes solo se podía leer",
+          "Tu año en un disco: un surco por día, con el color de tu artista. Ábrelo en Ajustes y compártelo",
+          "El título de Inicio ya no sale tapado en algunos móviles"
+        ],
+        "en": [
+          "The DJ has its own page: tap its card on Home to open it",
+          "Its logo shows in the player whenever the DJ picked the song",
+          "The DJ now speaks in the Android app too, not just on the web (in Spanish only, for now)",
+          "Your year on a record: a groove per day in your artist’s colour. Open it in Settings and share it",
+          "The Home title is no longer covered on some phones"
+        ],
+        "fr": [
+          "Le DJ a sa propre page : touche sa carte dans l’accueil pour l’ouvrir",
+          "Son logo apparaît dans le lecteur quand c’est le DJ qui a choisi le titre",
+          "Le DJ parle aussi dans l’app Android, plus seulement sur le web (en espagnol seulement)",
+          "Ton année sur un disque : un sillon par jour. Ouvre-le dans les Réglages et partage-le",
+          "Le titre de l’accueil n’est plus caché sur certains téléphones"
+        ],
+        "de": [
+          "Der DJ hat eine eigene Seite: Tippe auf der Startseite auf seine Karte",
+          "Sein Logo erscheint im Player, wenn der DJ den Song ausgesucht hat",
+          "Der DJ spricht jetzt auch in der Android-App, nicht nur im Web (nur auf Spanisch)",
+          "Dein Jahr auf einer Platte: eine Rille pro Tag. In den Einstellungen öffnen und teilen",
+          "Der Titel der Startseite ist auf manchen Handys nicht mehr verdeckt"
+        ],
+        "pt": [
+          "O DJ tem página própria: toca no cartão dele no Início para a abrir",
+          "O logótipo dele aparece no leitor quando foi o DJ a escolher a música",
+          "O DJ agora também fala na app de Android, não só na web (por agora, só em espanhol)",
+          "O teu ano num disco: um sulco por dia, com a cor do teu artista. Abre-o em Definições e partilha-o",
+          "O título do Início já não fica tapado em alguns telemóveis"
+        ],
+        "zh": [
+          "DJ 有了自己的页面：在首页点它的卡片即可打开",
+          "由 DJ 挑选的歌曲，播放器里会显示它的标志",
+          "DJ 现在在安卓应用里也能开口说话，不再只限网页版（目前仅限西班牙语）",
+          "你的一年，一张唱片：每天一道纹路，颜色来自你最常听的歌手。在设置中打开并分享",
+          "部分手机上首页标题不再被遮住"
+        ]
+      }
+    },
+    {
       "versionCode": 26,
       "versionName": "2.7.0",
       "fecha": "2026-12-25",

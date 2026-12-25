@@ -30,6 +30,7 @@ import { ajustesReproduccion } from '../player/settings.js';
 import { getPlaylists } from '../playlists/store.js';
 import { redMovil } from '../radio/red.js';
 import { leerAjustesDj } from './ajustes-dj.js';
+import { aspectoDe } from './aspecto.js';
 import { bloqueDePlan, permitida, vetar } from './atender.js';
 import { consejo } from './consejo.js';
 import { bloqueDe, completarBloque, conocer, MINIMO_BLOQUE, recordar, siguienteBloque, tramoDelDia } from './bloques.js';
@@ -216,7 +217,7 @@ function cambiarA(yo, bloque) {
 
 function empezarCon(yo, bloque) {
     e = yo;
-    conectarDj({ salto, adelantar: (cola, i) => adelantar(cola, i, (a, b) => bloqueDeLaCancion(yo, a) === bloqueDeLaCancion(yo, b)), sorpresa: () => textoDj('sorpresa') });
+    conectarDj({ salto, adelantar: (cola, i) => adelantar(cola, i, (a, b) => bloqueDeLaCancion(yo, a) === bloqueDeLaCancion(yo, b)), sorpresa: () => textoDj('sorpresa'), marca: (song) => marcaDe(yo, song) });
     yo.bloques = [];
     yo.actual = 0;
     apuntar(yo, { ...repasar(yo, bloque), saludo: tramoDelDia(new Date()) });
@@ -226,6 +227,12 @@ function empezarCon(yo, bloque) {
     poniendo = true;
     try { PlayerModule.play(cola[0], cola, 0); } finally { poniendo = false; }
     notificar();
+}
+
+/** La marca del DJ en el reproductor: los colores del estilo, o null si la canción no la ha puesto él. */
+function marcaDe(yo, song) {
+    const bloque = bloqueDeLaCancion(yo, song);
+    return bloque ? { colores: aspectoDe(bloque).colores } : null;
 }
 
 const bloqueDeLaCancion = (yo, song) => yo.bloques.findLast((b) => b.canciones.some((s) => idDe(s) === idDe(song)));
@@ -407,6 +414,12 @@ export async function pedirAlDj(texto, { origen = 'texto' } = {}) {
     }
     if (e) notificar();
     return hecho.clave ?? null;
+}
+
+/** Los artistas que más pones, cada uno con una canción suya: para empezar por ellos (portada.js). */
+export async function artistasDelDj(cuantos) {
+    const { yo } = e ?? repensar({ ...(await conocerTuMusica(true)), veto: null });
+    return yo.artistas.slice(0, cuantos).map((a) => ({ nombre: a.nombre, cancion: a.canciones.find((s) => s.thumbnail || s.portada) ?? a.canciones[0] }));
 }
 
 export function apagarDj() {

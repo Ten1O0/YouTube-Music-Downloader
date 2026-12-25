@@ -39,7 +39,7 @@ export const franjaDe = (hora) => FRANJAS[Math.min(FRANJAS.length - 1, Math.floo
  * posible es que una escucha dentro de la hora exacta del cambio quede en la
  * franja de al lado; nunca en otro día ni en otro año.
  */
-function relojLocal(zonaHoraria) {
+export function relojLocal(zonaHoraria) {
     let formato = null;
     try {
         formato = new Intl.DateTimeFormat('en-US', {
@@ -78,6 +78,7 @@ function relojLocal(zonaHoraria) {
         return {
             anio: d.getUTCFullYear(),
             hora: d.getUTCHours(),
+            minuto: d.getUTCMinutes(),
             dia: Math.floor(local / MS_POR_DIA),
             fecha: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`,
         };
@@ -91,7 +92,7 @@ function segundosDe(escucha) {
 }
 
 /** Identidad de una canción en el resumen: el vídeo de YouTube, o su nombre si no lo tiene. */
-const claveCancion = (e) => e.videoId || `${e.artista}\u0000${e.cancion}`;
+export const claveCancion = (e) => e.videoId || `${e.artista}\u0000${e.cancion}`;
 
 /** Minutos redondeados, que es como se muestran siempre. */
 const aMinutos = (segundos) => Math.round(segundos / 60);
@@ -101,7 +102,7 @@ const aMinutos = (segundos) => Math.round(segundos / 60);
  * `normalizarArtista` («Bad Bunny» y «bad bunny» son el mismo), pero se muestra
  * la forma más habitual, no la normalizada.
  */
-function nombreMasUsado(cuentas) {
+export function nombreMasUsado(cuentas) {
     let mejor = '';
     let mejorN = -1;
     for (const [nombre, n] of cuentas) {

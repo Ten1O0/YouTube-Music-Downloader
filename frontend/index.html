@@ -446,6 +446,9 @@
         <div id="artistDetailList" class="library-list" style="margin-top:16px"></div>
     </div>
 
+    <!-- El DJ (plan 37): su página. La pinta features/dj/portada.js al abrirla -->
+    <div id="djView" class="app-view view-section djp hidden"></div>
+
     <!-- ============================================
          AJUSTES (plan 31): una lista corta que lleva a un panel por tema. En el
          móvil, cada panel ocupa la pantalla; en el escritorio, va al lado.
@@ -1058,6 +1061,7 @@
                 <div id="playerTitle" class="player-title">Sin canción</div>
                 <!-- La marca «Radio» (plan 21, T3): una canción de la radio, aún sin guardar -->
                 <div class="player-artista-fila">
+                    <span class="marca-dj" data-marca-dj hidden role="img" aria-label="DJ"></span>
                     <span class="radio-marca" data-radio-marca hidden data-i18n="radio_title">Radio</span>
                     <div id="playerArtist" class="player-artist">—</div>
                 </div>
@@ -1179,6 +1183,8 @@
                 <div class="full-player-artwork-container">
                     <img id="fullPlayerThumb" src="favicon.png" alt="Artwork" class="full-player-artwork">
                     <!-- Visualizador (plan 12, T7): solo se muestra si puede escuchar la música -->
+                    <!-- La marca del DJ (plan 37): esta la pone él; al tocarla se vuelve al DJ -->
+                    <button type="button" id="fullPlayerDj" class="marca-dj fp-marca-dj" data-marca-dj hidden aria-label="DJ"><span>DJ</span></button>
                     <canvas id="fullPlayerVisualizer" class="fp-visualizador" aria-hidden="true" hidden></canvas>
                 </div>
 
@@ -1927,26 +1933,7 @@
         </div>
 
         <!-- Tu año en música (plan 17) -->
-        <div id="wrappedView" class="wrapped hidden" role="dialog" aria-modal="true"
-            aria-labelledby="wrappedTitle" aria-hidden="true">
-            <div class="wrapped-bg"></div>
-            <div class="wrapped-bars" id="wrappedBars"></div>
-            <button id="wrappedClose" class="wrapped-close" type="button" aria-label="Cerrar" data-i18n-aria="pq_close"
-                data-i18n-title="wrapped_close">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-            </button>
-            <div class="wrapped-stage" id="wrappedStage"></div>
-            <div class="wrapped-actions">
-                <button id="wrappedSave" class="wrapped-save hidden" type="button"
-                    data-i18n="wrapped_save">Guardar imagen</button>
-            </div>
-            <!-- Zonas de toque: izquierda vuelve, derecha avanza -->
-            <div class="wrapped-zone wrapped-zone-prev" id="wrappedPrev"></div>
-            <div class="wrapped-zone wrapped-zone-next" id="wrappedNext"></div>
-        </div>
+        <div id="wrappedView" class="anio hidden" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1"></div>
 
         <script type="module" src="/src/main.js"></script>
 

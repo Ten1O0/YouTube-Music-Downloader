@@ -3,6 +3,8 @@
 **Estado:** hecho · desplegado (2026-09-29, APK 1.6.0) · **Prioridad:** 🟢 Bajo (experiencia) · **Depende de:** 11 (T5, registro de escuchas) · 13 (escuchas en la cuenta, para sumar todos los dispositivos)
 **Propuesta que cubre:** 15 («Tu año en música», al estilo del Wrapped de Spotify).
 
+> Las pantallas y la imagen de este plan las sustituye el [plan 35](35-tu-anio-en-un-disco.md). Las cuentas y las fechas siguen valiendo.
+
 > Un resumen del año contado como una historia: cuánto escuchaste, a quién, qué
 > canción no dejaste de poner, a qué horas… Con los colores de tus carátulas,
 > con movimiento y con una imagen final para guardar.

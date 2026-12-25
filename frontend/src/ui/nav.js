@@ -125,16 +125,18 @@ export function initCabeceraCompacta({ cabecera, scroller, vistaActiva }) {
         else cabecera.dataset.borde = 'con-contenido';
     }, { root: scroller }).observe(centinela);
 
+    // Contra la ventana y no contra la lista: los WebView de antes de 2023 no cuentan
+    // el relleno de la lista, que es donde está el título, y lo daban por salido
     const fuera = new Set();
     const observador = new IntersectionObserver((entradas) => {
         for (const e of entradas) {
             // Solo cuenta si ha salido por arriba, no si está oculto o por debajo
             const porArriba = !e.isIntersecting && e.boundingClientRect.height > 0
-                && e.boundingClientRect.bottom <= (e.rootBounds?.top ?? 0);
+                && e.boundingClientRect.bottom <= Math.max(0, scroller.getBoundingClientRect().top) + 1;
             if (porArriba) fuera.add(e.target); else fuera.delete(e.target);
         }
         actualizar();
-    }, { root: scroller });
+    });
     document.querySelectorAll('.app-view .view-title').forEach(t => observador.observe(t));
 
     function actualizar() {
@@ -147,5 +149,6 @@ export function initCabeceraCompacta({ cabecera, scroller, vistaActiva }) {
         }
     }
 
+    document.addEventListener('idioma-cambiado', actualizar);
     return { actualizar };
 }

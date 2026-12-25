@@ -13,10 +13,10 @@
  * - La voz (Dora) habla castellano: en los demás idiomas, también solo escribe.
  */
 
-import { apiBase } from '../../config/env.js';
 import { i18n } from '../../i18n/language-manager.js';
 import { PlayerModule } from '../player/player.js';
 import { leerAjustesDj } from './ajustes-dj.js';
+import { traerVoz } from './traer-voz.js';
 import { dichoDeBloque, fraseDeConsejo } from './frases.js';
 import { alCambiarDj, estadoDj } from './motor.js';
 
@@ -64,11 +64,10 @@ function llevarMusica(hasta, ms) {
 
 async function pedirVoz(texto) {
     try {
-        const res = await fetch(`${apiBase()}/api/dj/voz`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto }),
-        });
-        return res.ok ? URL.createObjectURL(await res.blob()) : null;
-    } catch {
+        const mp3 = await traerVoz(texto);
+        return mp3 && URL.createObjectURL(mp3);
+    } catch (err) {
+        console.warn('[DJ] No llegó la voz:', err?.message);
         return null;
     }
 }

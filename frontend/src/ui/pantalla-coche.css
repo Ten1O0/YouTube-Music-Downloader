@@ -425,7 +425,7 @@
 }
 
 :root[data-coche] .full-player-main-view > * { grid-column: 2; min-width: 0; }
-:root[data-coche] .full-player-main-view > .full-player-artwork-container { grid-column: 1; grid-row: 1 / -1; margin: 0 !important; }
+:root[data-coche] .full-player-main-view > .full-player-artwork-container { --fp-lado: min(calc(100dvh - 3rem), 40vw); grid-column: 1; grid-row: 1 / -1; margin: 0 !important; }
 :root[data-coche] .full-player-artwork { width: min(calc(100dvh - 3rem), 40vw); max-width: none !important; }
 :root[data-coche] :is(.fp-visualizador, .full-player-volume-container) { display: none !important; }
 :root[data-coche] .full-player-header { margin: 0; }
@@ -487,6 +487,20 @@
 :root[data-coche] .opciones-accion .material-symbols-outlined { font-size: 25px; }
 
 /* ── El DJ ── */
+:root[data-coche] .djp-heroe { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 26px; margin: 0 0 18px; padding: 18px 24px; border-radius: 22px; overflow: hidden; }
+:root[data-coche] .djp-heroe > .dj-luz { -webkit-mask-image: none; mask-image: none; }
+:root[data-coche] .djp-heroe > .djp-volver { top: 10px; left: 10px; z-index: 2; width: var(--c); height: var(--c); }
+:root[data-coche] .djp-disco { width: min(30vw, 52dvh); }
+:root[data-coche] .djp-textos { justify-items: start; gap: 8px; text-align: left; }
+:root[data-coche] .djp-nombre { font-size: clamp(2.6rem, 15dvh, 4rem); }
+:root[data-coche] .djp-dice { display: -webkit-box; overflow: hidden; font-size: 0.96rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+:root[data-coche] .djp-botones { justify-content: flex-start; flex-wrap: nowrap; }
+:root[data-coche] .djp-botones button { min-height: calc(var(--c) + 8px); font-size: 1.1rem; }
+:root[data-coche] .djp-pedir { display: none; }
+:root[data-coche] .djp-fichas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:root[data-coche] .djp-ficha { grid-column: auto; min-height: 104px; }
+:root[data-coche] .djp-ficha b { font-size: 1.02rem; }
+:root[data-coche] .djp-ajustes { min-height: var(--c); }
 :root[data-coche] .dj-vista { left: 0; z-index: 1006; }
 :root[data-coche] .dj-cabecera { position: absolute; top: 0; right: 0; z-index: 2; flex-direction: row-reverse; padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 12px) 0; }
 :root[data-coche] .dj-marca { display: none; }
@@ -547,6 +561,7 @@
 @media (max-height: 420px) {
     :root[data-coche] :is(.dj-dice, .ini-dj-dice) { display: none; }
     :root[data-coche] .dj-titulo { -webkit-line-clamp: 1; line-clamp: 1; }
+    :root[data-coche] .full-player-main-view > .full-player-artwork-container { --fp-lado: min(calc(100dvh - 2.5rem), 38vw); }
     :root[data-coche] .full-player-artwork { width: min(calc(100dvh - 2.5rem), 38vw); }
     :root[data-coche] .full-player-title { font-size: 1.35rem !important; -webkit-line-clamp: 1; line-clamp: 1; }
     :root[data-coche] .full-player-footer { margin-top: 0; }

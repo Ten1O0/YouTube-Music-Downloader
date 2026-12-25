@@ -2190,7 +2190,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     display: contents;
 }
 
-.player-artista-fila:has(> .radio-marca:not([hidden])) {
+.player-artista-fila:has(> :is(.radio-marca, .marca-dj):not([hidden])) {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -2214,6 +2214,45 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     text-transform: uppercase;
 }
 
+/* La marca del DJ (plan 37): su logo, con los colores del estilo que suena */
+.marca-dj {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--dj-1, #7a4a2c), var(--dj-2, #4b2f78));
+    color: #fff;
+}
+
+.marca-dj .logo-dj { width: 14px; height: 14px; }
+
+/* En la pantalla completa, en la esquina de la carátula (--fp-lado es lo que mide) */
+.full-player-artwork-container { --fp-lado: min(290px, 100vw - 3rem); }
+
+.fp-marca-dj {
+    position: absolute;
+    left: calc(50% - var(--fp-lado) / 2 + 10px);
+    top: calc(50% + var(--fp-lado) / 2 - 54px);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: auto;
+    height: 44px;
+    padding: 0 15px 0 11px;
+    border: 0;
+    border-radius: var(--radius-full);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    font-family: var(--font-heading);
+    font-size: 1.02rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fp-marca-dj .logo-dj { width: 23px; height: 23px; }
+
+.marca-dj[hidden],
 .radio-marca[hidden],
 .radio-guardar[hidden],
 .full-player-radio-guardar[hidden] {
@@ -3711,6 +3750,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 
     /* 3. Agrandar la carátula en un 50% (hasta 420px) */
     .full-player-artwork-container {
+        --fp-lado: clamp(220px, calc(100dvh - 500px), 420px);
         max-height: none !important;
         margin-bottom: 2.5rem !important;
     }
@@ -6481,338 +6521,6 @@ html.is-native .android-app-btn-el {
 
 #libraryView .import-audio-btn .material-symbols-outlined {
     font-size: 20px;
-}
-
-/* ==========================================================================
-   Tu año en música (plan 17)
-
-   Diapositivas a pantalla completa, con los colores de la carátula del artista
-   principal. Las tres variables --wrapped-* las pone historia.js a partir de
-   ui/palette.js; los valores de aquí son el respaldo si no se puede leer la
-   imagen.
-   ========================================================================== */
-.wrapped {
-    --wrapped-claro: #DFCDAC;
-    --wrapped-medio: #6F8F6A;
-    --wrapped-oscuro: #141A14;
-
-    position: fixed;
-    inset: 0;
-    /* Por encima de los modales (5000): la historia es una toma de la pantalla
-       entera, y se puede abrir desde la hoja de «Tus datos» */
-    z-index: 5500;
-    display: flex;
-    flex-direction: column;
-    color: #fff;
-    overscroll-behavior: contain;
-    touch-action: none;
-    transition: transform var(--spring-smooth-duration) var(--spring-smooth);
-}
-
-.wrapped.hidden {
-    display: none;
-}
-
-.wrapped-bg {
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(120% 80% at 50% 0%, var(--wrapped-medio) 0%, transparent 60%),
-        linear-gradient(160deg, var(--wrapped-oscuro) 0%, #000 100%);
-    z-index: 0;
-}
-
-/* Barras de progreso, una por diapositiva */
-.wrapped-bars {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    gap: 4px;
-    padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 0;
-}
-
-.wrapped-bar {
-    flex: 1;
-    height: 3px;
-    border-radius: var(--radius-full);
-    background: rgba(255, 255, 255, 0.28);
-    overflow: hidden;
-}
-
-.wrapped-bar i {
-    display: block;
-    width: 0;
-    height: 100%;
-    border-radius: var(--radius-full);
-    background: #fff;
-}
-
-.wrapped-close {
-    position: absolute;
-    top: calc(env(safe-area-inset-top, 0px) + 22px);
-    right: 14px;
-    z-index: 4;
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border: 0;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.35);
-    color: #fff;
-    cursor: pointer;
-    transition: var(--transition-ui);
-}
-
-.wrapped-close:active {
-    transform: scale(0.92);
-}
-
-.wrapped-close svg {
-    width: 20px;
-    height: 20px;
-}
-
-/* Zonas de toque: avanzar y volver. Debajo del contenido interactivo. */
-.wrapped-zone {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: 1;
-    width: 32%;
-}
-
-.wrapped-zone-prev {
-    left: 0;
-}
-
-.wrapped-zone-next {
-    left: 32%;
-    width: 68%;
-}
-
-.wrapped-stage {
-    position: relative;
-    z-index: 2;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 22px;
-    pointer-events: none;
-    /* El contenido no intercepta los toques: las zonas quedan accesibles */
-}
-
-.wrapped-slide {
-    width: 100%;
-    max-width: 440px;
-    text-align: center;
-}
-
-.wrapped-slide-title {
-    margin: 0 0 14px;
-    font-size: 1.05rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.85;
-}
-
-.wrapped-highlight {
-    margin: 6px 0 10px;
-    font-size: clamp(2.2rem, 12vw, 4.2rem);
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -0.02em;
-    color: var(--wrapped-claro);
-    overflow-wrap: anywhere;
-}
-
-.wrapped-highlight small {
-    display: block;
-    margin-top: 2px;
-    font-size: 1rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #fff;
-    opacity: 0.8;
-}
-
-.wrapped-detail {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.45;
-    opacity: 0.88;
-}
-
-.wrapped-cover {
-    width: min(58vw, 220px);
-    aspect-ratio: 1;
-    margin: 0 auto 16px;
-    border-radius: var(--radius-md);
-    object-fit: cover;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-}
-
-/* Listas de cinco */
-.wrapped-list {
-    margin: 10px 0 0;
-    padding: 0;
-    list-style: none;
-    text-align: left;
-}
-
-.wrapped-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 0;
-}
-
-.wrapped-pos {
-    width: 20px;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--wrapped-claro);
-}
-
-.wrapped-thumb {
-    width: 42px;
-    height: 42px;
-    border-radius: var(--radius-xs);
-    object-fit: cover;
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.wrapped-row-text {
-    min-width: 0;
-}
-
-.wrapped-row-text strong {
-    display: block;
-    font-size: 0.98rem;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.wrapped-row-text small {
-    font-size: 0.82rem;
-    opacity: 0.72;
-}
-
-/* Gráfica de franjas horarias */
-.wrapped-bands {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-    height: 180px;
-    margin: 18px 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.wrapped-band {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    height: 100%;
-    gap: 8px;
-}
-
-.wrapped-band i {
-    width: 100%;
-    min-height: 4px;
-    border-radius: var(--radius-xs) var(--radius-xs) 0 0;
-    background: rgba(255, 255, 255, 0.26);
-}
-
-.wrapped-band.is-top i {
-    background: var(--wrapped-claro);
-}
-
-.wrapped-band span {
-    font-size: 0.72rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    opacity: 0.8;
-}
-
-.wrapped-actions {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    justify-content: center;
-    padding: 0 22px calc(env(safe-area-inset-bottom, 0px) + 22px);
-}
-
-.wrapped-save {
-    padding: 13px 26px;
-    border: 0;
-    border-radius: var(--radius-full);
-    background: #fff;
-    color: #111;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: var(--transition-ui);
-}
-
-.wrapped-save:active {
-    transform: scale(0.96);
-}
-
-.wrapped-save.hidden {
-    display: none;
-}
-
-.wrapped-empty .wrapped-detail {
-    margin-top: 10px;
-}
-
-/* Mientras está pausada (dedo apoyado), las barras se atenúan */
-.wrapped.is-paused .wrapped-bars {
-    opacity: 0.35;
-    transition: opacity var(--fade) ease;
-}
-
-/* Entrada escalonada de filas y barras */
-@keyframes wrapped-enter {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-.wrapped-enters {
-    animation: wrapped-enter var(--spring-smooth-duration) var(--spring-smooth) both;
-}
-
-/* La página de debajo no se desplaza mientras la historia está abierta */
-body.wrapped-open {
-    overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    /* Sin entradas escalonadas ni deslizamiento de la capa: cortes limpios.
-       El tiempo de cada diapositiva no cambia, que eso no es movimiento. */
-    .wrapped-enters {
-        animation: none;
-    }
-
-    .wrapped {
-        transition: none;
-    }
 }
 
 /* Tarjeta de «Tu año en música» en Inicio (plan 17, T6) */

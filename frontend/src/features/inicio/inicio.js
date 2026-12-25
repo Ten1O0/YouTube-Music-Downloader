@@ -37,6 +37,7 @@ import { caratulaElegida } from '../playlists/portada.js';
 import { claveArtista, elegir, juntarMezclas } from '../radio/pick.js';
 import { accesosRapidos, diaLocal, haceTiempo, semillasParaDescubrir, ultimasPuestas } from './modelo.js';
 import { textoInicio } from './textos-inicio.js';
+import { LOGO_DJ } from '../dj/logo.js';
 import { textoDj } from '../dj/textos-dj.js';
 import '../dj/luz.css';
 import './inicio.css';
@@ -127,7 +128,7 @@ function textoDescubrir({ artistas = [] }) {
 
 const tarjetaDj = () => html`<section class="ini-dj" id="inicioDj" data-forma="bienvenida" aria-label="DJ">
     <div class="dj-luz" aria-hidden="true"></div>
-    <div class="ini-dj-arriba"><div class="ini-dj-textos"><h2 class="ini-dj-titulo">${textoDj('dj')}</h2><p class="ini-dj-dice">${textoDj('presenta')}</p></div>
+    <div class="ini-dj-arriba"><div class="ini-dj-textos"><h2 class="ini-dj-titulo"><button type="button" class="ini-dj-abrir" data-dj-portada>${LOGO_DJ}<span>${textoDj('dj')}</span></button></h2><p class="ini-dj-dice">${textoDj('presenta')}</p></div>
         <button type="button" class="ini-dj-poner" data-dj-abrir aria-label="${textoDj('poner')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
     <div class="ini-dj-abajo"><button type="button" class="ini-dj-hablar" data-dj-hablar aria-label="${textoDj('hablar')}" ${puedeOir() ? '' : 'hidden'}>${SVG_MICRO}<span>${textoDj('hablale')}</span></button>
         <div class="ini-dj-chips">${chipsDelDj()}</div></div></section>`;
@@ -184,7 +185,7 @@ function pintarTarjetaDj() {
     dj.vestir(tarjeta, activo ? bloque : null);
     if (!activo) tarjeta.dataset.forma = 'bienvenida';
     tarjeta.toggleAttribute('data-activo', activo);
-    tarjeta.querySelector('.ini-dj-titulo').textContent = activo ? dj.tituloDeBloque(bloque) : textoDj('dj');
+    tarjeta.querySelector('.ini-dj-abrir span').textContent = activo ? dj.tituloDeBloque(bloque) : textoDj('dj');
     tarjeta.querySelector('.ini-dj-dice').textContent = activo ? dj.fraseDeBloque(bloque) : textoDj('presenta');
     tarjeta.querySelector('.ini-dj-poner').setAttribute('aria-label', textoDj(activo ? 'volver' : 'poner'));
 }
@@ -283,6 +284,20 @@ async function abrirElDj(peticion = null) {
     }
 }
 
+/** Tocar la tarjeta abre su página; el botón de poner, lo que suena. */
+async function abrirPaginaDj() {
+    try { await (await import('../dj/portada.js')).abrirPortadaDj(); } catch (e) { console.warn('[DJ]', e); }
+}
+
+/** Desde la marca de la carátula: primero se recoge el reproductor, con su entrada del historial. */
+function volverAlDj() {
+    let abierto = false;
+    const seguir = () => { if (!abierto) { abierto = true; abrirElDj(); } };
+    globalThis.addEventListener('popstate', () => setTimeout(seguir), { once: true });
+    setTimeout(seguir, 450);
+    PlayerModule.hideFullPlayer();
+}
+
 async function hablarConElDj() {
     dj ??= await conectarDj();
     await dj.hablarle();
@@ -305,6 +320,7 @@ function alTocar(e) {
     else if (pedir) abrirElDj(pedir);
     else if ('djAbrir' in el.dataset) abrirElDj();
     else if ('djHablar' in el.dataset) hablarConElDj();
+    else if ('djPortada' in el.dataset) abrirPaginaDj();
     else if (de && visto[de]) {
         const cola = visto[de];
         PlayerModule.play(cola[Number(i)], [...cola], Number(i));
@@ -321,7 +337,8 @@ function repintar() {
 export async function iniciarInicio() {
     $('homeView')?.addEventListener('click', alTocar);
     $('sidebarListas')?.addEventListener('click', alTocar);
-    document.addEventListener('vista-cambiada', (e) => { if (e.detail === 'homeView') pintarInicio().then(pedirDescubrir); });
+    $('fullPlayerDj')?.addEventListener('click', volverAlDj);
+    document.addEventListener('vista-cambiada', (e) => { if (e.detail === 'homeView') pintarInicio().then(pedirDescubrir); else if (e.detail === 'djView' && !$('djView').childElementCount) abrirPaginaDj(); });
     document.addEventListener('biblioteca-pintada', repintar);
     document.addEventListener('cola-nueva', apuntarLista);
     document.addEventListener('idioma-cambiado', () => { pintarInicio(); });

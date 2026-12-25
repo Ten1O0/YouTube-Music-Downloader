@@ -22,6 +22,7 @@ import { PlayerModule } from '../player/player.js';
 import { aspectoDe } from './aspecto.js';
 import { fraseDeConsejo, partesDeBloque, tituloDeBloque } from './frases.js';
 import { decir } from './locutor.js';
+import { LOGO_DJ } from './logo.js';
 import { puedeOir, SVG_MICRO } from './micro.js';
 import { escucharPeticion } from './microfono.js';
 import { alCambiarDj, estadoDj, otroEstilo, pedirAlDj, ponerDj } from './motor.js';
@@ -65,7 +66,7 @@ function montar() {
         <div class="dj-luz" aria-hidden="true"></div>
         <header class="dj-cabecera">
             <button type="button" class="dj-icono" data-dj="cerrar">${SVG.abajo}</button>
-            <span class="dj-marca">${textoDj('dj')}</span>
+            <span class="dj-marca">${LOGO_DJ}${textoDj('dj')}</span>
             <button type="button" class="dj-icono" data-dj="ajustes"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
         </header>
         <div class="dj-cuerpo">

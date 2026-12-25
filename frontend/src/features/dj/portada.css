@@ -1,0 +1,207 @@
+/* La página del DJ (plan 37). La luz del estilo ocupa la portada entera y se
+   funde con la página; el disco que habla es su logo, en grande. */
+.djp { --djp-lado: clamp(1rem, 4vw, 1.25rem); }
+
+.djp-heroe {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 14px;
+    /* A sangre: por debajo de la cabecera y hasta los bordes */
+    margin: calc(-2.55rem - 33px - env(safe-area-inset-top, 0px)) calc(50% - 50vw) 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 58px) var(--djp-lado) 30px;
+}
+
+.djp-heroe > .dj-luz {
+    -webkit-mask-image: linear-gradient(#000 58%, transparent);
+    mask-image: linear-gradient(#000 58%, transparent);
+}
+
+.djp-heroe > :not(.dj-luz) { position: relative; z-index: 1; }
+.djp-heroe > .djp-volver { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: var(--djp-lado); width: 44px; height: 44px; border-color: transparent; background-color: rgba(10, 12, 10, 0.4); color: var(--text-primary); }
+
+/* ── El disco ── */
+.djp-disco {
+    position: relative;
+    width: min(58vw, 34dvh, 300px);
+    aspect-ratio: 1;
+    filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.45));
+}
+
+.djp-disco svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.djp-disco-cuerpo { fill: #0b0d0b; stroke: rgba(255, 255, 255, 0.2); stroke-width: 0.12; }
+
+.djp-surcos {
+    fill: none;
+    stroke-width: 0.34;
+    stroke-linecap: round;
+    transform-box: view-box;
+    transform-origin: 12.4px 11.3px;
+    animation: djpGira 9s linear infinite paused;
+}
+
+.djp-surcos circle {
+    stroke: var(--s);
+    stroke: color-mix(in oklab, var(--s) 72%, #fff);
+}
+
+.djp-disco[data-gira] :is(.djp-surcos, .djp-suena) { animation-play-state: running; }
+.djp-etiqueta { fill: var(--accent-gold); }
+.djp-eje { fill: #0b0d0b; }
+
+/* Con el DJ puesto, la etiqueta del disco es la carátula de lo que suena */
+.djp-suena {
+    position: absolute;
+    left: calc(100% * 8.9 / 24);
+    top: calc(100% * 7.8 / 24);
+    width: calc(100% * 7 / 24);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    animation: djpGira 9s linear infinite paused;
+}
+
+.djp-suena[hidden] { display: none; }
+
+@keyframes djpGira { to { transform: rotate(1turn); } }
+
+/* ── Lo que dice y los botones ── */
+.djp-textos { display: grid; justify-items: center; gap: 10px; width: 100%; max-width: 560px; text-align: center; }
+
+.djp-nombre {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(3.2rem, 17vw, 4.6rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    outline: none;
+}
+
+.djp-dice { margin: 0; max-width: 40ch; color: #e6e4dc; font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
+.djp-dice strong { color: var(--text-primary); }
+.djp-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+
+.djp-botones button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 56px;
+    padding: 0 24px 0 18px;
+    border: 0;
+    border-radius: var(--radius-full);
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.djp-botones button[hidden] { display: none; }
+.djp-botones svg { flex: none; width: 27px; height: 27px; }
+.djp-poner { background-color: var(--text-primary); color: var(--bg-void); }
+.djp-hablar { background-color: var(--accent-gold); color: var(--bg-void); }
+.djp[aria-busy] .djp-poner svg { animation: djpEspera 0.8s ease-in-out infinite alternate; }
+
+@keyframes djpEspera { to { opacity: 0.35; } }
+
+.djp-pedir { flex: none; width: 100%; margin-top: 4px; }
+
+/* ── Por dónde empieza ── */
+.djp-seccion { margin-bottom: 30px; }
+
+.djp-seccion h2 {
+    margin: 0 0 12px;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.djp-fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.djp-ficha {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: 96px;
+    padding: 14px;
+    border: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.djp-ficha:first-child { grid-column: 1 / -1; min-height: 124px; }
+.djp-ficha b { position: relative; z-index: 1; font-family: var(--font-heading); font-size: 1.08rem; line-height: 1.15; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); }
+.djp-ficha:first-child b { font-size: 1.4rem; }
+
+.djp-artistas {
+    display: flex;
+    gap: 14px;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.djp-artista { flex: none; width: 92px; padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+.djp-artista img { display: block; width: 92px; height: 92px; margin-bottom: 8px; border-radius: 50%; object-fit: cover; }
+.djp-artista span { display: -webkit-box; overflow: hidden; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+
+.djp-ajustes { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--text-secondary); font: inherit; font-weight: 600; cursor: pointer; }
+.djp :is(.djp-ficha, .djp-artista, .djp-ajustes, .djp-botones button):focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 3px; }
+
+/* Móviles bajos: que los botones se vean sin desplazar, también con el mini reproductor */
+@media (max-width: 767px) and (max-height: 720px) {
+    .djp-heroe { gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 26px); padding-bottom: 20px; }
+    .djp-disco { width: min(46vw, 25dvh); }
+    .djp-nombre { font-size: 2.7rem; }
+    .djp-dice { font-size: 0.94rem; line-height: 1.38; }
+    .djp-textos { gap: 7px; }
+    .djp-botones { flex-wrap: nowrap; gap: 8px; margin-top: 4px; }
+    .djp-botones button { min-height: 50px; padding: 0 17px 0 13px; font-size: 0.98rem; }
+    .djp-botones svg { width: 23px; height: 23px; }
+}
+
+@media (max-width: 349px) {
+    .djp-botones button { gap: 6px; padding: 0 13px 0 9px; font-size: 0.9rem; }
+    .djp-botones svg { width: 20px; height: 20px; }
+}
+
+/* ── Ordenador ── */
+@media (min-width: 768px) {
+    .djp-heroe {
+        grid-template-columns: minmax(200px, 34%) minmax(0, 1fr);
+        align-items: center;
+        justify-items: start;
+        gap: clamp(28px, 4vw, 60px);
+        margin: 0 0 30px;
+        padding: 40px clamp(28px, 4vw, 56px);
+        border-radius: 28px;
+        overflow: hidden;
+    }
+
+    .djp-heroe > .dj-luz { -webkit-mask-image: none; mask-image: none; }
+    .djp-heroe > .djp-volver { top: 16px; left: 16px; }
+    .djp-disco { justify-self: center; width: min(100%, 44dvh, 380px); }
+    .djp-textos { justify-items: start; text-align: left; }
+    .djp-nombre { font-size: clamp(4.5rem, 9vw, 7.5rem); }
+    .djp-botones { justify-content: flex-start; }
+    .djp-fichas { grid-template-columns: 1.7fr repeat(4, 1fr); gap: 14px; }
+    .djp-ficha, .djp-ficha:first-child { grid-column: auto; min-height: 150px; padding: 18px; }
+    .djp-artistas { gap: 22px; margin-inline: 0; padding-inline: 0; }
+    .djp-artista, .djp-artista img { width: 116px; }
+    .djp-artista img { height: 116px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .djp-surcos, .djp-suena, .djp[aria-busy] .djp-poner svg { animation: none; }
+}

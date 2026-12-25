@@ -36,7 +36,7 @@ export const NavigationModule = (() => {
 
     // Detalles y la pestaña a la que pertenecen (plan 09, T18): entrar en uno
     // es un «push» y la pestaña de su padre sigue marcada mientras se ve
-    const DETALLES = { playlistDetailView: 'playlistsView', artistDetailView: 'libraryView' };
+    const DETALLES = { playlistDetailView: 'playlistsView', artistDetailView: 'libraryView', djView: 'homeView' };
     const main = document.querySelector('.main-content');
     const scrollDeVista = new Map();
 
@@ -116,7 +116,8 @@ export const NavigationModule = (() => {
         'playlistsView': 'homeView',
         'libraryView': 'homeView',
         'anadirView': 'homeView',
-        'ajustesView': 'homeView'
+        'ajustesView': 'homeView',
+        'djView': 'homeView'
     };
 
     // Pushes overlay state to history stack to prevent app exit on Back Button

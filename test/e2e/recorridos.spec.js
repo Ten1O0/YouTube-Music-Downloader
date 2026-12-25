@@ -2557,7 +2557,7 @@ test.describe('en el móvil', () => {
 });
 
 // ============================================================
-// 50 · Tu año en música (plan 17)
+// 50 · Tu año en un disco (planes 17 y 35)
 // ============================================================
 
 /**
@@ -2612,7 +2612,7 @@ function medidasPng(ruta) {
     return { ancho: b.readUInt32BE(16), alto: b.readUInt32BE(20) };
 }
 
-test('50 · con escuchas del año, «Tu año hasta ahora» cuenta la historia, avanza a toques y guarda un PNG de 1080×1920', async ({ page }, testInfo) => {
+test('50 · con escuchas del año, «Tu año en un disco» se graba, se recorre a toques, se juega y guarda un PNG de 1080×1920', async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     await abrirApp(page);
     await inyectarEscuchas(page, 30);
@@ -2620,61 +2620,82 @@ test('50 · con escuchas del año, «Tu año hasta ahora» cuenta la historia, a
     // Recargar para que el resumen lea el registro recién metido
     await page.reload();
     await expect(page.locator('#libraryCount')).toContainText(/\d/, { timeout: 15_000 });
-
     await abrirResumen(page);
 
-    // Primera diapositiva: los minutos. 30 escuchas de 200 s son 100 minutos.
-    const escenario = page.locator('#wrappedStage');
-    await expect(escenario.locator('[data-slide="minutos"]')).toBeVisible({ timeout: 15_000 });
-    await expect(escenario.locator('.wrapped-value')).toHaveText('100', { timeout: 10_000 });
+    const vista = page.locator('#wrappedView');
+    const en = (pantalla) => expect(vista).toHaveAttribute('data-pantalla', pantalla, { timeout: 10_000 });
+    await en('abre');
 
-    // Hay una barra de progreso por diapositiva
-    const barras = page.locator('#wrappedBars .wrapped-bar');
-    const total = await barras.count();
-    expect(total, 'deberían salir varias diapositivas').toBeGreaterThanOrEqual(4);
+    // El primer toque señala el botón; mantenerlo pulsado graba el año y pasa solo
+    await vista.click({ position: { x: 300, y: 200 } });
+    await en('abre');
+    const boton = await page.locator('.anio-graba').boundingBox();
+    await page.mouse.move(boton.x + boton.width / 2, boton.y + boton.height / 2);
+    await page.mouse.down();
+    await en('tiempo');
+    await page.mouse.up();
 
-    // Un toque a la derecha avanza; uno a la izquierda vuelve
-    const avanzar = () => page.locator('#wrappedNext').click({ position: { x: 20, y: 300 } });
-    await avanzar();
-    await expect(escenario.locator('[data-slide="minutos"]')).toHaveCount(0);
-    await expect(escenario.locator('[data-slide="artista"]')).toBeVisible();
-    await expect(escenario).toContainText('Rosalia');
+    // 30 escuchas de 200 s son 100 minutos: 1 hora y 40
+    await expect(page.locator('.anio-titular').first()).toHaveAttribute('aria-label', /1.*40/);
 
-    await page.locator('#wrappedPrev').click({ position: { x: 20, y: 300 } });
-    await expect(escenario.locator('[data-slide="minutos"]')).toBeVisible();
+    // A la izquierda se vuelve y a la derecha se avanza
+    const { width, height } = page.viewportSize();
+    const tocar = (x) => vista.click({ position: { x: width * x, y: height * 0.45 } });
+    await tocar(0.1);
+    await en('abre');
+    await page.keyboard.press('ArrowRight');
+    await en('tiempo');
+    await tocar(0.8);
+    await en('primera');
+    await expect(vista).toContainText('Malamente');
 
-    // La franja de la noche es la que gana: todas las escuchas son a las 21:30
-    await avanzar();
-    for (let i = 0; i < total; i++) {
-        if (await escenario.locator('[data-slide="horas"]').count()) break;
-        await avanzar();
+    // El reto solo sale si hay una ganadora clara; después, la canción
+    await page.keyboard.press('ArrowRight');
+    await en('cancion');
+    if (await page.locator('.anio-opcion').count()) {
+        await page.locator('.anio-opcion[data-puesto="1"]').click();
+        await expect(page.locator('.anio-opcion.falla')).toHaveCount(1);
+        await page.locator('.anio-opcion[data-puesto="0"]').click();
+        await expect(page.locator('.anio-opcion')).toHaveCount(0);
     }
-    await expect(escenario.locator('.wrapped-band.is-top')).toHaveCount(1);
+    await page.keyboard.press('ArrowRight');
+    await en('artista');
+    await expect(page.locator('.anio-titular').first()).toHaveAttribute('aria-label', 'Rosalia');
 
-    // Hasta el final: ahí aparece «Guardar imagen» y la historia no se cierra sola
-    for (let i = 0; i < total + 2; i++) {
-        if (await escenario.locator('[data-slide="final"]').count()) break;
-        await avanzar();
-    }
-    await expect(escenario.locator('[data-slide="final"]')).toBeVisible();
-    await expect(page.locator('#wrappedView')).not.toHaveClass(/hidden/);
+    // Todas las escuchas son a las 21:30: esa es su hora, y con las flechas se mira otra
+    for (let i = 0; i < 4 && await vista.getAttribute('data-pantalla') !== 'horas'; i++) await page.keyboard.press('ArrowRight');
+    await en('horas');
+    const ventanas = page.locator('.anio-cielo');
+    await expect(ventanas).toHaveAttribute('aria-valuenow', '21');
+    await ventanas.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(ventanas).toHaveAttribute('aria-valuenow', '20');
+    await en('horas');
 
-    const guardar = page.locator('#wrappedSave');
-    await expect(guardar).toBeVisible();
+    // Hasta el final, que no se cierra solo
+    await page.locator('#anioSiguiente').focus();
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
+    await en('final');
+    await page.locator('[data-tono="2"]').click();
+    await expect(page.locator('[data-tono="2"]')).toHaveAttribute('aria-pressed', 'true');
 
-    const descarga = await Promise.all([
+    const [descarga] = await Promise.all([
         page.waitForEvent('download', { timeout: 30_000 }),
-        guardar.click(),
-    ]).then(([d]) => d);
-
+        page.locator('[data-hacer="imagen"]').click(),
+    ]);
     expect(descarga.suggestedFilename()).toMatch(/^music-downloader-\d{4}\.png$/);
     const destino = path.join(testInfo.outputDir, descarga.suggestedFilename());
     await descarga.saveAs(destino);
     expect(medidasPng(destino)).toEqual({ ancho: 1080, alto: 1920 });
 
-    // Y se cierra con Escape
+    // «Atrás» la cierra y deja la app donde estaba; Escape también
+    await page.goBack();
+    await expect(vista).toHaveClass(/hidden/);
+    await expect(page.locator('#wrappedOpenBtn')).toBeVisible();
+    await page.locator('#wrappedOpenBtn').click();
+    await en('abre');
     await page.keyboard.press('Escape');
-    await expect(page.locator('#wrappedView')).toHaveClass(/hidden/);
+    await expect(vista).toHaveClass(/hidden/);
 });
 
 test('51 · sin bastante música, el resumen lo dice en vez de enseñar una historia vacía', async ({ page }) => {
@@ -2684,9 +2705,10 @@ test('51 · sin bastante música, el resumen lo dice en vez de enseñar una hist
     await expect(page.locator('#libraryCount')).toContainText(/\d/, { timeout: 15_000 });
 
     await abrirResumen(page);
-    await expect(page.locator('#wrappedStage .wrapped-empty')).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('#wrappedBars .wrapped-bar')).toHaveCount(0);
-    await expect(page.locator('#wrappedSave')).toBeHidden();
+    await expect(page.locator('#wrappedView')).toHaveAttribute('data-pantalla', 'poco', { timeout: 15_000 });
+    await expect(page.locator('#wrappedView .anio-titular')).toBeVisible();
+    await expect(page.locator('.anio-barras i')).toHaveCount(0);
+    await expect(page.locator('[data-hacer]')).toHaveCount(0);
 });
 
 // ============================================================
@@ -5156,6 +5178,52 @@ test('175 · el DJ suena, cambia de estilo (nombre, luz y canción) y sigue al s
     await expect(page.locator('.ini-dj-titulo')).toHaveText('DJ');
 });
 
+test('201 · tocar el DJ abre su página; su logo marca lo que pone él, en la barra y sobre la carátula, y nada más', async ({ page }) => {
+    await conMusica(page);
+    // La tarjeta entera lleva a la página, sin ponerlo todavía
+    await page.locator('.ini-dj').click({ position: { x: 30, y: 80 } });
+    const pagina = page.locator('#djView');
+    await expect(pagina.locator('.djp-nombre')).toHaveText('DJ');
+    await expect(page.locator('#playerBar')).toBeHidden();
+    await expect(pagina.locator('.djp-artista')).toHaveCount(4);
+    await page.goBack();
+    await expect(page.locator('#homeView')).toBeVisible();
+
+    // Una canción de Inicio no lleva la marca
+    await page.locator('.ini-seccion', { hasText: 'Lo último que has puesto' }).locator('.ini-teja').first().click();
+    await expect(page.locator('#playerBar')).toBeVisible();
+    await expect(page.locator('#playerBar .marca-dj')).toBeHidden();
+
+    // Se empieza por un artista, y al salir la página cuenta lo que suena
+    await page.locator('.ini-dj-abrir').click();
+    await pagina.locator('.djp-artista', { hasText: 'Bruma' }).click();
+    const dj = page.locator('#djVista');
+    await expect(dj.locator('.dj-titulo')).toHaveText('En la onda de Bruma');
+    await suenaDeVerdad(page);
+    await page.goBack();
+    await expect(dj).toBeHidden();
+    await expect(pagina.locator('.djp-dice')).toContainText('En la onda de Bruma');
+    await expect(pagina.locator('.djp-suena')).toBeVisible();
+
+    // La marca: en la barra y en la carátula, y al tocarla se vuelve al DJ
+    await expect(page.locator('#playerBar .marca-dj .logo-dj')).toBeVisible();
+    await page.locator('#playerTitle').click();
+    await expect(page.locator('#fullPlayerSource')).toHaveText('DJ');
+    await page.locator('#fullPlayerDj').click();
+    await expect(dj).toBeVisible();
+    await expect(page.locator('#fullPlayer')).toHaveClass(/fp-hidden/);
+    await page.goBack();
+    await expect(pagina).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#homeView')).toBeVisible();
+
+    // Otra cosa puesta a mano se la quita
+    await page.locator('.ini-seccion', { hasText: 'Lo último que has puesto' }).locator('.ini-teja').nth(2).click();
+    await expect(page.locator('#playerBar .marca-dj')).toBeHidden();
+    await expect(page.locator('#fullPlayerDj')).toBeHidden();
+    await expect(page.locator('#fullPlayerSource')).not.toHaveText('DJ');
+});
+
 test('176 · al DJ se le pide algo, con un botón o escrito; lo que no puede, lo dice y sigue', async ({ page }) => {
     await conMusica(page);
     // Desde Inicio, sin haberlo encendido
@@ -5609,7 +5677,8 @@ const PANTALLAS_COCHE = [['radio 800×480', { width: 800, height: 480 }, 56], ['
 
 /** Lo que se puede pulsar ahora mismo y no llega al mínimo, o se sale por la derecha (salvo en lo que se desliza de lado). */
 const demasiadoPequenos = (page, minimo) => page.evaluate((min) => [...document.querySelectorAll('button, a, [role="button"], input:not([type="checkbox"], [type="range"])')].filter((el) => {
-    const r = el.getBoundingClientRect();
+    // El nombre del DJ se pulsa en toda su tarjeta
+    const r = (el.closest('.ini-dj-abrir')?.closest('.ini-dj') ?? el).getBoundingClientRect();
     const x = r.x + r.width / 2;
     const y = r.y + r.height / 2;
     if (!r.width || x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
@@ -5617,7 +5686,7 @@ const demasiadoPequenos = (page, minimo) => page.evaluate((min) => [...document.
     if (!encima || !(el === encima || el.contains(encima))) return false;
     // Lo que va dentro de otro botón (la carátula del mini reproductor) no cuenta aparte
     if (el.parentElement.closest('button, a, [role="button"]')) return false;
-    const fuera = r.right > innerWidth + 1 && !el.closest('.ini-carrusel, .ini-cartelera, .ini-discos, .dj-chips, .lista-recomendadas-filas');
+    const fuera = r.right > innerWidth + 1 && !el.closest('.ini-carrusel, .ini-cartelera, .ini-discos, .dj-chips, .djp-artistas, .lista-recomendadas-filas');
     return fuera || Math.min(r.width, r.height) < min - 0.5;
 }).map((el) => `${el.id || el.className} ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`), minimo);
 
@@ -5635,6 +5704,10 @@ for (const [nombre, viewport, minimo] of PANTALLAS_COCHE) {
             const ir = (v) => page.locator(`.sidebar .nav-btn[data-view="${v}"]`).click();
             await expect(page.locator('.sidebar .nav-btn:visible')).toHaveCount(5);
             await mirar('inicio');
+            await page.locator('.ini-dj-abrir').click();
+            await mirar('página del DJ');
+            await page.locator('.main-content').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+            await mirar('página del DJ, abajo');
             await ir('libraryView');
             await mirar('biblioteca');
             await page.locator('#libraryView .coche-mas').click();

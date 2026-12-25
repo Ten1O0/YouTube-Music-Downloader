@@ -15,6 +15,7 @@ import { StorageModule } from '../../core/storage.js';
 import { auth } from '../auth.js';
 import { esVideoId, texto } from '../sync/validar.js';
 import { calcularResumen } from './resumen.js';
+import { leerSurcos } from './surcos.js';
 
 /** Topes de lo que se acepta del servidor, en la línea de los de la sincronización. */
 const LIMITES = { nombre: 120, escuchas: 100_000, anteriores: 5_000, duracion: 86_400 };
@@ -145,9 +146,10 @@ export async function reunirEscuchas(anio) {
     };
 }
 
-/** El resumen de un año, ya calculado. Es lo que usan las diapositivas (T4). */
+/** El resumen de un año, ya calculado. Es lo que usa la historia. */
 export async function resumenDelAnio(anio = new Date().getFullYear()) {
     const { escuchas, artistasAnteriores, fuente } = await reunirEscuchas(anio);
-    const resumen = calcularResumen(escuchas, { anio, zonaHoraria: zonaHorariaActual(), artistasAnteriores });
-    return { ...resumen, fuente };
+    const zonaHoraria = zonaHorariaActual();
+    const resumen = calcularResumen(escuchas, { anio, zonaHoraria, artistasAnteriores });
+    return { ...resumen, surcos: leerSurcos(escuchas, { anio, zonaHoraria }), fuente };
 }

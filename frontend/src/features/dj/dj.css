@@ -25,10 +25,15 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
 }
 
 .dj-marca {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     font-family: var(--font-heading);
     font-size: 1.05rem;
     font-weight: 700;
 }
+
+.dj-marca .logo-dj { width: 22px; height: 22px; }
 
 .dj-icono {
     flex: none;

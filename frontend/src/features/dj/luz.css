@@ -1,11 +1,11 @@
 /* La luz de cada estilo del DJ (plan 32): tres colores (--dj-1 … --dj-3) y una
-   forma propia. La usan su pantalla y la tarjeta del Inicio. Los colores se
+   forma propia. La usan su pantalla, su página y la tarjeta del Inicio. Los colores se
    registran para que el paso de un estilo a otro sea un fundido y no un corte. */
 @property --dj-1 { syntax: '<color>'; inherits: true; initial-value: #7a4a2c; }
 @property --dj-2 { syntax: '<color>'; inherits: true; initial-value: #4b2f78; }
 @property --dj-3 { syntax: '<color>'; inherits: true; initial-value: #1f5f5a; }
 
-:is(.dj-vista, .ini-dj) {
+:is(.dj-vista, .ini-dj, .djp-heroe, .djp-ficha) {
     --dj-base: #0c0f0c;
     transition: --dj-1 900ms ease, --dj-2 900ms ease, --dj-3 900ms ease;
 }

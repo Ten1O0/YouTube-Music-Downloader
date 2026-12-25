@@ -42,6 +42,7 @@ Search for a song or paste a YouTube link, download it as M4A or MP3 and listen 
 - Songs you haven't downloaded play from the server: 15 a day without an account, 30 with one. Downloaded songs always play.
 - Home suggests YouTube playlists that match the artists you listen to; you can play one without adding it.
 - In the car: a screen with large buttons for Android head units and phones in landscape, plus Bluetooth and Android Auto.
+- Your year on a record: every day is a groove, coloured by the artist you played most. Open it from Settings and share it as an image or a video.
 - Sound options: gapless or crossfade, volume normalisation, a visualiser, and a background that takes on the colours of the cover art.
 
 **Organise**
@@ -263,6 +264,6 @@ No ads and no trackers. Without an account, your music and playlists only exist 
 
 ## License and disclaimer
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). The bundled fonts (Inter, Plus Jakarta Sans and [Anybody](https://github.com/Etcetera-Type-Co/Anybody)) are under the SIL Open Font License.
 
 This is a personal project, not affiliated with YouTube or Google. Downloading content from YouTube may go against its terms of service or the rights of whoever published it: only use it with content you have the right to download.

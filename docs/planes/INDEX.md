@@ -89,7 +89,9 @@ Qué puede romperse.
 | 32 | [El DJ](32-dj.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: fases 1-4 | desplegado: fases 1-3 (2.6.0), 4 (la voz) y arreglos (2.7.0) | 16, 29, 31 |
 | 33 | [Una pantalla para el coche](33-pantalla-de-coche.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · desplegado (2.6.0) | 30, 31, 32 |
 | 34 | [YouTube bloquea la conexión de casa](34-bloqueo-de-youtube.md) | 🔴 Crítico | las descargas fallan desde el 23-12-2026 **(nuevo)** | descargas por el VPS · **decidir antes del 4-2-2027** | 21, 32 |
+| 35 | [Tu año en un disco](35-tu-anio-en-un-disco.md) | 🟢 Bajo | petición del usuario **(nuevo)** | hecho · sin desplegar | 17 |
 | 36 | [Playlists para ti, un Inicio con más vida y un límite a la nube](36-playlists-y-limite.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · desplegado (2.7.0) | 31, 32, 34 |
+| 37 | [La página del DJ y su logo](37-pagina-del-dj.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · sin desplegar | 31, 32 |
 
 ## Orden recomendado
 

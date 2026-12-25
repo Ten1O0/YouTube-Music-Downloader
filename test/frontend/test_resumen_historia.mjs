@@ -1,10 +1,10 @@
 /**
- * La historia de «Tu año en música» (plan 17, T4 y T7).
+ * La historia de «Tu año en un disco» (planes 17 y 35).
  *
  * El navegador simulado del arnés no tiene un DOM de verdad, así que aquí se
- * prueba lo que no depende de pintar: abrir y cerrar, cuántas diapositivas hay,
+ * prueba lo que no depende de pintar: abrir y cerrar, cuántas pantallas hay,
  * el avance y que la música del usuario se pare y se reanude. Lo que sí depende
- * de ver la pantalla (toques, barras de progreso, la imagen) es el recorrido 50.
+ * de ver la pantalla (el disco, los toques, la imagen) es el recorrido 50.
  */
 
 import { test, describe } from 'node:test';
@@ -23,6 +23,7 @@ function serie({ artista = 'Rosalia', cancion = 'Malamente', videoId = 'aaaaaaaa
 function entorno({ escuchasLocales = [], sonando = false } = {}) {
     const { api, context } = loadApp();
     api.StorageModule.leerEscuchas = async () => copia(escuchasLocales);
+    api.LibraryModule.getLibrary = async () => [];
     api.auth.token = null;
     api.auth.user = null;
 
@@ -46,7 +47,12 @@ function elementoFalso() {
         dataset: {},
         setAttribute() {}, removeAttribute() {},
         addEventListener() {}, removeEventListener() {},
+        querySelector: () => elementoFalso(),
         querySelectorAll: () => [],
+        getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, width: 400 }),
+        toggleAttribute() {},
+        closest: () => null,
+        clientWidth: 400, clientHeight: 800,
         appendChild() {}, remove() {},
         get firstElementChild() { return null; },
         set innerHTML(v) { this._html = v; },
@@ -57,21 +63,21 @@ function elementoFalso() {
 }
 
 describe('abrir y cerrar', () => {
-    test('con música de sobra abre con las diapositivas puestas', async () => {
+    test('con música de sobra abre con las pantallas puestas', async () => {
         const { api } = entorno({ escuchasLocales: serie({ n: 25 }) });
         const r = await api.HistoriaModule.abrir(2026);
         assert.equal(r.suficiente, true);
         assert.equal(api.HistoriaModule.estaAbierta(), true);
-        assert.ok(api.HistoriaModule.cuantasDiapositivas() >= 4);
+        assert.ok(api.HistoriaModule.cuantasPantallas() >= 4);
         api.HistoriaModule.cerrar();
         assert.equal(api.HistoriaModule.estaAbierta(), false);
     });
 
-    test('con poca música abre, pero sin diapositivas', async () => {
+    test('con poca música abre, pero sin pantallas', async () => {
         const { api } = entorno({ escuchasLocales: serie({ n: 2 }) });
         const r = await api.HistoriaModule.abrir(2026);
         assert.equal(r.suficiente, false);
-        assert.equal(api.HistoriaModule.cuantasDiapositivas(), 0, 'se enseña el aviso, no una historia vacía');
+        assert.equal(api.HistoriaModule.cuantasPantallas(), 0, 'se enseña el aviso, no una historia vacía');
         assert.equal(api.HistoriaModule.estaAbierta(), true);
         api.HistoriaModule.cerrar();
     });
@@ -133,10 +139,10 @@ describe('avance', () => {
         api.HistoriaModule.cerrar();
     });
 
-    test('la última no se cierra sola: ahí está «Guardar imagen»', async () => {
+    test('la última no se cierra sola: ahí está «Compartir mi disco»', async () => {
         const { api } = entorno({ escuchasLocales: serie({ n: 25 }) });
         await api.HistoriaModule.abrir(2026);
-        const total = api.HistoriaModule.cuantasDiapositivas();
+        const total = api.HistoriaModule.cuantasPantallas();
         for (let i = 0; i < total + 3; i++) api.HistoriaModule.siguiente();
         assert.equal(api.HistoriaModule.estaAbierta(), true, 'sigue abierta al final');
         assert.equal(api.HistoriaModule.indiceActual(), total - 1);
@@ -144,13 +150,15 @@ describe('avance', () => {
     });
 });
 
-describe('paleta', () => {
-    test('sin poder leer la carátula, los colores de la casa', async () => {
+describe('el «atrás» del móvil', () => {
+    test('la historia se apunta como capa: atrás la cierra a ella, no a la app', async () => {
         const { api } = entorno({ escuchasLocales: serie({ n: 25 }) });
+        const vistas = [];
+        api.NavigationModule.pushOverlayState = (id) => vistas.push(['abre', id]);
+        api.NavigationModule.olvidarOverlay = (id) => vistas.push(['cierra', id]);
         await api.HistoriaModule.abrir(2026);
-        const paleta = api.HistoriaModule.paleta();
-        assert.equal(paleta.length, 3, 'tres colores, como FALLBACK');
         api.HistoriaModule.cerrar();
+        assert.deepEqual(vistas, [['abre', 'wrappedView'], ['cierra', 'wrappedView']]);
     });
 });
 

@@ -145,6 +145,14 @@
     overflow-wrap: anywhere;
 }
 
+/* Toda la tarjeta lleva a la página del DJ; sus otros botones van por encima */
+.ini-dj-abrir { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.ini-dj-abrir::after { content: ''; position: absolute; inset: 0; }
+.ini-dj-abrir .logo-dj { flex: none; width: 1.15em; height: 1.15em; }
+.ini-dj > .ini-dj-arriba { position: static; }
+.ini-dj-arriba > :is(.ini-dj-textos, .ini-dj-poner) { position: static; z-index: 1; }
+.ini-dj-poner { position: relative !important; }
+
 .ini-dj-dice {
     margin: 0;
     color: #e6e4dc;

@@ -4,6 +4,7 @@
  */
 
 import { nombreDe } from '../../core/titles.js';
+import { pintarMarcaDj } from './marca-dj.js';
 import { extractVideoId } from '../../core/utils.js';
 import { FavoritesModule } from '../favorites/store.js';
 import { PlaylistModule } from '../playlists/playlists.js';
@@ -175,8 +176,11 @@ export function updatePlayerUI(song, finalThumb) {
     if (pThumb) pThumb.src = finalThumb || '';
     if (fpThumb) fpThumb.src = finalThumb || '';
     if (fpBg) pintarFondoFp(finalThumb);
+    const delDj = pintarMarcaDj(song);
     if (fpSource) {
-        if (NavigationModule.currentView === 'playlists' || PlaylistModule.currentPlaylistId) {
+        if (delDj) {
+            fpSource.textContent = 'DJ';
+        } else if (NavigationModule.currentView === 'playlists' || PlaylistModule.currentPlaylistId) {
             fpSource.textContent = PlaylistModule.currentPlaylistName || 'Playlist';
         } else {
             fpSource.textContent = i18n.t('library_title');
