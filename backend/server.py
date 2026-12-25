@@ -54,6 +54,7 @@ import pico as pico_mod
 import radio as radio_mod
 import salida as salida_mod
 from listas_youtube import ListaNoDisponible, MAX_CANCIONES_AL_SEGUIR, leer_lista, leer_salida, lista_de
+import voz as voz_mod
 
 # ========================================
 # Flask App Configuration
@@ -1042,8 +1043,8 @@ RADIO_LIMITE = "20 per minute"
 RADIO_TIMEOUT = 60
 
 
-def _leer_mezcla(url, hasta=MAX_CANCIONES_RADIO):
-    """Los vídeos de una mezcla RD (o de una lista, para el DJ), con el mismo comando que el selector de listas."""
+def _leer_pagina(url, hasta):
+    """La salida de yt-dlp para una página de YouTube (una mezcla, una lista o una búsqueda de listas)."""
     try:
         resultado = salida_mod.ejecutar(
             build_playlist_cmd(url, 'RD', hasta=hasta), capture_output=True, text=True,
@@ -1056,7 +1057,23 @@ def _leer_mezcla(url, hasta=MAX_CANCIONES_RADIO):
         if youtube_limita(resultado.stderr):
             raise pico_mod.YoutubeLimita()
         raise radio_mod.MezclaNoDisponible(f'código {resultado.returncode}')
-    return parse_video_json_output(resultado.stdout)
+    return resultado.stdout
+
+
+def _leer_mezcla(url, hasta=MAX_CANCIONES_RADIO):
+    """Los vídeos de una mezcla RD (o de una lista, para el DJ), con el mismo comando que el selector de listas."""
+    return parse_video_json_output(_leer_pagina(url, hasta))
+
+
+def _leer_listas(url, hasta):
+    """Las entradas de una búsqueda de listas, sin convertirlas en vídeos: su portada va aparte."""
+    entradas = []
+    for linea in _leer_pagina(url, hasta).splitlines():
+        try:
+            entradas.append(json.loads(linea))
+        except json.JSONDecodeError:
+            continue
+    return entradas
 
 
 radio = radio_mod.Radio(_leer_mezcla)
@@ -1088,6 +1105,8 @@ def radio_candidatas():
 # es, para revisarlo cada cierto tiempo (scripts/dj/revisar.py).
 
 DJ_LIMITE = "12 per minute;120 per hour"
+# Una petición hablada se mira unas cinco veces mientras se dice
+DJ_OIR_LIMITE = "60 per minute;500 per hour"
 DJ_MODELO_URL = os.environ.get('DJ_MODELO_URL', '').rstrip('/')
 
 
@@ -1133,26 +1152,62 @@ def _preguntar_al_oido(pcm, espera):
     peticion = urllib.request.Request(  # noqa: S310 - la dirección es de la configuración, no del cliente
         f'{DJ_OIDO_URL}/oir', pcm, {'Content-Type': 'application/octet-stream'})
     with urllib.request.urlopen(peticion, timeout=espera) as respuesta:  # noqa: S310 - ídem
-        return json.load(respuesta).get('texto')
+        return json.load(respuesta)
 
 
 oido_dj = oido_mod.Oido(_preguntar_al_oido, lambda audio: oido_mod.a_pcm(audio, FFMPEG_PATH))
 
 
 @app.route('/api/dj/oir', methods=['POST'])
-@limiter.limit(DJ_LIMITE)
+@limiter.limit(DJ_OIR_LIMITE)
 def dj_oir():
-    """Lo que dice una grabación: { audio (base64) } -> { texto }, vacío si no se entiende nada."""
+    """
+    Lo que dice una grabación: { audio (base64) } -> { texto, callado }. La app
+    pregunta también a medias, para saber cuándo se ha dejado de hablar.
+    """
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
         return jsonify({'error': NO_DATA_ERROR}), 400
     try:
-        return jsonify({'texto': oido_dj.oir(datos.get('audio'))})
+        return jsonify(oido_dj.oir(datos.get('audio')))
     except oido_mod.AudioNoValido as e:
         return jsonify({'error': str(e)}), 400
     except oido_mod.OidoNoDisponible as e:
         app.logger.info(f'DJ: el oído no está disponible ({e})')
         return jsonify({'error': 'El DJ no puede oír ahora mismo'}), 503
+
+
+# La voz (fase 4). Kokoro va en otro servicio, como el oído. Sin DJ_VOZ_URL, el DJ
+# solo escribe. Lo que dice no se guarda en disco ni se apunta.
+DJ_VOZ_URL = os.environ.get('DJ_VOZ_URL', '').rstrip('/')
+
+
+def _pedir_la_voz(frase, espera):
+    if not DJ_VOZ_URL.startswith(('http://', 'https://')):
+        raise voz_mod.VozNoDisponible('sin voz')
+    peticion = urllib.request.Request(  # noqa: S310 - la dirección es de la configuración, no del cliente
+        f'{DJ_VOZ_URL}/decir', frase.encode(), {'Content-Type': 'text/plain; charset=utf-8'})
+    with urllib.request.urlopen(peticion, timeout=espera) as respuesta:  # noqa: S310 - ídem
+        return respuesta.read()
+
+
+voz_dj = voz_mod.Voz(_pedir_la_voz, lambda pcm: voz_mod.a_mp3(pcm, FFMPEG_PATH))
+
+
+@app.route('/api/dj/voz', methods=['POST'])
+@limiter.limit("20 per minute;200 per hour")
+def dj_voz():
+    """Lo que dice el DJ, de viva voz: { texto } -> audio/mpeg."""
+    datos = request.get_json(silent=True)
+    if not isinstance(datos, dict):
+        return jsonify({'error': NO_DATA_ERROR}), 400
+    try:
+        return Response(voz_dj.decir(datos.get('texto')), mimetype='audio/mpeg')
+    except voz_mod.FraseNoValida as e:
+        return jsonify({'error': str(e)}), 400
+    except voz_mod.VozNoDisponible as e:
+        app.logger.info(f'DJ: la voz no está disponible ({e})')
+        return jsonify({'error': 'El DJ no puede hablar ahora mismo'}), 503
 
 
 estilos_dj = dj_mod.Estilos(_leer_mezcla)
@@ -1164,6 +1219,23 @@ def dj_estilo():
     """Canciones de un estilo (`q`), por listas: { listas: [[candidata…]…] }."""
     try:
         return jsonify({'listas': estilos_dj.listas(request.args.get('q', ''))})
+    except dj_mod.PeticionNoValida as e:
+        return jsonify({'error': str(e)}), 400
+    except radio_mod.MezclaNoDisponible:
+        return jsonify({'error': 'No se pudo buscar en YouTube'}), 502
+    except pico_mod.YoutubeLimita as e:
+        return respuesta_de_pico(e)
+
+
+listas_para_ti = dj_mod.ListasParaTi(_leer_listas)
+
+
+@app.route('/api/listas-para-ti', methods=['GET'])
+@limiter.limit(DJ_LIMITE)
+def listas_recomendadas():
+    """Playlists de YouTube de un artista (`artista`) o, con `parecidas=1`, de su estilo: { listas }."""
+    try:
+        return jsonify({'listas': listas_para_ti.de(request.args.get('artista', ''), request.args.get('parecidas') == '1')})
     except dj_mod.PeticionNoValida as e:
         return jsonify({'error': str(e)}), 400
     except radio_mod.MezclaNoDisponible:

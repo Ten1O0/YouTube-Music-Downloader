@@ -1,6 +1,10 @@
 /**
- * Cuándo se ha acabado de hablar (plan 32, fase 3). Sin DOM ni audio: recibe el
- * nivel del micrófono, ya filtrado a la banda de la voz (oir.js), cada pocos
+ * Cuándo se ha acabado de hablar (plan 32, fase 3). Sin DOM ni audio.
+ *
+ * Mandan las palabras (`esperaTras`): oir.js pregunta a la nube, mientras se habla,
+ * cuánto hace de la última. El ruido de fondo no cuenta, por fuerte que sea.
+ *
+ * `nuevoSilencio` es la reserva, para cuando la nube no contesta: recibe el nivel del micrófono, ya filtrado a la banda de la voz (oir.js), cada pocos
  * milisegundos y dice si hay que seguir.
  *
  * - En un coche nunca hay silencio: cuenta como voz lo que sobresale del ruido
@@ -24,6 +28,25 @@ const VOZ_SOBRE_RUIDO = 1.8;
 const NIVEL_MINIMO = 0.003;
 const RUIDO_FUERTE = 0.005;
 
+const CON_FRASE_MS = 2_500;
+const CON_POCO_MS = 3_200;
+const A_MEDIAS_MS = 4_000;
+const FRASE_PALABRAS = 5;
+/** Nadie acaba una petición en «algo de…» ni en «mmm»: está pensando cómo sigue. */
+const A_MEDIAS = new Set(['oye', 'dj', 'eh', 'em', 'mmm', 'mm', 'hey', 'um', 'uh', 'äh',
+    'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'y', 'o', 'e', 'con', 'por', 'para', 'que', 'como', 'en', 'a', 'al', 'algo', 'tipo', 'pon', 'ponme', 'mi', 'mis',
+    'the', 'of', 'and', 'or', 'with', 'for', 'like', 'some', 'by', 'from', 'my', 'play', 'something',
+    'du', 'des', 'le', 'les', 'et', 'ou', 'avec', 'pour', 'comme', 'mets', 'mes',
+    'der', 'die', 'das', 'und', 'oder', 'mit', 'von', 'wie', 'etwas', 'spiel', 'meine',
+    'do', 'da', 'dos', 'os', 'as', 'uma', 'com', 'toca', 'meu', 'minha']);
+
+/** Cuánto se espera, desde que empezó la última palabra, antes de darlo por dicho. */
+export function esperaTras(texto) {
+    const palabras = texto.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    if (!palabras.length || A_MEDIAS.has(palabras.at(-1))) return A_MEDIAS_MS;
+    return palabras.length >= FRASE_PALABRAS ? CON_FRASE_MS : CON_POCO_MS;
+}
+
 /** `mirar(nivel, ms)`: 'sigue', 'fin' (se manda) o 'nada' (nadie ha hablado). */
 export function nuevoSilencio() {
     let suave = null;
@@ -32,6 +55,8 @@ export function nuevoSilencio() {
     let voz = 0;
     let callado = 0;
     return {
+        /** ¿Se oye voz ahora mismo? */
+        suena: () => callado === 0 && voz > 0,
         mirar(nivel, ms) {
             total += ms;
             suave = suave === null ? nivel : suave + (nivel - suave) * Math.min(1, ms / 120);

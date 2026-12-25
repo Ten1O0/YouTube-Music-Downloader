@@ -221,12 +221,17 @@ def url_buscar_listas(estilo):
     return f'https://www.youtube.com/results?search_query={quote_plus(estilo)}&sp=EgIQAw%3D%3D'
 
 
+def es_lista(id_):
+    """Una lista de verdad. El filtro de YouTube también cuela canales (UC…), y las mezclas (RD…) no son de nadie."""
+    return isinstance(id_, str) and bool(RE_LISTA.match(id_)) and id_.startswith(('PL', 'OLAK5uy_', OFICIAL))
+
+
 def elegir_listas(encontradas):
     """Los ids que se leen: primero las oficiales de YouTube Music, y sin tocar el orden lo demás."""
     ids = []
     for lista in encontradas or []:
         id_ = lista.get('id') if isinstance(lista, dict) else None
-        if isinstance(id_, str) and RE_LISTA.match(id_) and id_ not in ids:
+        if es_lista(id_) and id_ not in ids:
             ids.append(id_)
     return sorted(ids, key=lambda i: not i.startswith(OFICIAL))[:LISTAS_LEIDAS]
 
@@ -272,6 +277,60 @@ class Estilos:
         except radio.MezclaNoDisponible:
             return []      # una lista que no se deja leer no estropea las demás
         return [c for c in radio.candidatas(videos, '') if c['duration'] and DURACION[0] <= c['duration'] <= DURACION[1]]
+
+
+# ========================================
+# Playlists de YouTube para el Inicio
+# ========================================
+
+PARA_TI = 6                   # las que se devuelven por búsqueda; el Inicio elige
+RE_MINIATURA = re.compile(r'^https://i\.ytimg\.com/vi/([A-Za-z0-9_-]{11})/')
+
+
+def listas_encontradas(videos):
+    """Las listas de una búsqueda, con lo que se enseña de ellas. Pura."""
+    salida = []
+    for v in videos or []:
+        id_ = v.get('id') if isinstance(v, dict) else None
+        if not es_lista(id_) or any(lista['id'] == id_ for lista in salida):
+            continue
+        urls = [m.get('url') for m in v.get('thumbnails') or [] if isinstance(m, dict)]
+        portada = next((m[1] for m in (RE_MINIATURA.match(u) for u in urls if isinstance(u, str)) if m), None)
+        titulo = _linea(v.get('title'), 120)
+        if not portada or not titulo:
+            continue
+        salida.append({'id': id_, 'title': titulo, 'channel': _linea(v.get('channel') or v.get('uploader') or '', 80), 'portada': portada})
+    return salida[:PARA_TI]
+
+
+class ListasParaTi:
+    """
+    Playlists que ya existen en YouTube: las de un artista o, con `parecidas`, las
+    que lo juntan con otros. Una búsqueda por pareja, guardada un día para todos.
+    `buscar(url, hasta)` devuelve las entradas de la página tal como las da yt-dlp.
+    """
+
+    def __init__(self, buscar, ttl=24 * 3600, maximo=500, reloj=time.monotonic):
+        self._buscar, self._ttl, self._maximo, self._reloj = buscar, ttl, maximo, reloj
+        self._cache = {}
+        self._cerrojo = threading.Lock()
+
+    def de(self, artista, parecidas=False):
+        artista = _linea(artista, MAX_NOMBRE)
+        if len(re.findall(r'\w', artista)) < 1:
+            raise PeticionNoValida('Falta el artista')
+        clave = (artista.casefold(), bool(parecidas))
+        with self._cerrojo:
+            guardado = self._cache.get(clave)
+            if guardado and guardado[0] > self._reloj():
+                return guardado[1]
+        salida = listas_encontradas(self._buscar(url_buscar_listas(f'{artista} similares' if parecidas else artista), LISTAS_BUSCADAS))
+        if salida:
+            with self._cerrojo:
+                while len(self._cache) >= self._maximo:
+                    del self._cache[min(self._cache, key=lambda c: self._cache[c][0])]
+                self._cache[clave] = (self._reloj() + self._ttl, salida)
+        return salida
 
 
 # ========================================

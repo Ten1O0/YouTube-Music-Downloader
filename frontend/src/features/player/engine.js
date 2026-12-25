@@ -11,7 +11,8 @@
  * - Los eventos del otro elemento no llegan a los escuchadores del envoltorio:
  *   una canción que se apaga no mueve la barra de la que entra.
  * - `volume` en el envoltorio es el volumen del usuario. El que suena en cada
- *   elemento es ese, por la ganancia de su canción, por su parte del fundido.
+ *   elemento es ese, por la ganancia de su canción, por su parte del fundido (y,
+ *   si el DJ habla, por lo que se baja la música).
  *
  * No se crean ni destruyen elementos por canción: se perdería la precarga y la
  * sesión multimedia del sistema se reiniciaría.
@@ -27,6 +28,7 @@ export function createEngine({ a, b }) {
     const els = [a, b];
     let indice = 0;
     let usuario = typeof a.volume === 'number' ? a.volume : 1;
+    let fondo = 1;
     const mezcla = new Map(els.map((el) => [el, { ganancia: 1, cruce: 1 }]));
     const oyentes = new Map();
     const interceptores = new Map();
@@ -55,7 +57,7 @@ export function createEngine({ a, b }) {
     }
 
     function aplicarVolumen(el) {
-        el.volume = volumenEfectivo({ usuario, ...mezcla.get(el) });
+        el.volume = volumenEfectivo({ usuario: usuario * fondo, ...mezcla.get(el) });
     }
 
     const audio = {
@@ -97,6 +99,11 @@ export function createEngine({ a, b }) {
             if (ganancia !== undefined) m.ganancia = ganancia;
             if (cruce !== undefined) m.cruce = cruce;
             aplicarVolumen(el);
+        },
+        /** Toda la música, más baja mientras alguien habla encima (el DJ): de 0 a 1. */
+        atenuar(v) {
+            fondo = v;
+            els.forEach(aplicarVolumen);
         },
         precargar(src) {
             const el = libre();

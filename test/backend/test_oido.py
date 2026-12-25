@@ -27,29 +27,34 @@ def en64(b):
     return base64.b64encode(b).decode()
 
 
-def con(texto='ponme rock', error=None, pcm=PCM):
+def con(texto='ponme rock', error=None, pcm=PCM, callado=1.5):
     def enviar(_pcm, _espera):
         if error:
             raise error
-        return texto
+        return {'texto': texto, 'callado': callado}
     return oido.Oido(enviar, convertir=lambda _a: pcm, turno=0.01)
 
 
 def test_de_la_grabacion_al_texto():
-    assert con(' Oye DJ,\n pon rock ').oir(en64(WEBM)) == 'Oye DJ, pon rock'
+    assert con(' Oye DJ,\n pon rock ').oir(en64(WEBM)) == {'texto': 'Oye DJ, pon rock', 'callado': 1.5}
 
 
 @pytest.mark.parametrize('texto', ['', ' ', '...', None, 7])
 def test_si_no_se_entiende_nada_va_vacio(texto):
-    assert con(texto).oir(en64(WEBM)) == ''
+    assert con(texto).oir(en64(WEBM)) == {'texto': '', 'callado': None}
+
+
+@pytest.mark.parametrize('callado', [None, 'mucho', True, -1, 900])
+def test_un_silencio_raro_no_se_cree(callado):
+    assert con(callado=callado).oir(en64(WEBM)) == {'texto': 'ponme rock', 'callado': None}
 
 
 def test_lo_muy_corto_no_se_manda():
-    assert con(error=AssertionError('no debía preguntar'), pcm=b'\0' * 100).oir(en64(WEBM)) == ''
+    assert con(error=AssertionError('no debía preguntar'), pcm=b'\0' * 100).oir(en64(WEBM)) == {'texto': '', 'callado': None}
 
 
 def test_lo_largo_se_corta_por_una_palabra():
-    texto = con('palabra ' * 60).oir(en64(WEBM))
+    texto = con('palabra ' * 60).oir(en64(WEBM))['texto']
     assert len(texto) <= oido.MAX_TEXTO and texto.endswith('palabra')
 
 
@@ -91,7 +96,7 @@ def test_la_ruta(client, srv, monkeypatch, caplog):
     caplog.set_level('DEBUG')
     monkeypatch.setattr(srv, 'oido_dj', con())
     r = client.post('/api/dj/oir', json={'audio': en64(WEBM)})
-    assert r.status_code == 200 and r.get_json() == {'texto': 'ponme rock'}
+    assert r.status_code == 200 and r.get_json() == {'texto': 'ponme rock', 'callado': 1.5}
     assert 'ponme rock' not in caplog.text
     for malo in ('', '[]', '{}', '{"audio": 3}'):
         assert client.post('/api/dj/oir', data=malo, content_type='application/json').status_code == 400
@@ -114,7 +119,7 @@ def servicio():
     def oir(pcm):
         if pcm == b'\7\7':
             raise RuntimeError('roto')
-        return f'{len(pcm)} ñ'
+        return f'{len(pcm)} ñ', 0.5
     s = ThreadingHTTPServer(('127.0.0.1', 0), modulo.manejador(oir))
     threading.Thread(target=s.serve_forever, daemon=True).start()
     yield f'http://127.0.0.1:{s.server_port}', modulo
@@ -134,8 +139,15 @@ def codigo(url, datos=None):
 def test_el_servicio_contesta_y_rechaza_lo_raro(servicio):
     url, modulo = servicio
     assert codigo(f'{url}/salud') == (200, {})
-    assert codigo(f'{url}/oir', b'\0\0' * 10) == (200, {'texto': '20 ñ'})
+    assert codigo(f'{url}/oir', b'\0\0' * 10) == (200, {'texto': '20 ñ', 'callado': 0.5})
     assert codigo(f'{url}/oir', b'\0\0\0')[0] == 400
     assert codigo(f'{url}/oir', b'\7\7')[0] == 500
     assert codigo(f'{url}/otra', b'\0\0')[0] == 404
     assert modulo.MAX_BYTES >= oido.MAX_SEGUNDOS * oido.FRECUENCIA * 2
+
+
+def test_el_punto_final_no_es_una_palabra(servicio):
+    _, modulo = servicio
+    assert modulo.callado(5.0, [' pon', ' rock', '.'], [0.4, 0.9, 4.6]) == 4.1
+    assert modulo.callado(5.0, ['.', '…'], [1.0, 2.0]) is None
+    assert modulo.callado(5.0, [], []) is None

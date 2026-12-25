@@ -69,7 +69,7 @@ describe('T1 · qué se prepara por delante', () => {
         const lista = api.cancionPreparada(deLaNube, enLaCache);
         assert.equal(lista.src, 'idb://radio:aaaaaaaaaaa');
         assert.equal(lista.desdeNube, true);
-        assert.equal('nube' in lista, false);
+        assert.equal(lista.nube, false, 'a false: la cola la fusiona con la de antes');
         assert.equal(lista.radio, undefined, 'no es de la radio: no salen sus botones');
         assert.deepEqual([lista.artist, lista.track, lista.portada, lista.duration], ['Luna Costa', 'Mar', 'gen:2', 201]);
         assert.equal(lista.localPath, 'radio/aaaaaaaaaaa.m4a');
@@ -91,7 +91,7 @@ describe('T1 y T2 · el reproductor', () => {
     });
 
     test('al tocarle a una de la nube (o a una preparada que la caché soltó), se prepara antes de sonar', () => {
-        assert.match(PLAYER, /if \(\(song\.nube \|\| song\.desdeNube\) && !\(song = await desdeLaNube\(song\)\)\) \{ isTransitioning = false; return; \}\s*const finalSrc = await resolveStreamSrc\(song\);/);
+        assert.match(PLAYER, /if \(\(song\.nube \|\| song\.desdeNube\) && !\(song = await desdeLaNube\(song\)\)\) \{ isTransitioning = false; return; \}[\s\S]{0,260}const finalSrc = await resolveStreamSrc\(song\);/);
     });
 
     test('si no se pudo preparar, suelta el freno de 400 ms: el salto a la siguiente no se pierde', () => {
@@ -102,7 +102,7 @@ describe('T1 y T2 · el reproductor', () => {
     test('los fallos seguidos solo cuentan si llegan de un salto: la que toca el usuario empieza de cero', () => {
         const ESCUCHAR = leer('frontend/src/features/nube/escuchar.js');
         assert.match(ESCUCHAR, /if \(Date\.now\(\) - saltoEn > SALTO_MS\) fallos = 0;/);
-        assert.match(ESCUCHAR, /if \(\+\+fallos < FALLOS_SEGUIDOS\) \{\s*saltoEn = Date\.now\(\);\s*setTimeout\(\(\) => PlayerModule\.next\(\), 0\);/);
+        assert.match(ESCUCHAR, /if \(\+\+fallos < FALLOS_SEGUIDOS\) \{\s*saltoEn = Date\.now\(\);\s*setTimeout\(\(\) => PlayerModule\.next\('fallo'\), 0\);/);
     });
 
     test('con cada canción, se preparan las siguientes de la nube', () => {

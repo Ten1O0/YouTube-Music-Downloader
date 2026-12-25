@@ -1,0 +1,74 @@
+/* «Playlists para ti» (plan 36): carteles que se deslizan de uno en uno. */
+.ini-cartelera {
+    display: flex;
+    gap: 14px;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    overflow-x: auto;
+    scroll-padding-inline: 1.25rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.ini-cartel {
+    position: relative;
+    flex: none;
+    width: min(76vw, 340px);
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    overflow: hidden;
+    background-color: var(--bg-raised);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    scroll-snap-align: start;
+}
+
+/* La miniatura de YouTube trae franjas negras arriba y abajo: se amplía hasta dejarlas fuera */
+.ini-cartel img { position: absolute; top: -19%; left: -19%; width: 138%; max-width: none; height: 138%; object-fit: cover; }
+
+.ini-cartel-textos {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 56px 18px 18px;
+    background: linear-gradient(transparent, rgba(6, 8, 6, 0.72) 45%, rgba(6, 8, 6, 0.94));
+}
+
+.ini-cartel-nombre {
+    display: -webkit-box;
+    overflow: hidden;
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.ini-cartel-por { display: block; margin-top: 6px; overflow: hidden; color: #e0ceaa; font-size: 0.88rem; text-overflow: ellipsis; white-space: nowrap; }
+.ini-cartel--espera img { animation: iniLatido 0.8s ease-in-out infinite alternate; }
+
+/* La foto se desplaza un poco dentro del cartel al pasar, donde el navegador sabe hacerlo sin código */
+@supports (animation-timeline: view(inline)) {
+    @media (prefers-reduced-motion: no-preference) {
+        .ini-cartel:not(.ini-cartel--espera) img { animation: iniCartelPasa linear both; animation-timeline: view(inline); }
+    }
+}
+
+@keyframes iniCartelPasa { from { transform: translateX(6%); } to { transform: translateX(-6%); } }
+
+@media (min-width: 768px) {
+    .ini-cartelera { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; padding-bottom: 6px; scrollbar-width: thin; }
+    .ini-cartel { width: 320px; }
+}
+
+/* Una de YouTube abierta: añadirla */
+.yt-anadir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 4px 0 18px; }
+.yt-anadir-boton { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; }
+.yt-anadir-seguir { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text-secondary); font-size: 0.92rem; cursor: pointer; }
+.yt-anadir-seguir input { width: 20px; height: 20px; accent-color: var(--accent-gold); }

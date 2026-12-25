@@ -8,8 +8,11 @@ import assert from 'node:assert/strict';
 import * as B from '../../frontend/src/features/dj/bloques.js';
 import { aspectoDe } from '../../frontend/src/features/dj/aspecto.js';
 import { DJ_POR_DEFECTO, NUEVAS, sanearAjustesDj } from '../../frontend/src/features/dj/ajustes-dj.js';
+import { adelantar, nuevaRacha } from '../../frontend/src/features/dj/orden.js';
+import { sacar } from '../../frontend/src/features/dj/dichos.js';
 import { TEXTOS_DJ, textoDj } from '../../frontend/src/features/dj/textos-dj.js';
 import { leer } from './fuentes.mjs';
+import { app, plain } from './harness.mjs';
 
 const DIA = 86_400_000;
 const AHORA = new Date(2026, 11, 24, 17, 0).getTime();
@@ -169,6 +172,82 @@ describe('lo que se ve y lo que dice', () => {
     test('un ajuste guardado raro vuelve al de por defecto', () => {
         assert.deepEqual(sanearAjustesDj({ nuevas: 'todas' }), { ...DJ_POR_DEFECTO });
         assert.deepEqual(sanearAjustesDj(null), { ...DJ_POR_DEFECTO });
-        for (const nuevas of NUEVAS) assert.deepEqual(sanearAjustesDj({ nuevas }), { nuevas });
+        for (const nuevas of NUEVAS) assert.deepEqual(sanearAjustesDj({ nuevas, voz: false }), { nuevas, voz: false });
+    });
+});
+
+describe('pasar de canción', () => {
+    test('tres «siguiente» en medio minuto cambian de estilo; despacio, no', () => {
+        const r = nuevaRacha();
+        assert.deepEqual([0, 5_000, 12_000].map(r), [false, false, true]);
+        assert.deepEqual([13_000, 14_000].map(r), [false, false], 'tras cambiar, se empieza de cero');
+        const lenta = nuevaRacha();
+        assert.ok([0, 20_000, 40_000, 60_000, 80_000].map(lenta).every((x) => !x));
+    });
+
+    test('si la siguiente está en la nube, pasa delante una del mismo estilo que ya puede sonar, y nada más se mueve', () => {
+        const s = (id, nube, estilo = 'a') => ({ id, nube, estilo });
+        const mismo = (x, y) => x.estilo === y.estilo;
+        const orden = (cola, i = 0) => { adelantar(cola, i, mismo); return cola.map((x) => x.id).join(''); };
+        assert.equal(orden([s('0'), s('1', true), s('2', true), s('3'), s('4')]), '03124');
+        assert.equal(orden([s('0'), s('1'), s('2', true), s('3')]), '0123', 'la siguiente ya puede sonar');
+        assert.equal(orden([s('0'), s('1', true), s('2', false, 'b')]), '012', 'la del estilo que viene no se cuela');
+        assert.equal(orden([s('0')]), '0');
+    });
+});
+
+describe('que el DJ no se repita', async () => {
+    const DICHOS = Object.fromEntries(await Promise.all(Object.keys(TEXTOS_DJ).map(async (i) => [i, (await import(`../../frontend/src/features/dj/dichos/${i}.js`)).default])));
+    const cuantas = (idioma, ...claves) => claves.reduce((n, k) => n + (TEXTOS_DJ[idioma][k] ? 1 : 0) + (DICHOS[idioma][k]?.length ?? 0), 0);
+
+    test('hay de sobra para cada momento, en los seis idiomas', () => {
+        for (const i of Object.keys(TEXTOS_DJ)) {
+            assert.equal(cuantas(i, 'd_saludo', 'd_saludo_manana', 'd_saludo_tarde', 'd_saludo_noche', 'd_saludo_madrugada'), 12, i);
+            assert.equal(cuantas(i, 'saltos'), 18, i);
+            assert.equal(cuantas(i, 'd_boton'), 8, i);
+            for (const k of ['artista', 'artistaSemana', 'artistaSolo', 'hora', 'olvidadas', 'favoritas', 'fijas', 'estreno', 'descubrir', 'tranquilo', 'cana', 'mezcla']) assert.equal(cuantas(i, `d_${k}`), 5, `${i} ${k}`);
+            assert.equal(cuantas(i, 'd_busqueda', 'd_cancion', 'd_comoEsta', 'd_tuyas', 'd_tuyasDe', 'd_tuyasSin'), 25, i);
+            assert.equal(cuantas(i, 'consejo', 'consejo_nube'), 20, i);
+        }
+    });
+
+    test('ninguna repetida ni vacía, sin huecos que nadie rellena, y caben en la voz', () => {
+        const huecos = (t) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+        for (const [i, grupos] of Object.entries(DICHOS)) {
+            assert.deepEqual(Object.keys(grupos), Object.keys(DICHOS.es), i);
+            const todas = Object.entries(grupos).flatMap(([k, frases]) => frases.map((f) => [k, f]));
+            assert.equal(new Set([...todas.map(([, f]) => f), ...Object.values(TEXTOS_DJ[i])]).size, todas.length + new Set(Object.values(TEXTOS_DJ[i])).size, `${i}: repetida`);
+            for (const [k, f] of todas) {
+                const deBase = huecos(TEXTOS_DJ.es[k] ?? TEXTOS_DJ.es.d_saludo);
+                assert.ok(f.trim() && f.length <= 120, `${i}.${k}: ${f}`);
+                assert.ok(huecos(f).every((h) => deBase.includes(h)), `${i}.${k}: ${f}`);
+                // Lo que hace falta para entenderla no se pierde: a quién, o de dónde
+                for (const h of ['nombre', 'donde', 'texto']) if (deBase.includes(h)) assert.ok(huecos(f).includes(h), `${i}.${k}: ${f}`);
+                assert.doesNotMatch(f, /servidor|server|serveur|服务器/i);
+            }
+        }
+    });
+
+    test('no vuelve a una hasta haber dicho todas, y al dar la vuelta no repite la última', () => {
+        let usadas = [];
+        const salen = Array.from({ length: 12 }, () => { const r = sacar(6, usadas); usadas = r.usadas; return r.i; });
+        assert.equal(new Set(salen.slice(0, 6)).size, 6);
+        assert.notEqual(salen[6], salen[5]);
+        assert.equal(sacar(1, [0]).i, 0);
+        assert.ok([0, 1, 2].includes(sacar(3, ['x', 9, null]).i));
+    });
+
+    test('todas las formas llevan sus datos, también la primera', () => {
+        const { fraseDeBloque } = app().api;
+        for (let i = 0; i < 12; i++) {
+            const b = { tipo: 'tuyas', dato: { fuente: 'lista', lista: 'Para el coche' }, canciones: [] };
+            assert.match(fraseDeBloque(b), /Para el coche/);
+            assert.equal(fraseDeBloque(b), fraseDeBloque(b), 'la misma cada vez que se pinta');
+        }
+    });
+
+    test('saluda por el nombre de pila, si es un nombre', () => {
+        const { nombreDePila } = app().api;
+        assert.deepEqual(plain(['Dan Narita', ' María-José López', 'O’Neil', 'dan@correo.es', '', null, '1234'].map((n) => nombreDePila(n))), ['Dan', 'María-José', 'O’Neil', '', '', '', '']);
     });
 });

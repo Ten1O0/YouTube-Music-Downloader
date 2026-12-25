@@ -28,6 +28,10 @@ export const TEXTOS_TUYO = {
         tuyasUna: '1 canción tuya',
         desdeNube: '{n} desde la nube',
         tuyasAyuda: 'Las tuyas suenan sin conexión, en el metro o en el avión, sin gastar datos y al instante.',
+        limiteQuedan: 'Hoy te quedan {n} canciones desde la nube. Las que descargues no cuentan.',
+        limite: 'Has llegado a las {n} canciones de hoy desde la nube. Las que tienes descargadas suenan siempre.',
+        limiteCuenta: 'Con tu cuenta de Google son {n} al día.',
+        limiteAjustes: 'Hoy te quedan {quedan} de {n} canciones desde la nube. Las que descargas no cuentan.',
     },
     en: {
         soloLista: 'Just create the playlist, don’t download',
@@ -45,6 +49,10 @@ export const TEXTOS_TUYO = {
         tuyasUna: '1 song of yours',
         desdeNube: '{n} from the cloud',
         tuyasAyuda: 'Yours play offline, on the subway or on a plane, without using data, instantly.',
+        limiteQuedan: 'You have {n} songs left from the cloud today. The ones you download don’t count.',
+        limite: 'You’ve reached today’s {n} songs from the cloud. Your downloaded songs always play.',
+        limiteCuenta: 'With your Google account, it’s {n} a day.',
+        limiteAjustes: 'Today you have {quedan} of {n} songs left from the cloud. The ones you download don’t count.',
     },
     fr: {
         soloLista: 'Créer seulement la playlist, sans télécharger',
@@ -62,6 +70,10 @@ export const TEXTOS_TUYO = {
         tuyasUna: '1 titre à toi',
         desdeNube: '{n} depuis le cloud',
         tuyasAyuda: 'Les tiens marchent hors connexion, dans le métro ou en avion, sans consommer de données, tout de suite.',
+        limiteQuedan: 'Il te reste {n} titres depuis le cloud aujourd’hui. Ceux que tu télécharges ne comptent pas.',
+        limite: 'Tu as atteint les {n} titres du jour depuis le cloud. Tes titres téléchargés marchent toujours.',
+        limiteCuenta: 'Avec ton compte Google, c’est {n} par jour.',
+        limiteAjustes: 'Il te reste {quedan} titres sur {n} depuis le cloud aujourd’hui. Ceux que tu télécharges ne comptent pas.',
     },
     de: {
         soloLista: 'Nur die Playlist erstellen, nicht herunterladen',
@@ -79,6 +91,10 @@ export const TEXTOS_TUYO = {
         tuyasUna: '1 eigener Titel',
         desdeNube: '{n} aus der Cloud',
         tuyasAyuda: 'Deine laufen offline, in der U-Bahn oder im Flugzeug, ohne Datenverbrauch und sofort.',
+        limiteQuedan: 'Heute hast du noch {n} Titel aus der Cloud. Heruntergeladene zählen nicht.',
+        limite: 'Du hast die {n} Titel aus der Cloud für heute erreicht. Heruntergeladene Titel laufen immer.',
+        limiteCuenta: 'Mit deinem Google-Konto sind es {n} am Tag.',
+        limiteAjustes: 'Heute hast du noch {quedan} von {n} Titeln aus der Cloud. Heruntergeladene zählen nicht.',
     },
     pt: {
         soloLista: 'Criar só a playlist, sem descarregar',
@@ -96,6 +112,10 @@ export const TEXTOS_TUYO = {
         tuyasUna: '1 música tua',
         desdeNube: '{n} a partir da nuvem',
         tuyasAyuda: 'As tuas tocam sem ligação, no metro ou no avião, sem gastar dados e de imediato.',
+        limiteQuedan: 'Hoje ainda tens {n} músicas a partir da nuvem. As que descarregares não contam.',
+        limite: 'Chegaste às {n} músicas de hoje a partir da nuvem. As descarregadas tocam sempre.',
+        limiteCuenta: 'Com a tua conta Google são {n} por dia.',
+        limiteAjustes: 'Hoje ainda tens {quedan} de {n} músicas a partir da nuvem. As que descarregas não contam.',
     },
     zh: {
         soloLista: '只创建歌单，不下载',
@@ -113,6 +133,10 @@ export const TEXTOS_TUYO = {
         tuyasUna: '1 首属于你',
         desdeNube: '{n} 首来自云端',
         tuyasAyuda: '属于你的歌曲离线也能播放，在地铁或飞机上都行，不耗流量，即点即播。',
+        limiteQuedan: '今天还能从云端听 {n} 首。下载的歌曲不计入。',
+        limite: '今天从云端听的 {n} 首已用完。已下载的歌曲随时可听。',
+        limiteCuenta: '登录 Google 账号后每天 {n} 首。',
+        limiteAjustes: '今天还能从云端听 {quedan} 首（共 {n} 首）。下载的歌曲不计入。',
     },
 };
 

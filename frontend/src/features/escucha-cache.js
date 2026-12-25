@@ -9,6 +9,7 @@
 import { resolveStreamSrc } from '../core/audio-store.js';
 import { descargarEnSilencio } from './download/download.js';
 import { LibraryModule } from './library/library.js';
+import { cabe, contar, errorDeLimite } from './nube/limite.js';
 import { enCache, guardarEnCache } from './radio/cache.js';
 
 /**
@@ -21,6 +22,9 @@ export async function audioParaEscuchar(cancion) {
     const { videoId } = cancion;
     const enBiblioteca = (await LibraryModule.getLibrary()).find((s) => s.videoId === videoId && s.src && !s.nube);
     if (enBiblioteca) return resolveStreamSrc(enBiblioteca);
+    // Suena desde la nube: cuenta para las de hoy (plan 36)
+    if (!(await cabe(videoId))) throw errorDeLimite();
+    contar(videoId);
     const enLaCache = (await enCache()).find((c) => c.videoId === videoId);
     if (enLaCache) return resolveStreamSrc(enLaCache);
     const url = `https://www.youtube.com/watch?v=${videoId}`;

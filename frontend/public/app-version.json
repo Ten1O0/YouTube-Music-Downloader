@@ -2,6 +2,55 @@
   "url": "https://music.dannarita.com/download",
   "historial": [
     {
+      "versionCode": 26,
+      "versionName": "2.7.0",
+      "fecha": "2026-12-25",
+      "novedades": {
+        "es": [
+          "El DJ habla: te saluda, presenta cada estilo encima de la música y no repite siempre lo mismo",
+          "Háblale sin tocar nada más: nota cuándo has acabado, aunque haya ruido de fondo",
+          "Descarga la canción que suena con un botón en el DJ, que ya no deja la música parada al pasar",
+          "Inicio más vivo, con playlists de YouTube elegidas según tus artistas",
+          "Desde la nube, 15 canciones al día, o 30 con tu cuenta. Las que descargas suenan siempre"
+        ],
+        "en": [
+          "The DJ greets you, introduces each style and varies its lines (out loud in Spanish only, for now)",
+          "Just speak to it: it knows when you’ve finished, even with background noise",
+          "Download the song that’s playing with one button in the DJ. Skipping no longer stops the music",
+          "A livelier Home, with YouTube playlists picked to match your artists",
+          "From the cloud, 15 songs a day, or 30 with your account. Downloaded songs always play"
+        ],
+        "fr": [
+          "Le DJ te salue, présente chaque style et varie ses phrases (à voix haute en espagnol seulement)",
+          "Parle-lui sans rien toucher d’autre : il sait quand tu as fini, même avec du bruit",
+          "Télécharge le titre en cours d’un bouton dans le DJ. Passer un titre ne coupe plus la musique",
+          "Un accueil plus vivant, avec des playlists YouTube choisies selon tes artistes",
+          "Depuis le cloud, 15 titres par jour, ou 30 avec ton compte. Les téléchargés passent toujours"
+        ],
+        "de": [
+          "Der DJ begrüßt dich, stellt jeden Stil vor und variiert seine Sätze (laut nur auf Spanisch)",
+          "Sprich einfach los: Er merkt, wann du fertig bist, auch bei Hintergrundgeräuschen",
+          "Lade den laufenden Song im DJ mit einem Button. Beim Überspringen stoppt die Musik nicht mehr",
+          "Lebendigere Startseite mit YouTube-Playlists passend zu deinen Künstlern",
+          "Aus der Cloud 15 Songs am Tag, mit Konto 30. Heruntergeladene laufen immer"
+        ],
+        "pt": [
+          "O DJ cumprimenta você, apresenta cada estilo e varia as frases (em voz alta, só em espanhol)",
+          "Fale com ele sem tocar em mais nada: ele percebe quando você terminou, mesmo com ruído",
+          "Baixe a música que está tocando com um botão no DJ. Pular não deixa mais a música parada",
+          "Um Início mais vivo, com playlists do YouTube escolhidas pelos seus artistas",
+          "Da nuvem, 15 músicas por dia, ou 30 com a sua conta. As baixadas tocam sempre"
+        ],
+        "zh": [
+          "DJ 会和你打招呼、介绍每种风格，说法也更多样（语音目前仅限西班牙语）",
+          "对它说话更省事：即使有背景噪音，也知道你什么时候说完",
+          "在 DJ 里一键下载正在播放的歌曲；切歌时音乐不再停住",
+          "首页更生动，还有按你喜欢的歌手挑选的 YouTube 歌单",
+          "云端每天可听 15 首，登录后 30 首。已下载的歌曲随时能听"
+        ]
+      }
+    },
+    {
       "versionCode": 25,
       "versionName": "2.6.0",
       "fecha": "2026-12-24",

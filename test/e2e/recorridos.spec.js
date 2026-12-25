@@ -15,6 +15,7 @@
  * significa que no puede volver sin que nadie se entere.
  */
 
+import DICHOS from '../../frontend/src/features/dj/dichos/es.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -103,9 +104,11 @@ test('1 · buscar muestra resultados', async ({ page }) => {
 // 2 · Descargar → entra en la biblioteca
 // ============================================================
 
-test('2 · descargar una canción la añade a la biblioteca', async ({ page }) => {
+test('2 · descargar una canción la añade a la biblioteca, y dice que ha ido bien', async ({ page }) => {
     await abrirApp(page);
     await pedir(page, 'https://www.youtube.com/watch?v=aaaaaaaaaaa');
+    // Se guardaba, pero la celebración fallaba y salía el aviso de error (2.6.0)
+    await expect(page.locator('#statusMessage')).toHaveClass(/success/, { timeout: ESPERA_DESCARGA });
 
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 1);
@@ -619,6 +622,8 @@ test('22 · editar una lista y añadirle canciones desde su detalle', async ({ p
     // Con su portada y su resumen; sin nombre no se puede guardar (plan 23, D5)
     await expect(page.locator('#editPlaylistCover > *')).toHaveCount(1);
     await expect(page.locator('#editPlaylistSubtitulo')).toContainText('1 canción');
+    // El foco llega un instante después de abrir: escribir antes mezclaría los dos campos
+    await expect(page.locator('#editPlaylistNameInput')).toBeFocused();
     await page.fill('#editPlaylistNameInput', '  ');
     await expect(page.locator('#confirmEditPlaylistBtn')).toBeDisabled();
     await page.fill('#editPlaylistNameInput', 'Lista renombrada');
@@ -5218,7 +5223,10 @@ test('182 · el DJ entiende una frase larga con el modelo, y «mi lista», «má
     expect(Object.keys(anotadas[0]).sort()).toEqual(['despues', 'origen', 'plan', 'resultado', 'texto', 'via']);
 });
 
-test('183 · con lo que no tienes, el DJ enseña la flecha de descargar, lo recuerda alguna vez y se descarga desde ahí', async ({ page }) => {
+/** El DJ tiene varias formas de decir cada cosa: vale cualquiera de ellas. */
+const seDice = (dj, formas) => expect.poll(async () => { const dice = await dj.locator('.dj-dice').innerText(); return formas.some((f) => dice.includes(f)); }).toBe(true);
+
+test('183 · con lo que no tienes, «Descargar esta canción» se queda con la que suena, y el DJ lo recuerda alguna vez', async ({ page }) => {
     await conMusica(page);
     await page.route('**/api/dj/registro', (r) => r.fulfill({ status: 204 }));
     await page.route('**/api/dj/entender', (r) => r.fulfill({ status: 503 }));
@@ -5228,24 +5236,30 @@ test('183 · con lo que no tienes, el DJ enseña la flecha de descargar, lo recu
     }));
     await page.locator('.ini-dj-poner').click();
     const dj = page.locator('#djVista');
-    // Con una tuya no hay nada que descargar
-    await expect(dj.locator('[data-dj="guardar"]')).toBeHidden();
+    // Con una tuya lo dice, sin nada que pulsar
+    const bajar = dj.locator('[data-dj="guardar"]');
+    await expect(bajar).toHaveText(/Descargada/);
+    await expect(bajar).toHaveAttribute('data-estado', 'tuya');
     // Sin modelo (503), la frase se busca como se dijo
     await page.fill('#djPedir', 'ponme jazz para una barbacoa');
     await page.press('#djPedir', 'Enter');
     await expect(dj.locator('.dj-titulo')).toHaveText('Jazz para una barbacoa');
-    await expect(dj.locator('[data-dj="guardar"]')).toBeVisible();
-    await expect(dj.locator('.dj-dice')).toContainText('Me has pedido');
+    await expect(bajar).toHaveText(/Descargar esta canción/);
+    await expect(dj.locator('.dj-dice')).toContainText(/jazz para una barbacoa/i);
     await suenaDeVerdad(page);
-    // Con la segunda de la nube lo dice, y la flecha se enciende
+    // Con la segunda de la nube lo dice, y el botón se enciende
     await dj.locator('[data-dj="siguiente"]').click();
-    await expect(dj.locator('.dj-dice')).toContainText('Descárgala con la flecha', { timeout: 15_000 });
-    await expect(dj.locator('[data-dj="guardar"]')).toHaveAttribute('data-aviso', '');
+    await expect(bajar).toHaveAttribute('data-aviso', '', { timeout: 15_000 });
+    await seDice(dj, [...DICHOS.consejo, '¿Te gusta esta? Descárgala con el botón y se queda en tu dispositivo.']);
     await suenaDeVerdad(page);
     await page.evaluate(() => { document.getElementById('mainAudio').loop = true; document.getElementById('deckAudio').loop = true; });
-    await dj.locator('[data-dj="guardar"]').click();
+    const suena = await dj.locator('.dj-cancion').innerText();
+    await bajar.click();
     await expect(page.locator('#libraryCount')).toContainText('13', { timeout: 15_000 });
-    await expect(dj.locator('[data-dj="guardar"]')).toBeHidden();
+    await expect(bajar).toHaveAttribute('data-estado', 'tuya');
+    // Solo esa, y sin que cambie lo que suena
+    expect(await dj.locator('.dj-cancion').innerText()).toBe(suena);
+    await suenaDeVerdad(page);
 });
 
 /** Un micrófono de mentira: `hablar` segundos de voz y silencio. Sin él, o con el permiso negado, `falla`. */
@@ -5305,6 +5319,25 @@ test('184 · al DJ se le habla: calla la música, escucha, para solo y hace lo q
     await suenaDeVerdad(page);
 });
 
+test('192 · con ruido de fondo también para solo: cuentan las palabras, no el sonido, y espera a quien se lo está pensando', async ({ page }) => {
+    await conMicrofono(page, { hablar: 60 });       // un ruido que no calla nunca
+    await conMusica(page);
+    await page.route('**/api/dj/registro', (r) => r.fulfill({ status: 204 }));
+    const oye = [['Oye DJ, ponme algo de', 2.6], ['Oye DJ, ponme algo de Bruma', 0.6], ['Oye DJ, ponme algo de Bruma', 2.5]];
+    let van = 0;
+    await page.route('**/api/dj/oir', (r) => { const [texto, callado] = oye[Math.min(van++, 2)]; return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ texto, callado }) }); });
+    const oido = page.locator('#djOido');
+    await page.locator('.ini-dj-hablar').click();
+    await expect(oido).toHaveAttribute('data-fase', 'oyendo');
+    const t0 = Date.now();
+    await expect(page.locator('#djVista .dj-titulo')).toHaveText('En la onda de Bruma', { timeout: 11_000 });
+    expect(Date.now() - t0).toBeGreaterThan(4_000);     // en «algo de…» no ha cortado
+    expect(van).toBeLessThanOrEqual(4);                 // con ruido, una mirada más; lo entendido ya vale y no se manda otra vez
+    await expect(oido).toBeHidden();
+    await sinMicrosAbiertos(page);
+    await suenaDeVerdad(page);
+});
+
 test('185 · hablarle al DJ se puede dejar a medias, y si no se puede lo dice; la música sigue', async ({ page }) => {
     await conMicrofono(page, { hablar: 30 });
     await conMusica(page);
@@ -5338,6 +5371,206 @@ test('185 · hablarle al DJ se puede dejar a medias, y si no se puede lo dice; l
     await expect(oido).toBeHidden();
     await expect(dj.locator('.dj-titulo')).toHaveText(estilo);
     await suenaDeVerdad(page);
+});
+
+/** Cambia la biblioteca de `conMusica`: `cambio` recibe cada canción y su posición, y va al navegador como texto. */
+async function conOtraBiblioteca(page, cambio) {
+    await page.evaluate(async (fuente) => {
+        const cambiar = new Function(`return ${fuente}`)();
+        const db = await new Promise((ok) => { const r = indexedDB.open('YTMusicDB'); r.onsuccess = () => ok(r.result); });
+        await new Promise((ok) => {
+            const kv = db.transaction('kv_store', 'readwrite').objectStore('kv_store');
+            const r = kv.get('ytdl_library');
+            r.onsuccess = () => { kv.put(r.result.map(cambiar), 'ytdl_library').onsuccess = ok; };
+        });
+        db.close();
+    }, String(cambio));
+    await page.reload();
+    await expect(page.locator('.ini-dj-poner')).toBeVisible({ timeout: 15_000 });
+}
+
+test('186 · «siguiente» en el DJ no deja la música parada, aunque la que toca esté en la nube y tarde en llegar', async ({ page }) => {
+    await conMusica(page);
+    // De las seis favoritas, solo dos están descargadas; las demás tardan cuatro segundos en llegar
+    await conOtraBiblioteca(page, (s, i) => ([1, 2, 4, 5].includes(i) ? { ...s, nube: true, src: `nube://${s.videoId}` } : s));
+    await page.route('**/api/start-download', async (r) => { await new Promise((ok) => { setTimeout(ok, 4_000); }); await r.continue(); });
+    await page.locator('.ini-dj [data-pedir="favoritas"]').click();
+    const dj = page.locator('#djVista');
+    await expect(dj.locator('.dj-titulo')).toHaveText('De tus favoritas');
+    await suenaDeVerdad(page);
+    // Silencios de más de lo que cuesta cambiar de canción. En bucle: las de prueba duran un segundo
+    await page.evaluate(() => {
+        for (const i of ['mainAudio', 'deckAudio']) document.getElementById(i).loop = true;
+        globalThis.silencio = 0;
+        let desde = 0;
+        setInterval(() => {
+            const suena = ['mainAudio', 'deckAudio'].some((i) => !document.getElementById(i).paused);
+            desde = suena ? 0 : desde || performance.now();
+            if (desde) globalThis.silencio = Math.max(globalThis.silencio, performance.now() - desde);
+        }, 50);
+    });
+    for (let i = 0; i < 2; i++) {
+        const antes = await dj.locator('.dj-cancion-titulo').textContent();
+        await dj.locator('[data-dj="siguiente"]').click();
+        await expect(dj.locator('.dj-cancion-titulo')).not.toHaveText(antes, { timeout: 12_000 });
+        await page.waitForTimeout(1_200);
+    }
+    await suenaDeVerdad(page);
+    expect(await page.evaluate(() => globalThis.silencio)).toBeLessThan(700);
+});
+
+test('187 · en el DJ, «siguiente» sigue el orden que ya había: lo que llega de la nube entra detrás', async ({ page }) => {
+    await conMusica(page);
+    // Un artista con nueve canciones: el primer estilo empieza con dos suyas y lo parecido llega tarde
+    await conOtraBiblioteca(page, (s, i) => ({ ...s, artist: i < 9 ? 'Norte' : 'Bruma', title: `${i < 9 ? 'Norte' : 'Bruma'} - Tema ${i}` }));
+    await page.route('**/api/radio?**', async (r) => { await new Promise((ok) => { setTimeout(ok, 1_500); }); await r.fallback(); });
+    await page.locator('.ini-dj-poner').click();
+    const dj = page.locator('#djVista');
+    await suenaDeVerdad(page);
+    await expect(dj.locator('.dj-titulo')).toHaveText('En la onda de Norte');
+    await expect(dj.locator('.dj-despues')).toHaveCount(0);
+    // La hoja de la cola tampoco dice lo que viene
+    await page.waitForTimeout(2_500);
+    await page.evaluate(() => document.getElementById('fullPlayerQueue').click());
+    await expect(page.locator('#pqQueueList')).toContainText('sorpresa');
+    await expect(page.locator('#pqQueueList .pq-item')).toHaveCount(0);
+    await page.goBack();
+    // La segunda sigue siendo suya; detrás, lo que ha llegado
+    await dj.locator('[data-dj="siguiente"]').click();
+    await expect(dj.locator('.dj-cancion-artista')).toHaveText('Norte');
+    await expect(dj.locator('.dj-titulo')).toHaveText('En la onda de Norte');
+    await dj.locator('[data-dj="play"]').click();
+    await page.waitForTimeout(500);
+    await dj.locator('[data-dj="siguiente"]').click();
+    await expect(dj.locator('.dj-cancion-artista')).toHaveText(/Otro/, { timeout: 15_000 });
+    await expect(dj.locator('.dj-titulo')).toHaveText('En la onda de Norte');
+});
+
+test('188 · tres «siguiente» seguidos cambian de estilo, lo dice y sigue sonando', async ({ page }) => {
+    await conMusica(page);
+    await page.locator('.ini-dj [data-pedir="favoritas"]').click();
+    const dj = page.locator('#djVista');
+    await expect(dj.locator('.dj-titulo')).toHaveText('De tus favoritas');
+    await suenaDeVerdad(page);
+    for (let i = 0; i < 2; i++) {
+        await dj.locator('[data-dj="siguiente"]').click();
+        await page.waitForTimeout(600);
+        await expect(dj.locator('.dj-titulo')).toHaveText('De tus favoritas');
+    }
+    await dj.locator('[data-dj="siguiente"]').click();
+    await expect(dj.locator('.dj-titulo')).not.toHaveText('De tus favoritas', { timeout: 8_000 });
+    await seDice(dj, [...DICHOS.saltos, 'Veo que esto no te convence. Cambiamos.']);
+    await suenaDeVerdad(page);
+});
+
+test('189 · el DJ presenta cada estilo de viva voz, con la canción bajita, y al callar la música vuelve a su sitio', async ({ page }) => {
+    await conMusica(page);
+    const dichas = [];
+    // Un segundo y medio de «voz»
+    const n = 8000 * 1.5;
+    const wav = Buffer.alloc(44 + n * 2);
+    wav.write('RIFF', 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+    wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
+    await page.route('**/api/dj/voz', (r) => { dichas.push(r.request().postDataJSON().texto); return r.fulfill({ status: 200, contentType: 'audio/wav', body: wav }); });
+    const volumen = () => page.evaluate(() => { const a = document.getElementById('mainAudio'); return a.paused ? -1 : a.volume; });
+    await page.locator('.ini-dj [data-pedir="favoritas"]').click();
+    const dj = page.locator('#djVista');
+    await expect.poll(volumen, { intervals: [50] }).toBeGreaterThan(0);
+    const lleno = await page.evaluate(() => Math.max(document.getElementById('mainAudio').volume, 0.2));
+    await expect.poll(volumen, { intervals: [30] }).toBeLessThan(0.16);
+    await expect.poll(volumen, { intervals: [50], timeout: 4_000 }).toBeGreaterThan(0.16);
+    await page.waitForTimeout(700);
+    const normal = await volumen();
+    expect(normal).toBeGreaterThanOrEqual(Math.min(lleno, 0.2));
+    // Al encender, saluda; sin cuenta, sin nombre
+    expect(dichas[0]).toMatch(/^(¡?Hola|¡?Buen[oa]s|¿Qué tal)[^,]*[.!?]/);
+    expect(dichas[0]).toMatch(/De tus favoritas\. .*6/);
+
+    // Pasar de canción mientras habla la calla, y la siguiente suena a su volumen
+    await page.fill('#djPedir', 'ponme algo de Bruma');
+    await page.press('#djPedir', 'Enter');
+    await expect(dj.locator('.dj-titulo')).toHaveText('En la onda de Bruma');
+    await expect.poll(volumen, { intervals: [30] }).toBeLessThan(0.16);
+    await dj.locator('[data-dj="siguiente"]').click();
+    await expect.poll(volumen, { intervals: [50], timeout: 3_000 }).toBeGreaterThan(0.16);
+
+    // Apagada en Ajustes, solo escribe
+    const antes = dichas.length;
+    await dj.locator('[data-dj="ajustes"]').click();
+    await page.locator('#djVoz').click();
+    await page.goBack();
+    await irA(page, 'homeView');
+    await page.locator('.ini-dj-poner').click();
+    await page.fill('#djPedir', 'algo más tranquilo');
+    await page.press('#djPedir', 'Enter');
+    await expect(dj.locator('.dj-titulo')).toHaveText('Más tranquilo');
+    await page.waitForTimeout(500);
+    expect(dichas.length).toBe(antes);
+});
+
+/** Las `ids` ya han sonado hoy desde la nube. */
+const yaGastadas = (page, ids) => page.evaluate(async (gastadas) => {
+    const hoy = new Date();
+    const dia = [hoy.getFullYear(), String(hoy.getMonth() + 1).padStart(2, '0'), String(hoy.getDate()).padStart(2, '0')].join('-');
+    const db = await new Promise((ok) => { const r = indexedDB.open('YTMusicDB'); r.onsuccess = () => ok(r.result); });
+    await new Promise((ok) => { const tx = db.transaction('kv_store', 'readwrite'); tx.objectStore('kv_store').put({ dia, ids: gastadas }, 'nube_limite'); tx.oncomplete = ok; });
+    db.close();
+}, ids);
+
+const delGrupo = (n) => Array.from({ length: n }, (_, i) => ({ id: `parecida${String(i + 1).padStart(3, '0')}`, title: `Grupo ${i + 1} - Parecida ${i + 1}`, channel: `Canal ${i + 1}`, duration: 200 }));
+
+test('190 · al llegar al límite de la nube, el DJ lo dice y sigue con lo descargado', async ({ page }) => {
+    await conMusica(page);
+    await page.route('**/api/dj/registro', (r) => r.fulfill({ status: 204 }));
+    await page.route('**/api/dj/entender', (r) => r.fulfill({ status: 503 }));
+    await page.route('**/api/dj/estilo?**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ listas: [delGrupo(6)] }) }));
+    // Queda una
+    await yaGastadas(page, Array.from({ length: 14 }, (_, i) => `gastada${String(i).padStart(4, '0')}`));
+    await page.locator('.ini-dj-poner').click();
+    const dj = page.locator('#djVista');
+    await suenaDeVerdad(page);
+    await page.fill('#djPedir', 'ponme jazz para una barbacoa');
+    await page.press('#djPedir', 'Enter');
+    await expect(dj.locator('.dj-cancion')).toContainText('Parecida', { timeout: 15_000 });
+    // La cuenta sube cuando empieza a sonar, no cuando se pide
+    await expect.poll(() => page.evaluate(() => new Promise((ok) => {
+        const r = indexedDB.open('YTMusicDB');
+        r.onsuccess = () => { const q = r.result.transaction('kv_store').objectStore('kv_store').get('nube_limite'); q.onsuccess = () => { r.result.close(); ok(q.result.ids.length); }; };
+    })), { timeout: 15_000 }).toBe(15);
+    await suenaDeVerdad(page);
+    await dj.locator('[data-dj="siguiente"]').click();
+    await expect(dj.locator('.dj-cancion')).toContainText('Tema', { timeout: 15_000 });
+    await suenaDeVerdad(page);
+    await expect(dj.locator('[data-dj="guardar"]')).toHaveAttribute('data-estado', 'tuya');
+});
+
+test('191 · «Playlists para ti»: se abre una de YouTube, se escucha y se añade sin descargarla; sin cupo, lo explica', async ({ page }) => {
+    await page.route('**/api/listas-para-ti?**', (r) => {
+        const artista = new URL(r.request().url()).searchParams.get('artista');
+        return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ listas: [1, 2, 3].map((i) => ({ id: `PLde${artista}lista${i}`, title: `Lo mejor de ${artista} ${i}`, channel: 'Alguien', portada: 'parecida001' })) }) });
+    });
+    await page.route('**/api/playlist-info', (r) => r.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({ title: 'Lo mejor', videos: [{ id: 'borradaaaaa', title: null, channel: 'Canal desconocido', duration: null }, ...delGrupo(4)] }),
+    }));
+    await conMusica(page);
+    const carteles = page.locator('.ini-cartel');
+    await expect(carteles.first()).toBeVisible({ timeout: 30_000 });
+    expect(await carteles.count()).toBeGreaterThanOrEqual(6);
+    await carteles.first().click();
+    const filas = page.locator('#playlistDetailList .library-item');
+    await expect(filas).toHaveCount(4);     // la borrada no sale
+    await filas.first().click();
+    await suenaDeVerdad(page);
+    await page.locator('.yt-anadir-boton').click();
+    await expect(page.locator('#ytAnadir')).toHaveCount(0);
+    await expect(filas).toHaveCount(4);
+    await expect(page.locator('#libraryCount')).toContainText('12');    // no ha descargado ninguna
+
+    // Con las de hoy gastadas, una de la nube no suena y se dice por qué
+    await yaGastadas(page, Array.from({ length: 15 }, (_, i) => `gastada${String(i).padStart(4, '0')}`));
+    await filas.nth(2).click();
+    await expect(page.locator('.aviso-flotante').filter({ hasText: '15 canciones' })).toContainText('cuenta de Google', { timeout: 10_000 });
 });
 
 test('177 · «Tus datos» desde la biblioteca abre su panel, y atrás vuelve a la biblioteca', async ({ page }) => {
@@ -5384,7 +5617,7 @@ const demasiadoPequenos = (page, minimo) => page.evaluate((min) => [...document.
     if (!encima || !(el === encima || el.contains(encima))) return false;
     // Lo que va dentro de otro botón (la carátula del mini reproductor) no cuenta aparte
     if (el.parentElement.closest('button, a, [role="button"]')) return false;
-    const fuera = r.right > innerWidth + 1 && !el.closest('.ini-carrusel, .dj-chips, .lista-recomendadas-filas');
+    const fuera = r.right > innerWidth + 1 && !el.closest('.ini-carrusel, .ini-cartelera, .ini-discos, .dj-chips, .lista-recomendadas-filas');
     return fuera || Math.min(r.width, r.height) < min - 0.5;
 }).map((el) => `${el.id || el.className} ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`), minimo);
 

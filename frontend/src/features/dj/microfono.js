@@ -89,11 +89,11 @@ export async function escucharPeticion(atender) {
     NavigationModule.pushOverlayState(CAPA);
     capa.querySelector('[data-oido="cerrar"]').focus({ preventScroll: true });
     try {
-        const audio = await grabacion.hecho;
-        if (sesion !== yo || !audio) return null;
+        const oido = await grabacion.hecho;
+        if (sesion !== yo || !oido) return null;
         yo.oyendo = false;
-        fase('entendiendo');
-        const texto = await transcribir(audio, corte);
+        if (!oido.texto) fase('entendiendo');
+        const texto = oido.texto || await transcribir(oido.audio, corte);
         if (sesion !== yo) return null;
         fase('buscando', limpiarHabla(texto));
         return await atender(texto);

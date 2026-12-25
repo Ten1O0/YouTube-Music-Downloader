@@ -91,8 +91,16 @@ def limpiar(texto):
     return linea[:MAX_TEXTO].rsplit(' ', 1)[0]
 
 
+def respuesta(datos):
+    """Lo que contesta el servicio, comprobado."""
+    texto = limpiar(datos.get('texto'))
+    callado = datos.get('callado')
+    vale = texto and isinstance(callado, (int, float)) and not isinstance(callado, bool) and 0 <= callado <= MAX_SEGUNDOS
+    return {'texto': texto, 'callado': callado if vale else None}
+
+
 class Oido:
-    """`enviar(pcm, espera)` pregunta al servicio y devuelve su texto."""
+    """`enviar(pcm, espera)` pregunta al servicio y devuelve su respuesta: {texto, callado}."""
 
     def __init__(self, enviar, convertir=a_pcm, turno=ESPERA_TURNO, espera=ESPERA_OIDO):
         self._enviar = enviar
@@ -102,16 +110,19 @@ class Oido:
         self._uno = threading.Semaphore(1)
 
     def oir(self, valor):
-        """El texto de una grabación en base64. Vacío si no se entiende nada."""
+        """
+        { texto, callado } de una grabación en base64. Sin entender nada, texto vacío.
+        `callado`: segundos desde la última palabra, para saber si se ha terminado de hablar.
+        """
         audio = descodificar(valor)
         if not self._uno.acquire(timeout=self._turno):
             raise OidoNoDisponible('ocupado')
         try:
             pcm = self._convertir(audio)
             if len(pcm) < MINIMO_PCM:
-                return ''
+                return {'texto': '', 'callado': None}
             try:
-                return limpiar(self._enviar(pcm, self._espera))
+                return respuesta(self._enviar(pcm, self._espera))
             except OidoNoDisponible:
                 raise
             except Exception as e:

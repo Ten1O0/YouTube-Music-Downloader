@@ -92,11 +92,12 @@ async function descargarSiToca(nuevas, auto) {
  * Seguir una lista. `videos`: lo que enseña el selector. Sin sesión es lo
  * único que hay; con sesión, el servidor la vuelve a leer y manda él.
  */
-export async function seguirLista({ url, titulo = '', videos = [] }) {
+export async function seguirLista({ url, titulo = '', videos = [], descargar = true }) {
     const listId = listaDe(url);
     if (!listId) { avisar(i18n.t('follow_cannot')); return null; }
     if (videos.length > MAX_CANCIONES_AL_SEGUIR) { avisar(i18n.t('follow_too_big', { n: MAX_CANCIONES_AL_SEGUIR })); return null; }
-    const ajustes = await leerAjustesSeguimiento();
+    // `descargar: false`: la lista se tiene al día, pero sus canciones se quedan en la nube (plan 36)
+    const auto = descargar && (await leerAjustesSeguimiento()).auto;
     const seguidas = await leerSeguidas();
     const localPlaylistId = seguidas.find((s) => s.listId === listId)?.localPlaylistId ?? Date.now().toString();
 
@@ -104,7 +105,7 @@ export async function seguirLista({ url, titulo = '', videos = [] }) {
     if (auth.isLoggedIn()) {
         const res = await fetch(`${apiBase()}/api/follows`, {
             method: 'POST', headers: cabeceras(),
-            body: JSON.stringify({ lista: listId, localPlaylistId, autoDownload: ajustes.auto }),
+            body: JSON.stringify({ lista: listId, localPlaylistId, autoDownload: auto }),
         }).catch(() => null);
         const datos = res ? await res.json().catch(() => ({})) : {};
         if (!res?.ok) { avisar(datos.error || i18n.t('follow_error')); return null; }
@@ -114,13 +115,13 @@ export async function seguirLista({ url, titulo = '', videos = [] }) {
 
     await guardarSeguidas([
         ...seguidas.filter((s) => s.listId !== listId),
-        { listId, title: titulo, localPlaylistId, autoDownload: ajustes.auto, vistas: canciones.map((c) => c.videoId), comprobada: Date.now() },
+        { listId, title: titulo, localPlaylistId, autoDownload: auto, vistas: canciones.map((c) => c.videoId), comprobada: Date.now() },
     ]);
     const r = await guardarIncorporadas(localPlaylistId, canciones, { titulo, listId });
     avisar(i18n.t('follow_done', { name: nombreDe(titulo), n: canciones.length }));
 
     // Las que no estaban aquí: si son muchas se pregunta; si no, se bajan si toca
-    if (r.nuevasEnNube.length > PREGUNTAR_DESDE) {
+    if (descargar && r.nuevasEnNube.length > PREGUNTAR_DESDE) {
         const si = await confirmar({
             titulo: i18n.t('follow_many_title'),
             mensaje: i18n.t('follow_many_message', { n: r.nuevasEnNube.length }),
@@ -130,7 +131,7 @@ export async function seguirLista({ url, titulo = '', videos = [] }) {
         });
         if (si) descargarVarias(r.nuevasEnNube).catch((e) => console.warn('[Seguidas] Descarga:', e));
     } else {
-        await descargarSiToca(r.nuevasEnNube, ajustes.auto);
+        await descargarSiToca(r.nuevasEnNube, auto);
     }
     return { localPlaylistId, listId };
 }

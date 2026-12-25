@@ -6,6 +6,7 @@
 #     ORIGEN/compose.override.yaml, ORIGEN/oido/servicio.py, ORIGEN/modelos/{lfm3-1.7b.gguf,parakeet/…}
 #
 # No toca la app: queda igual hasta el siguiente scripts/deploy.sh, que la une a ellos. Si algo falla, quita lo suyo.
+# La voz va aparte, después: instalar-voz.sh.
 # Para quitar el DJ después: borrar compose.override.yaml y `docker compose up -d --remove-orphans`.
 set -euo pipefail
 

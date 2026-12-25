@@ -24,6 +24,7 @@ import { confirmar } from '../../ui/confirm.js';
 import { FavoritesModule } from '../favorites/store.js';
 import { LibraryModule } from '../library/library.js';
 import { getPlaylists } from '../playlists/store.js';
+import { cupo } from './limite.js';
 import { suenaDesdeLaNube } from './modelo.js';
 import { guardarDesdeLaNube } from './puente.js';
 import * as R from './recordatorios.js';
@@ -154,13 +155,15 @@ export async function pintarEnAjustes() {
         caja.dataset.lista = '1';
         caja.addEventListener('click', (e) => { if (e.target.closest('#ajustesFaltanBtn')) descargarLasQueFaltan(); });
     }
-    const r = recuento(await LibraryModule.getLibrary(), await getPlaylists());
+    const [biblioteca, listas, { quedan, tope }] = await Promise.all([LibraryModule.getLibrary(), getPlaylists(), cupo()]);
+    const r = recuento(biblioteca, listas);
     faltan = r.nube;
     const n = r.nube.length;
     caja.innerHTML = html`
         <section class="ajuste">
             <span class="ajuste-nombre" id="ajustesRecuento">${textoRecuento(r)}</span>
             <span class="ajuste-ayuda">${textoTuyo('tuyasAyuda')}</span>
+            <span class="ajuste-ayuda" id="ajustesLimite">${textoTuyo('limiteAjustes', { quedan, n: tope })}</span>
             ${n ? html`<div class="datos-botones"><button id="ajustesFaltanBtn" type="button" class="pl-action-btn primary">${n === 1 ? i18n.t('pl_download_missing_one') : i18n.t('pl_download_missing', { n })}</button></div>` : ''}
             <details class="ajustes-historial" id="ajustesPorQue">
                 <summary>${textoTuyo('porQue')}</summary>

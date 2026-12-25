@@ -261,3 +261,44 @@ def test_la_ruta_apunta_y_no_escribe_la_peticion_en_el_registro_tecnico(client, 
 @pytest.mark.parametrize('ruta', ['/dj/peticiones-2026-12.txt', '/data/dj/peticiones-2026-12.txt', '/../data/dj/peticiones-2026-12.txt'])
 def test_el_registro_no_se_sirve(client, ruta):
     assert client.get(ruta).status_code == 404
+
+
+# ── Playlists de YouTube para el Inicio ──
+
+def _lista(id_, titulo='Lo mejor', video='aaaaaaaaaaa'):
+    return {'id': id_, 'title': titulo, 'channel': 'Alguien',
+            'thumbnails': [{'url': f'https://i.ytimg.com/vi/{video}/hq720.jpg?sqp=x'}]}
+
+
+def test_las_listas_para_ti_dejan_fuera_canales_mezclas_y_lo_que_no_tiene_portada():
+    encontradas = [
+        _lista('UCQx48qoW1N4RAeNBocBkO7g'), _lista('RDaaaaaaaaaaa'), _lista('PLbuenabuena', 'Grandes\nÉxitos'),
+        _lista('PLbuenabuena'), {'id': 'PLsinportada', 'title': 'Sin portada'},
+        {**_lista('PLportadarara'), 'thumbnails': [{'url': 'https://malo.example/vi/aaaaaaaaaaa/x.jpg'}]}, None,
+    ]
+    assert dj.listas_encontradas(encontradas) == [
+        {'id': 'PLbuenabuena', 'title': 'Grandes Éxitos', 'channel': 'Alguien', 'portada': 'aaaaaaaaaaa'}]
+
+
+def test_las_listas_para_ti_se_buscan_una_vez_al_dia_por_artista():
+    pedidas, hora = [], [0]
+    listas = dj.ListasParaTi(lambda url, hasta: pedidas.append(url) or [_lista('PLbuenabuena')], reloj=lambda: hora[0])
+    listas.de('Estopa')
+    listas.de(' estopa ')
+    assert len(pedidas) == 1
+    listas.de('Estopa', parecidas=True)
+    assert len(pedidas) == 2
+    assert 'similares' in pedidas[1]
+    hora[0] = 25 * 3600
+    listas.de('Estopa')
+    assert len(pedidas) == 3
+
+
+def test_sin_resultados_no_se_guarda_y_sin_artista_no_se_busca():
+    pedidas = []
+    listas = dj.ListasParaTi(lambda url, hasta: pedidas.append(url) or [])
+    assert listas.de('Nadie') == []
+    listas.de('Nadie')
+    assert len(pedidas) == 2
+    with pytest.raises(dj.PeticionNoValida):
+        listas.de(' . ')

@@ -80,6 +80,9 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
     line-height: 1.45;
 }
 
+/* En pantallas bajas no cabe todo: el saludo se oye, y se lee lo que suena */
+@media (max-height: 700px) { .dj-entrada { display: none; } }
+
 /* El cambio de estilo: el nombre entra una vez */
 .dj-entra { animation: djEntra var(--spring-smooth-duration) var(--spring-smooth) both; }
 
@@ -91,7 +94,7 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
     align-self: center;
     flex: none;
     /* Lo que deje libre la pantalla: los mandos se ven siempre sin desplazar */
-    width: min(56vw, clamp(84px, calc(100dvh - 556px), 232px));
+    width: min(56vw, clamp(76px, calc(100dvh - 628px), 232px));
     aspect-ratio: 1;
     border-radius: 18px;
     object-fit: cover;
@@ -194,45 +197,47 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
 
 @keyframes djGira { to { transform: rotate(180deg); } }
 
-.dj-despues-titulo {
-    margin: 0 0 8px;
-    color: #d2d0c8;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
+.dj-vista[data-esperando] .dj-mando[data-dj="siguiente"] svg { animation: djLate 0.9s ease-in-out infinite alternate; }
 
-.dj-cola {
+@keyframes djLate { to { opacity: 0.3; } }
+
+/* Descargar lo que está sonando es de lo que va la app: siempre en su sitio y del tamaño de lo importante */
+.dj-bajar {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.dj-cola li {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    column-gap: 12px;
     align-items: center;
-}
-
-.dj-cola img {
-    grid-row: 1 / 3;
-    width: 44px;
-    height: 44px;
-    border-radius: 8px;
-    object-fit: cover;
-}
-
-.dj-cola span {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 22px;
+    border: 1.5px solid var(--accent-gold);
+    border-radius: var(--radius-full);
+    background-color: rgba(10, 12, 10, 0.45);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
     white-space: nowrap;
+    cursor: pointer;
 }
 
-.dj-cola-titulo { align-self: end; font-size: 0.92rem; font-weight: 600; }
-.dj-cola-artista { align-self: start; color: #d2d0c8; font-size: 0.82rem; }
+.dj-bajar svg { flex: none; width: 23px; height: 23px; color: var(--accent-gold); }
+.dj-bajar:not([data-estado="tuya"]) .dj-ico-tuya,
+.dj-bajar[data-estado="tuya"] .dj-ico-bajar { display: none; }
+
+/* Ya es tuya: lo dice, sin competir con los mandos */
+.dj-bajar[data-estado="tuya"] {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: transparent;
+    color: #d2d0c8;
+    cursor: default;
+}
+
+.dj-bajar[data-estado="tuya"] svg { color: var(--accent-sage); }
+.dj-bajar[data-estado="bajando"] .dj-ico-bajar { animation: djLate 0.7s ease-in-out infinite alternate; }
+
+/* Cuando el DJ lo recuerda, se enciende para que se sepa de qué habla */
+.dj-bajar[data-aviso] { background-color: var(--accent-gold); color: var(--bg-void); }
+.dj-bajar[data-aviso] svg { color: inherit; }
 
 .dj-pie {
     flex: none;
@@ -330,23 +335,25 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
 
     .dj-cuerpo {
         display: grid;
-        grid-template-columns: minmax(200px, 380px) minmax(0, 1fr);
-        grid-template-rows: auto auto 1fr;
-        align-content: center;
-        column-gap: 48px;
-        max-width: 1040px;
+        /* La carátula crece con la ventana, y el texto va siempre centrado con ella */
+        grid-template-columns: minmax(200px, min(42%, 52dvh, 560px)) minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-content: safe center;
+        column-gap: clamp(36px, 5vw, 72px);
+        max-width: 1280px;
         padding: 24px 40px;
     }
 
     .dj-caratula {
-        grid-row: 1 / 4;
+        grid-row: 1 / 3;
         grid-column: 1;
         align-self: center;
         width: 100%;
-        max-width: 56dvh;
     }
 
-    .dj-estilo, .dj-ahora, .dj-despues { grid-column: 2; }
+    .dj-estilo { grid-column: 2; align-self: end; }
+    .dj-ahora { grid-column: 2; align-self: start; }
+    .dj-bajar { align-self: flex-start; }
     .dj-titulo { font-size: 2.6rem; }
     .dj-otro { margin-left: 14px; }
     .dj-pie { align-items: center; }
@@ -357,7 +364,7 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dj-entra { animation: none; }
+    .dj-entra, .dj-vista[data-esperando] .dj-mando svg, .dj-bajar .dj-ico-bajar { animation: none; }
 }
 
 /* Móviles estrechos: que «Otro estilo» no se salga */
@@ -366,9 +373,3 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
     .dj-mando { width: 46px; }
     .dj-otro { gap: 7px; padding: 0 14px; }
 }
-
-/* La flecha de descargar: solo con lo que suena desde la nube. Cuando el DJ lo
-   recuerda, se enciende para que se sepa de cuál habla */
-.dj-guardar[hidden] { display: none; }
-.dj-guardar[data-aviso] { background-color: var(--accent-gold); color: var(--bg-void); }
-.dj-guardar:disabled { opacity: 0.5; }

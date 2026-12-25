@@ -43,6 +43,8 @@ export async function cargarListasAutomaticas() {
 }
 
 export async function resolvePlaylistDetails(playlistId) {
+    // Una de YouTube que aún no es tuya, abierta desde el Inicio (plan 36)
+    if (playlistId.startsWith?.('auto:yt:')) return (await import('../inicio/listas-yt.js')).resolverListaYt(playlistId);
     if (esAutomatica(playlistId)) {
         // Vacía no se muestra en la rejilla, pero puede quedarse vacía con el detalle abierto
         const presentacion = PRESENTACION_AUTO[playlistId];

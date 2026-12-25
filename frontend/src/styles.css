@@ -6146,6 +6146,26 @@ html.is-native .android-app-btn-el {
     text-transform: uppercase;
 }
 
+/* En el móvil, solo el icono: con el texto no cabía el artista. El nombre sigue ahí para los lectores de pantalla */
+@media (max-width: 767px) {
+    .library-item-btn.nube-guardar {
+        margin: -5px 2px -5px -4px;
+        padding: 5px 4px;
+        border: 0;
+        font-size: 0;
+        vertical-align: middle;
+    }
+
+    .library-item-btn.nube-guardar::before {
+        content: '';
+        display: block;
+        width: 17px;
+        height: 17px;
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.99 5.99 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+}
+
 .nube-barra {
     display: flex;
     align-items: center;

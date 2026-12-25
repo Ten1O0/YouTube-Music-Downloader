@@ -156,8 +156,8 @@ test('la energía elige la mitad que suena más suave o más fuerte; con pocas m
     assert.equal(conEnergia(biblioteca.slice(0, 4), 'alta').length, 4);
 });
 
-test('el consejo de descargar sale tres veces como mucho, y bien separadas', () => {
+test('el consejo de descargar sale tres veces antes del límite del día, y bien separadas', () => {
     const salen = Array.from({ length: 60 }, (_, i) => [i, consejo(i)]).filter(([, c]) => c);
-    assert.deepEqual(salen, [[2, 'consejo_1'], [10, 'consejo_2'], [18, 'consejo_3']]);
-    assert.equal(consejo(10, { laTienes: true }), 'consejo_nube');
+    assert.deepEqual(salen, [2, 7, 12, 17, 22, 27].map((n) => [n, 'consejo']));
+    assert.equal(consejo(7, { laTienes: true }), 'consejo_nube');
 });

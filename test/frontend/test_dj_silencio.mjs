@@ -2,7 +2,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { nuevoSilencio, TOPE_MS } from '../../frontend/src/features/dj/silencio.js';
+import { esperaTras, nuevoSilencio, TOPE_MS } from '../../frontend/src/features/dj/silencio.js';
 
 /** Pasa tramos [segundos, nivel] y devuelve cuándo corta (s) y cómo. Con algo de vaivén, como un micrófono. */
 function pasar(...tramos) {
@@ -54,5 +54,16 @@ describe('cuándo se deja de escuchar', () => {
         assert.ok(t * 1000 <= TOPE_MS);
         const largo = pasar(...Array.from({ length: 20 }, (_, i) => [1, i % 2 ? 0.06 : 0.0005]));
         assert.ok(largo.t * 1000 <= TOPE_MS + 60);
+    });
+});
+
+describe('cuánto se espera tras la última palabra', () => {
+    test('con la frase dicha, dos segundos y medio; con poco dicho, algo más', () => {
+        assert.equal(esperaTras('Oye DJ, ponme rock de los noventa.'), 2_500);
+        assert.equal(esperaTras('Estopa'), 3_200);
+    });
+
+    test('a medias («algo de…», «mmm») se deja pensar', () => {
+        for (const t of ['Oye, DJ, pon algo de…', 'No sé muy bien qué escuchar, mmm', 'play something like', 'joue du', '', '…']) assert.equal(esperaTras(t), 4_000, t);
     });
 });

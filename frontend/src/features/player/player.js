@@ -18,6 +18,7 @@ import { LyricsModule } from '../lyrics.js';
 import { desdeLaNube, revisarNube } from '../nube/puente.js';
 import { conectarRadio, consumir, esperarRadio, proximaDeRadio, radioActiva, revisarRadio, saltadaEnRadio, terminadaEnRadio, tomar } from '../radio/puente.js';
 import { initBarras } from './controls.js';
+import { adelantarEnDj, djPuesto, esperandoNube, saltoEnDj, sorpresaDelDj } from './dj-puente.js';
 import { createEngine } from './engine.js';
 import { createFullPlayer } from './full-player.js';
 import { createQueueSheet } from './queue-sheet.js';
@@ -93,10 +94,12 @@ export const PlayerModule = (() => {
 
     /** La que sonará al acabar esta, sin moverse de la actual. */
     function siguienteNatural() {
+        if (esperandoNube()) return null; // la que viene ya está elegida: se está preparando
         if (nextQueue.length > 0) return nextQueue[0];
         const q = getCurrentQueue();
         if (!q.length) return null;
         if (currentIndex >= q.length - 1 && repeatMode !== 1) return proximaDeRadio();
+        adelantarEnDj(q, currentIndex);
         return q[(currentIndex + 1) % q.length];
     }
 
@@ -131,18 +134,12 @@ export const PlayerModule = (() => {
         if (!src) return;
         const isPlayingThis = audio?.src?.includes(src);
 
-        // Remover de la cola normal y ajustar el índice si es necesario
-        const idx = queue.findIndex(s => s.src === src);
-        if (idx !== -1) {
-            queue.splice(idx, 1);
-            if (!isShuffled && idx < currentIndex) currentIndex--;
-        }
-
-        // Remover de la cola aleatoria si aplicara
-        const sIdx = shuffledQueue.findIndex(s => s.src === src);
-        if (sIdx !== -1) {
-            shuffledQueue.splice(sIdx, 1);
-            if (isShuffled && sIdx < currentIndex) currentIndex--;
+        // De la cola normal y de la aleatoria, ajustando el índice en la que se usa
+        for (const [cola, enUso] of [[queue, !isShuffled], [shuffledQueue, isShuffled]]) {
+            const i = cola.findIndex(s => s.src === src);
+            if (i === -1) continue;
+            cola.splice(i, 1);
+            if (enUso && i < currentIndex) currentIndex--;
         }
 
         replanificar();
@@ -183,7 +180,10 @@ export const PlayerModule = (() => {
         // caché (o se vuelve a preparar, si la caché ya la soltó). Si no suena,
         // suelta el freno de 400 ms: sin conexión falla al momento y se saltaba
         // una sola vez en vez de las que tocan
+        pausaPedida = false;
         if ((song.nube || song.desdeNube) && !(song = await desdeLaNube(song))) { isTransitioning = false; return; }
+        // El DJ deja sonando la de antes mientras tanto: si se ha pausado, la nueva espera
+        if (djPuesto() && pausaPedida) parado = true;
         const finalSrc = await resolveStreamSrc(song);
 
         // Sin fuente reproducible no se asigna nada: se avisa al usuario en vez
@@ -248,20 +248,13 @@ export const PlayerModule = (() => {
 
     function updateFavBtn() {
         if (!playerBarFav) return;
-        const q = getCurrentQueue();
-        const currentSong = q[currentIndex];
-        if (currentSong) {
-            const videoId = currentSong.videoId || currentSong.id || extractVideoId(currentSong.src);
-            if (!videoId) return;
-
-            playerBarFav.dataset.id = videoId;
-            if (fullPlayerFav) fullPlayerFav.dataset.id = videoId;
-
-            const isFav = FavoritesModule.isFavorite(videoId);
-
-            // Sync all favorite hearts cleanly using the helper
-            toggleHeartButtonState(playerBarFav, isFav);
-            toggleHeartButtonState(fullPlayerFav, isFav);
+        const currentSong = getCurrentQueue()[currentIndex];
+        const videoId = currentSong && (currentSong.videoId || currentSong.id || extractVideoId(currentSong.src));
+        if (!videoId) return;
+        const isFav = FavoritesModule.isFavorite(videoId);
+        for (const corazon of [playerBarFav, fullPlayerFav]) {
+            if (corazon) corazon.dataset.id = videoId;
+            toggleHeartButtonState(corazon, isFav);
         }
     }
 
@@ -286,8 +279,12 @@ export const PlayerModule = (() => {
 
     function next(motivo) {
         if (isTransitioning) return;
-        // Pasar a mano a la siguiente es un salto (la radio crece si se salta deprisa)
-        if (motivo !== 'fin') saltadaEnRadio(getCurrentQueue()[currentIndex], audio.currentTime);
+        // Pasar a mano a la siguiente es un salto (la radio crece si se salta deprisa, y el
+        // DJ cambia de estilo). No lo son el final, una que falla ni un cambio del DJ
+        if (!['fin', 'fallo', 'dj'].includes(motivo)) {
+            saltadaEnRadio(getCurrentQueue()[currentIndex], audio.currentTime);
+            if (saltoEnDj()) return;
+        }
 
         // Priority sequence: manually added songs go first
         if (nextQueue.length > 0) {
@@ -301,9 +298,9 @@ export const PlayerModule = (() => {
         if (currentIndex >= q.length - 1 && repeatMode !== 1) { siguienteDeRadio(); return; }
 
         isTransitioning = true;
-        let nextIdx = (currentIndex + 1) % q.length;
-        currentIndex = nextIdx;
-        play(q[nextIdx]);
+        if (motivo !== 'dj') adelantarEnDj(q, currentIndex);
+        currentIndex = (currentIndex + 1) % q.length;
+        play(q[currentIndex]);
 
         // Lock navigation for 400ms to allow audio context to stabilize
         setTimeout(() => { isTransitioning = false; }, 400);
@@ -330,9 +327,8 @@ export const PlayerModule = (() => {
         if (!q.length) return;
         if (currentIndex === 0 && repeatMode !== 1) { audio.currentTime = 0; return; }
         isTransitioning = true;
-        let prevIdx = (currentIndex - 1 + q.length) % q.length;
-        currentIndex = prevIdx;
-        play(q[prevIdx]);
+        currentIndex = (currentIndex - 1 + q.length) % q.length;
+        play(q[currentIndex]);
 
         setTimeout(() => { isTransitioning = false; }, 400);
     }
@@ -436,6 +432,7 @@ export const PlayerModule = (() => {
 
     addOptionalEventListener(audio, 'ended', () => {
         updatePlayPauseBtn(false);
+        if (esperandoNube()) return; // la siguiente suena en cuanto llegue
         terminadaEnRadio(getCurrentQueue()[currentIndex]);
         if (repeatMode === 2) {
             // Repeat one
@@ -515,6 +512,7 @@ export const PlayerModule = (() => {
         fijarIndice: (i) => { currentIndex = i; },
         aleatorio: () => isShuffled,
         repeticion: () => repeatMode,
+        sorpresa: sorpresaDelDj,
         play, toggleShuffle, toggleRepeat,
     });
 
@@ -587,6 +585,8 @@ export const PlayerModule = (() => {
         },
         hayCancion: () => Boolean(getCurrentQueue()[currentIndex]),
         tiempo: () => ({ va: audio.currentTime || 0, dura: audio.duration || 0, parado: audio.paused }),
+        volumen: () => audio.volume,
+        atenuar: engine.atenuar,
         pantallaCompletaAbierta: abierta,
         alternarFavoritoActual: () => alternarFavoritoActual(),
         cancionActual: () => getCurrentQueue()[currentIndex] ?? null,

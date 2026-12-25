@@ -1,7 +1,11 @@
 /**
- * El Inicio (plan 31): accesos rápidos, el DJ, lo último que has puesto, algo
- * por descubrir, tus playlists y lo que hace tiempo que no suena. Lo que era
- * Inicio (buscar y descargar) vive en «Añadir».
+ * El Inicio (plan 31): accesos rápidos, el DJ, lo último que has puesto,
+ * playlists de YouTube para ti, algo por descubrir, tus playlists y lo que hace
+ * tiempo que no suena. Lo que era Inicio (buscar y descargar) vive en «Añadir».
+ *
+ * Cada sección tiene su forma y su manera de moverse (plan 36): un mosaico, un
+ * escaparate que se desliza, carteles, una lista hacia abajo, un muro a dos
+ * alturas y unos discos que pasan solos.
  *
  * Todo sale de lo guardado en el dispositivo, así que se pinta al momento y
  * sin conexión. Lo único que se pide es «Para descubrir»: una vez al día, con
@@ -50,6 +54,8 @@ let dj = null;
 let visto = { ultimas: [], tiempo: [], descubrir: [] };
 let firma = '';
 let laterales = '';
+/** «Playlists para ti» (listas-yt.js), cargado en un rato de calma. */
+let yt = null;
 
 // ── Lo que se enseña ──
 
@@ -90,9 +96,9 @@ function portada(l, lado) {
 
 const rapido = (l) => html`<button type="button" class="ini-rapido" data-lista="${l.id}">${portada(l, 56)}<span class="ini-rapido-nombre">${l.name}</span></button>`;
 
-const teja = (s, de, i) => {
+const teja = (s, de, i, copia = false) => {
     const { titulo, artista } = nombreDe(s);
-    return html`<button type="button" class="ini-teja" data-de="${de}" data-i="${i}"><span class="ini-portada">${caratula(s, 148)}</span><span class="ini-teja-nombre">${titulo}</span><span class="ini-teja-detalle">${artista}</span></button>`;
+    return html`<button type="button" class="ini-teja" data-de="${de}" data-i="${i}" ${copia ? 'tabindex=-1' : ''}><span class="ini-portada">${caratula(s, 148)}</span><span class="ini-teja-textos"><span class="ini-teja-nombre">${titulo}</span><span class="ini-teja-detalle">${artista}</span></span></button>`;
 };
 
 const tejaLista = (l) => html`<button type="button" class="ini-teja" data-lista="${l.id}">${portada(l, 148)}<span class="ini-teja-nombre">${l.name}</span><span class="ini-teja-detalle">${contarCanciones(l.songs.length)}</span></button>`;
@@ -101,7 +107,11 @@ const seccion = (titulo, cuerpo, { ver = '', ayuda = '' } = {}) => html`<section
     <div class="ini-cabecera"><h2>${titulo}</h2>${ver ? html`<button type="button" class="ini-ver" data-ver="${ver}">${textoInicio('verTodo')}</button>` : ''}</div>
     ${ayuda ? html`<p class="ini-ayuda">${ayuda}</p>` : ''}${cuerpo}</section>`;
 
-const carrusel = (hijos) => html`<div class="ini-carrusel">${hijos}</div>`;
+/** Lo último, en grande la primera y las demás en columnas de tres. */
+const escaparate = (songs) => html`<div class="ini-carrusel ini-escaparate">${songs.map((s, i) => teja(s, 'ultimas', i))}</div>`;
+const muro = (listas) => html`<div class="ini-muro">${listas.map(tejaLista)}</div>`;
+/** Los discos pasan solos, en bucle: la segunda vuelta es la misma, y no se anuncia ni recibe el foco. */
+const discos = (songs) => html`<div class="ini-discos"><div class="ini-discos-cinta">${[0, 1].map((vuelta) => html`<div class="ini-discos-vuelta" ${vuelta ? 'aria-hidden=true' : ''}>${songs.map((s, i) => teja(s, 'tiempo', i, Boolean(vuelta)))}</div>`)}</div></div>`;
 
 function filaDescubrir(s, i) {
     const { titulo, artista } = nombreDe(s);
@@ -122,6 +132,8 @@ const tarjetaDj = () => html`<section class="ini-dj" id="inicioDj" data-forma="b
     <div class="ini-dj-abajo"><button type="button" class="ini-dj-hablar" data-dj-hablar aria-label="${textoDj('hablar')}" ${puedeOir() ? '' : 'hidden'}>${SVG_MICRO}<span>${textoDj('hablale')}</span></button>
         <div class="ini-dj-chips">${chipsDelDj()}</div></div></section>`;
 
+const accesosDeInicio = (accesos) => (accesos.length ? html`<div class="ini-rapidos" data-n="${accesos.length}">${accesos.map(rapido)}</div>` : '');
+
 const vacio = () => html`<section class="ini-vacio"><h2>${textoInicio('vacioT')}</h2><p>${textoInicio('vacioD')}</p>
     <button type="button" class="pl-action-btn primary" data-ver="anadirView">${textoInicio('vacioBoton')}</button></section>`;
 
@@ -132,10 +144,11 @@ async function pintarInicio() {
     const d = await reunir();
     // La barra lateral no depende de estar en Inicio
     pintarListasLaterales(d.listas);
+    const paraTi = await yt?.leerListasYt() ?? [];
     const nueva = JSON.stringify([i18n.currentLang, d.biblioteca.length,
         d.accesos.map((l) => [l.id, l.name, l.portada, l.songs.slice(0, 4).map((s) => s.src)]),
         [d.ultimas, d.tiempo, d.descubrir?.canciones ?? []].map((xs) => xs.map((s) => [s.src ?? s.videoId, s.track ?? s.title, s.artist, s.portada, s.tuya])),
-        d.listas.map((l) => [l.id, l.name, l.portada, l.songs.length])]);
+        d.listas.map((l) => [l.id, l.name, l.portada, l.songs.length]), paraTi.map((l) => l.id)]);
     if (nueva === firma) return;
     firma = nueva;
     visto = { ultimas: d.ultimas, tiempo: d.tiempo, descubrir: d.descubrir?.canciones ?? [] };
@@ -144,12 +157,13 @@ async function pintarInicio() {
         return;
     }
     cuerpo.innerHTML = html`
-        ${d.accesos.length ? html`<div class="ini-rapidos">${d.accesos.map(rapido)}</div>` : ''}
+        ${accesosDeInicio(d.accesos)}
         ${tarjetaDj()}
-        ${d.ultimas.length ? seccion(textoInicio('ultimas'), carrusel(d.ultimas.map((s, i) => teja(s, 'ultimas', i))), { ver: 'libraryView' }) : ''}
+        ${d.ultimas.length ? seccion(textoInicio('ultimas'), escaparate(d.ultimas), { ver: 'libraryView' }) : ''}
+        ${paraTi.length ? seccion(textoInicio('paraTi'), yt.cartelera(paraTi)) : ''}
         ${visto.descubrir.length ? seccion(textoInicio('descubrir'), html`<div class="ini-filas">${visto.descubrir.map(filaDescubrir)}</div>`, { ayuda: textoDescubrir(d.descubrir) }) : ''}
-        ${d.listas.length ? seccion(textoInicio('listas'), carrusel(d.listas.slice(0, 12).map(tejaLista)), { ver: 'playlistsView' }) : ''}
-        ${d.tiempo.length ? seccion(textoInicio('haceTiempo'), carrusel(d.tiempo.map((s, i) => teja(s, 'tiempo', i)))) : ''}`.toString();
+        ${d.listas.length ? seccion(textoInicio('listas'), muro(d.listas.slice(0, 6)), { ver: 'playlistsView' }) : ''}
+        ${d.tiempo.length ? seccion(textoInicio('haceTiempo'), discos(d.tiempo)) : ''}`.toString();
     pintarTarjetaDj();
 }
 
@@ -213,7 +227,25 @@ async function buscarParaDescubrir() {
     await pintarInicio();
 }
 
-const pedirDescubrir = () => tarea(buscarParaDescubrir, { prioridad: PRIORIDAD.baja }).catch((e) => console.warn('[Inicio]', e));
+/** Las playlists de YouTube de hoy: primero las guardadas y, si toca, las nuevas. */
+async function buscarPlaylists() {
+    if (NavigationModule.getCurrentView() !== 'homeView') return;
+    const primera = !yt;
+    yt ??= await import('./listas-yt.js');
+    if (primera) await pintarInicio();
+    const [biblioteca, escuchas] = await Promise.all([LibraryModule.getLibrary(), StorageModule.leerEscuchas().catch(() => [])]);
+    if (await yt.buscarListasYt({ biblioteca, escuchas })) await pintarInicio();
+}
+
+const pedirDescubrir = () => tarea(async () => { await buscarPlaylists(); await buscarParaDescubrir(); }, { prioridad: PRIORIDAD.baja }).catch((e) => console.warn('[Inicio]', e));
+
+/** Leer una lista de YouTube tarda unos segundos: el cartel lo dice. */
+async function abrirDeYoutube(id, cartel) {
+    if (document.querySelector('.ini-cartel--espera')) return;
+    cartel.classList.add('ini-cartel--espera');
+    await PlaylistModule.openPlaylistDetail(`auto:yt:${id}`).catch((e) => console.warn('[Inicio]', e));
+    cartel.classList.remove('ini-cartel--espera');
+}
 
 async function guardarDescubierta(i, boton) {
     const s = visto.descubrir[i];
@@ -257,16 +289,17 @@ async function hablarConElDj() {
 }
 
 async function conectarDj() {
-    const [pantalla, motor] = await Promise.all([cargarDj(), import('../dj/motor.js')]);
+    const [pantalla, motor, frases] = await Promise.all([cargarDj(), import('../dj/motor.js'), import('../dj/frases.js')]);
     motor.alCambiarDj(pintarTarjetaDj);
-    return { ...pantalla, estadoDj: motor.estadoDj };
+    return { ...pantalla, ...frases, estadoDj: motor.estadoDj };
 }
 
 function alTocar(e) {
     const el = e.target.closest('button');
     if (!el) return;
-    const { lista, de, i, guardar, ver, pedir } = el.dataset;
-    if (lista) PlaylistModule.openPlaylistDetail(lista);
+    const { lista, listaYt, de, i, guardar, ver, pedir } = el.dataset;
+    if (listaYt) abrirDeYoutube(listaYt, el);
+    else if (lista) PlaylistModule.openPlaylistDetail(lista);
     else if (guardar) guardarDescubierta(Number(guardar), el);
     else if (ver) NavigationModule.switchView(ver);
     else if (pedir) abrirElDj(pedir);

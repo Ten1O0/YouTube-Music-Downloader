@@ -237,10 +237,11 @@ export function abrirAjustes(panel = 'raiz') {
     pintarVersion(cargarApkAjustes).catch((e) => console.warn('[Ajustes] versión:', e));
 }
 
-// ── El DJ: cuántas canciones que no tienes ──
+// ── El DJ: cuántas canciones que no tienes y si habla ──
 
 async function pintarDj() {
-    const { nuevas } = await leerAjustesDj();
+    const { nuevas, voz } = await leerAjustesDj();
+    if ($('djVoz')) $('djVoz').checked = voz;
     document.querySelectorAll('#djNuevas [data-nuevas]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.nuevas === nuevas)));
 }
 
@@ -275,6 +276,7 @@ export function initAjustes({ cargarApk }) {
         await cambiarAjustesDj({ nuevas: b.dataset.nuevas });
         pintarDj();
     });
+    $('djVoz')?.addEventListener('change', (e) => cambiarAjustesDj({ voz: e.target.checked }));
     // Iniciar y cerrar sesión, encima de los ajustes: al volver, ya pintados
     $('ajustesLoginBtn')?.addEventListener('click', () => auth.showModal());
     $('ajustesLogoutBtn')?.addEventListener('click', () => auth.showLogoutConfirm());

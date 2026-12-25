@@ -2,7 +2,8 @@
 El oído del DJ: un servicio mínimo que convierte voz en texto con Parakeet TDT
 0.6B v3 (NVIDIA, CC-BY-4.0) y sherpa-onnx.
 
-    POST /oir     sonido sin comprimir (s16le, un canal, 16 kHz) -> {"texto": "…"}
+    POST /oir     sonido sin comprimir (s16le, un canal, 16 kHz) -> {"texto": "…", "callado": 1.9}
+                  `callado`: segundos desde que empezó la última palabra (null sin palabras)
     GET  /salud   200 cuando el modelo está cargado
 
 Solo lo llama la app, por una red de Docker sin salida a internet. No guarda ni
@@ -11,6 +12,7 @@ apunta nada de lo que oye. Las peticiones van de una en una.
 
 import json
 import os
+import re
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,8 +21,14 @@ FRECUENCIA = 16_000
 MAX_BYTES = FRECUENCIA * 2 * 21
 
 
+def callado(duracion, tokens, tiempos):
+    """Cuánto hace que empezó la última palabra. Los signos no cuentan: el punto final llega con el ruido de después."""
+    ultima = max((tiempos[i] for i, token in enumerate(tokens) if re.search(r'\w', token)), default=None)
+    return None if ultima is None else round(max(0.0, duracion - ultima), 2)
+
+
 def cargar(carpeta, hilos):
-    """El reconocedor: función de bytes PCM a texto."""
+    """El reconocedor: función de bytes PCM a (texto, callado)."""
     import numpy as np
     import sherpa_onnx
 
@@ -34,7 +42,8 @@ def cargar(carpeta, hilos):
         flujo = modelo.create_stream()
         flujo.accept_waveform(FRECUENCIA, muestras)
         modelo.decode_stream(flujo)
-        return flujo.result.text.strip()
+        r = flujo.result
+        return r.text.strip(), callado(len(muestras) / FRECUENCIA, r.tokens, r.timestamps)
 
     oir(bytes(FRECUENCIA * 2))      # la primera vez tarda más: que no le toque a nadie
     return oir
@@ -68,11 +77,11 @@ def manejador(oir):
                 return self._responder(400, {'error': 'audio incompleto'})
             try:
                 with turno:
-                    texto = oir(pcm)
+                    texto, silencio = oir(pcm)
             except Exception as e:
                 print(f'fallo al oír: {type(e).__name__}', file=sys.stderr, flush=True)
                 return self._responder(500, {'error': 'no se pudo oír'})
-            return self._responder(200, {'texto': texto})
+            return self._responder(200, {'texto': texto, 'callado': silencio})
 
         def log_message(self, *_):
             """Sin registro de accesos: no hace falta saber cuándo habla nadie."""

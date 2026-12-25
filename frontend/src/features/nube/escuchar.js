@@ -21,6 +21,7 @@ import { i18n } from '../../i18n/language-manager.js';
 import { avisar } from '../../ui/toast.js';
 import { descargarEnSilencio } from '../download/download.js';
 import { LibraryModule } from '../library/library.js';
+import { djPuesto } from '../player/dj-puente.js';
 import { PlayerModule } from '../player/player.js';
 import { PlaylistModule } from '../playlists/playlists.js';
 import { ajustesReproduccion } from '../player/settings.js';
@@ -29,7 +30,8 @@ import { aBiblioteca, enCache, guardarEnCache, protegerCon } from '../radio/cach
 import { guardarDeRadio } from '../radio/puente.js';
 import { redMovil } from '../radio/red.js';
 import { descargarDeLaNube } from '../sync/nube.js';
-import { prepararPorDelante } from './modelo.js';
+import { cabe, cupo, errorDeLimite, lasQueCaben } from './limite.js';
+import { prepararPorDelante, suenaDesdeLaNube } from './modelo.js';
 import { textoEscuchar } from './textos-escuchar.js';
 import { textoTuyo } from './textos-tuyo.js';
 import estilos from './escuchar.css?inline';
@@ -83,8 +85,8 @@ const notificar = () => suscritos.forEach((fn) => fn({ preparando: [...enCamino.
  * cuenta (nombre editado, portada…) y el audio de la caché.
  */
 export function cancionPreparada(deLaNube, enLaCache) {
-    const lista = { ...deLaNube, src: enLaCache.src, desdeNube: true };
-    delete lista.nube;
+    // `nube` a false, y no quitada: la cola la fusiona con la de antes, y seguiría marcada
+    const lista = { ...deLaNube, src: enLaCache.src, desdeNube: true, nube: false };
     if (enLaCache.localPath) lista.localPath = enLaCache.localPath;
     if (enLaCache.loudness) lista.loudness = enLaCache.loudness;
     if (!lista.duration && enLaCache.duration) lista.duration = enLaCache.duration;
@@ -146,12 +148,19 @@ function marcarPreparada(videoId) {
  * reproductor ya enseña la canción, los botones de reproducir giran y, en la
  * lista abierta, se dice qué pasa. `primera`: no sonaba nada (una lista solo
  * de nube que empieza).
+ *
+ * Con el DJ, lo que sonaba sigue hasta que llegue: él lo cuenta en su pantalla.
  */
+let esperada = null;
 function esperando(song, si, primera = false) {
+    // Se pasó a otra mientras esta se preparaba: la que se espera es aquella
+    if (!si && esperada !== song.videoId) return;
+    esperada = si ? song.videoId : null;
     document.documentElement.toggleAttribute('data-preparando-nube', si);
     document.querySelector('.nube-preparando')?.remove();
-    if (!si) return;
-    PlayerModule.pause();
+    document.dispatchEvent(new CustomEvent('nube-esperando', { detail: si }));
+    if (!si || (djPuesto() && !primera)) return;
+    if (!djPuesto()) PlayerModule.pause();
     PlayerModule.showBar();
     updatePlayerUI(song, caratulaDe(song));
     const lista = document.getElementById('playlistDetailView');
@@ -175,24 +184,37 @@ export async function revisar(cola, indice, repetir) {
     // Las ya preparadas que la caché soltó (con «repetir todo», al dar la vuelta) vuelven a la nube
     const enLaCache = new Set((await enCache()).map((s) => s.videoId));
     const vista = cola.map((s) => (s?.desdeNube && !enLaCache.has(s.videoId) ? alaNube(s) : s));
-    const siguientes = prepararPorDelante(vista, indice, { cuantas: POR_DELANTE, repetir });
-    const actual = cola[indice];
-    protegidas = new Set([actual?.videoId, ...siguientes.map((s) => s.videoId),
-        ...prepararPorDelante(cola.map((s) => (s?.desdeNube ? { ...s, nube: true } : s)), indice, { cuantas: POR_DELANTE, repetir }).map((s) => s.videoId)]
-        .filter(Boolean));
+    const delante = (canciones) => prepararPorDelante(canciones, indice, { cuantas: POR_DELANTE, repetir });
+    // Todas las de la nube por delante, también las ya preparadas: ninguna que hoy no vaya a poder sonar
+    const { usadas, tope } = await cupo();
+    const caben = lasQueCaben(delante(cola.map((s) => (s?.desdeNube ? { ...s, nube: true } : s))), usadas, tope).map((s) => s.videoId);
+    const siguientes = delante(vista).filter((s) => caben.includes(s.videoId));
+    protegidas = new Set([cola[indice]?.videoId, ...caben].filter(Boolean));
     // De una en una: cada una es una descarga entera en la nube
     (async () => {
         for (const song of siguientes) {
             try {
-                // En la cola sigue con su src de antes (el de la caché, si se soltó)
+                const lista = await preparar(song);
+                // En la cola sigue con su src de antes (el de la caché, si se soltó), o ya
+                // es tuya: descargada mientras se preparaba
                 const enLaCola = cola.find((s) => s?.videoId === song.videoId);
-                aLaCola(song, await preparar(song), enLaCola?.src);
+                if (!enLaCola || suenaDesdeLaNube(enLaCola)) aLaCola(song, lista, enLaCola?.src);
             } catch (e) {
                 console.warn('[Nube] No se pudo preparar', song.videoId, e);
                 break;
             }
         }
     })();
+}
+
+/** Ya no caben más por hoy: se dice y se sigue con la próxima descargada de la cola; si no queda ninguna, se para. */
+let dichoEn = 0;
+function sinCupo() {
+    // Al saltar varias seguidas, una sola vez
+    if (Date.now() - dichoEn > SALTO_MS) avisar(errorDeLimite().texto, { duracion: 7000 });
+    dichoEn = Date.now();
+    const { queue, currentIndex } = PlayerModule.getQueueState();
+    if (queue.slice(currentIndex + 1).some((s) => !suenaDesdeLaNube(s))) setTimeout(() => PlayerModule.next('fallo'), 0);
 }
 
 /**
@@ -204,6 +226,7 @@ export async function sonar(song) {
     // Si no llega de un salto tras un fallo (la tocó el usuario), los fallos
     // empiezan de cero: si no, la siguiente que tocara se paraba al primero
     if (Date.now() - saltoEn > SALTO_MS) fallos = 0;
+    if (!(await cabe(song.videoId))) { sinCupo(); return null; }
     const objetivo = song.desdeNube ? alaNube(song) : song;
     const yaLista = (await enCache()).some((s) => s.videoId === song.videoId);
     // Lo que se ve mientras tanto, solo si hay que esperar (unos 15 s en el Vivo)
@@ -221,7 +244,7 @@ export async function sonar(song) {
         avisar(e?.texto || textoTuyo('noSePuede'));
         if (++fallos < FALLOS_SEGUIDOS) {
             saltoEn = Date.now();
-            setTimeout(() => PlayerModule.next(), 0);
+            setTimeout(() => PlayerModule.next('fallo'), 0);
         } else fallos = 0;
         return null;
     } finally {
@@ -252,6 +275,8 @@ export async function avisarQueSuena(song) {
 export async function guardar(song) {
     if (!song?.videoId) return;
     if (song.radio) return guardarDeRadio(song);
+    // Se está preparando para sonar: se espera a esa, en vez de bajarla dos veces
+    if (enCamino.has(song.videoId)) song = await enCamino.get(song.videoId).catch(() => null) ?? song;
     if (song.desdeNube) {
         const nueva = await aBiblioteca(song.videoId);
         if (nueva) {
@@ -263,7 +288,10 @@ export async function guardar(song) {
             return alDia();
         }
     }
-    await descargarDeLaNube({ ...song, src: `nube://${song.videoId}`, nube: true }, { reproducir: false });
+    const nueva = await descargarDeLaNube({ ...song, src: `nube://${song.videoId}`, nube: true }, { reproducir: false, enSegundoPlano: true });
+    // En la cola puede haber cambiado de src mientras tanto: preparada para sonar
+    const enLaCola = PlayerModule.getQueueState().queue.find((s) => s.videoId === song.videoId);
+    if (nueva && enLaCola) PlayerModule.actualizarCancion(enLaCola.src, { ...nueva, desdeNube: false, nube: false });
     return alDia();
 }
 

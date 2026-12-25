@@ -23,6 +23,7 @@ import { descargarEnSilencio, downloadFromUrl } from '../download/download.js';
 import { descargarLote } from '../download/lotes.js';
 import { LibraryModule } from '../library/library.js';
 import { ajustesReproduccion, alCambiarAjustes, cambiarAjustes } from '../player/settings.js';
+import { cupo, textoLimite } from '../nube/limite.js';
 import { textoTuyo } from '../nube/textos-tuyo.js';
 import { aBiblioteca, guardarEnCache, protegerCon, recortarCache, vaciarCache } from './cache.js';
 import { claveArtista, elegir, ventana } from './pick.js';
@@ -171,8 +172,12 @@ async function puedeBajar() {
     const movil = await redMovil().catch(() => false);
     if (movil && ajustesReproduccion().radioSoloWifi) return { si: false, motivo: 'radio_wifi', movil };
     if (Date.now() < estado.pausaHasta) return { si: false, motivo: estado.motivoPausa, movil };
-    return { si: true, movil };
+    // Las que hoy pueden sonar aún desde la nube, sin las que ya están listas (plan 36)
+    const caben = (await cupo()).quedan - estado.listas.filter((s) => s.radio).length - estado.enCurso.size;
+    return caben > 0 ? { si: true, movil, caben } : { si: false, motivo: 'limite', movil };
 }
+
+const decirMotivo = (motivo) => (motivo === 'limite' ? textoLimite() : i18n.t(motivo));
 
 async function llenar() {
     if (!radioActiva() || estado.llenando || !estado.semilla) return;
@@ -190,6 +195,7 @@ async function llenar() {
             else llega(s);
         }
         if (!red.si || !remotas.length) return;
+        remotas.length = Math.min(remotas.length, red.caben);
         for (const s of remotas) estado.enCurso.set(s.videoId, { guardar: false, artista: claveArtista(s) });
         notificar();
         if (remotas.length > 1) bajarEnLote(remotas);
@@ -321,7 +327,7 @@ function esperarRadio(actual) {
         } else if (!estado.enCurso.size) {
             estado.esperando = false;
             const red = await puedeBajar();
-            avisar(i18n.t(red.si ? 'radio_unavailable' : red.motivo));
+            avisar(decirMotivo(red.si ? 'radio_unavailable' : red.motivo));
             notificar();
         }
     });

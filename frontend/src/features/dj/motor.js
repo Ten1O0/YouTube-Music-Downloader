@@ -11,6 +11,8 @@
  *   parece llega después de la nube y entra detrás.
  * - El siguiente se prepara mientras suena este, y pasa a la cola cuando quedan
  *   dos canciones: así las de la nube llegan preparadas (nube/escuchar.js).
+ * - Lo que ya está en la cola no cambia: lo nuevo entra detrás. Solo la vacía un
+ *   cambio de estilo, también el que piden tres «siguiente» seguidos (orden.js).
  * - Sin conexión, o con datos y «solo con Wi-Fi», pone solo lo descargado.
  */
 
@@ -19,7 +21,9 @@ import { StorageModule } from '../../core/storage.js';
 import { nombreDe } from '../../core/titles.js';
 import { FavoritesModule } from '../favorites/store.js';
 import { LibraryModule } from '../library/library.js';
+import { cupo } from '../nube/limite.js';
 import { suenaDesdeLaNube } from '../nube/modelo.js';
+import { conectarDj, esperandoNube } from '../player/dj-puente.js';
 import { CLAVE_CONTADORES } from '../player/listens.js';
 import { PlayerModule } from '../player/player.js';
 import { ajustesReproduccion } from '../player/settings.js';
@@ -28,14 +32,21 @@ import { redMovil } from '../radio/red.js';
 import { leerAjustesDj } from './ajustes-dj.js';
 import { bloqueDePlan, permitida, vetar } from './atender.js';
 import { consejo } from './consejo.js';
-import { bloqueDe, completarBloque, conocer, MINIMO_BLOQUE, recordar, siguienteBloque } from './bloques.js';
+import { bloqueDe, completarBloque, conocer, MINIMO_BLOQUE, recordar, siguienteBloque, tramoDelDia } from './bloques.js';
+import { cargarDichos } from './dichos.js';
 import { anotar, cerrarAnotacion, preguntar } from './modelo.js';
+import { adelantar, nuevaRacha } from './orden.js';
 import { juntar, leerPeticion, mismoNombre, seguirCon } from './peticion.js';
+import { claveArtista } from '../radio/pick.js';
+import { textoDj } from './textos-dj.js';
 
 /** Con estas o menos por delante, entra el siguiente estilo en la cola. */
 const QUEDAN_POCAS = 2;
 /** Lo que se espera a la nube antes de seguir con lo tuyo. */
 const ESPERA_MS = 4_000;
+const ESPERA_DICHOS_MS = 1_000;
+/** Para el primer estilo se espera más: ya suena algo. */
+const ESPERA_PRIMERO_MS = 10_000;
 
 const suscritos = new Set();
 let e = null;           // el DJ en marcha
@@ -50,11 +61,14 @@ export function alCambiarDj(fn) {
 const notificar = () => suscritos.forEach((fn) => { try { fn(estadoDj()); } catch (err) { console.error('[DJ]', err); } });
 
 export function estadoDj() {
-    return { activo: Boolean(e), bloque: e?.bloques[e.actual] ?? null, ocupado: e?.ocupado ?? null, consejo: e?.consejo ?? null };
+    return {
+        activo: Boolean(e), bloque: e?.bloques[e.actual] ?? null, proximo: e?.bloques[e.actual + 1] ?? null,
+        ocupado: e?.ocupado ?? null, consejo: e?.consejo ?? null, esperando: Boolean(e) && esperandoNube(),
+    };
 }
 
 async function conectividad() {
-    if (navigator.onLine === false) return false;
+    if (navigator.onLine === false || !(await cupo()).quedan) return false;
     return !(ajustesReproduccion().radioSoloWifi && await redMovil().catch(() => false));
 }
 
@@ -177,7 +191,7 @@ function apuntar(yo, bloque) {
 /** Cuando quedan pocas, el siguiente estilo entra detrás. */
 async function seguir(yo) {
     const { queue, currentIndex } = PlayerModule.getQueueState();
-    if (queue.length - 1 - currentIndex > QUEDAN_POCAS || yo.encolando || yo.actual < yo.bloques.length - 1) return;
+    if (queue.length - 1 - currentIndex > QUEDAN_POCAS || yo.encolando || yo.ampliando || yo.actual < yo.bloques.length - 1) return;
     yo.encolando = true;
     const preparado = await preparar(yo);
     yo.encolando = false;
@@ -186,6 +200,7 @@ async function seguir(yo) {
     const bloque = repasar(yo, preparado);
     apuntar(yo, bloque);
     PlayerModule.alargarCola(bloque.canciones);
+    notificar();
 }
 
 /** Pasa ya a este estilo: lo que quedaba del anterior se cae de la cola. */
@@ -196,14 +211,15 @@ function cambiarA(yo, bloque) {
     // Desde ya: una de la nube tarda en empezar, y se vería con el estilo de antes
     yo.actual = yo.bloques.length - 1;
     PlayerModule.alargarCola(listo.canciones, { sustituir: true });
-    PlayerModule.next();
+    PlayerModule.next('dj');
 }
 
 function empezarCon(yo, bloque) {
     e = yo;
+    conectarDj({ salto, adelantar: (cola, i) => adelantar(cola, i, (a, b) => bloqueDeLaCancion(yo, a) === bloqueDeLaCancion(yo, b)), sorpresa: () => textoDj('sorpresa') });
     yo.bloques = [];
     yo.actual = 0;
-    apuntar(yo, repasar(yo, bloque));
+    apuntar(yo, { ...repasar(yo, bloque), saludo: tramoDelDia(new Date()) });
     // Por orden: con el aleatorio puesto, un estilo se mezclaría con el siguiente
     if (PlayerModule.isShuffled()) PlayerModule.toggleShuffle();
     const cola = [...yo.bloques[0].canciones];
@@ -212,24 +228,40 @@ function empezarCon(yo, bloque) {
     notificar();
 }
 
-/** Lo que llega de la nube para el estilo que ya suena entra detrás de lo que hay. */
-async function ampliar(yo, bloque) {
-    const lleno = await completar(yo, bloque);
-    if (e !== yo || lleno === bloque || yo.bloques[yo.actual] !== bloque || yo.actual < yo.bloques.length - 1) return;
-    const sonando = idDe(PlayerModule.cancionActual());
-    const { queue, currentIndex } = PlayerModule.getQueueState();
-    const yaPuestas = new Set(queue.slice(0, currentIndex + 1).map(idDe));
-    Object.assign(bloque, { canciones: [...bloque.canciones.filter((s) => yaPuestas.has(idDe(s))), ...lleno.canciones.filter((s) => !yaPuestas.has(idDe(s)) && idDe(s) !== sonando)] });
-    yo.memoria = recordar(yo.memoria, bloque, yo.yo.canciones.length);
-    PlayerModule.alargarCola(bloque.canciones.filter((s) => !yaPuestas.has(idDe(s))), { sustituir: true });
-    notificar();
+const bloqueDeLaCancion = (yo, song) => yo.bloques.findLast((b) => b.canciones.some((s) => idDe(s) === idDe(song)));
+
+/** ¿A este estilo le faltan las que se le parecen, que llegan de la nube? */
+const leFaltan = (yo, bloque) => Boolean(bloque.semillas?.length) && nuevasAhora(yo) !== 'ninguna';
+
+/**
+ * El primer estilo empieza con las tuyas que lleva seguro; el resto entra detrás
+ * en cuanto se sabe cuál es. Lo que ya estaba en la cola no se toca.
+ */
+async function ampliar(yo, entero) {
+    const bloque = yo.bloques[0];
+    const cerrar = (lleno) => {
+        if (yo.ampliando !== cerrar) return;
+        yo.ampliando = null;
+        if (e !== yo || yo.actual > 0) return;
+        const enCola = new Set(PlayerModule.getQueueState().queue.map(idDe));
+        const mas = lleno.canciones.filter((s) => !enCola.has(idDe(s)));
+        bloque.canciones.push(...mas);
+        bloque.porLlegar = false;
+        yo.memoria = recordar(yo.memoria, bloque, yo.yo.canciones.length);
+        PlayerModule.alargarCola(mas);
+        notificar();
+        seguir(yo);
+    };
+    yo.ampliando = cerrar;
+    yo.entero = entero;
+    cerrar(await tope(completar(yo, entero).catch(() => entero), ESPERA_PRIMERO_MS, entero));
 }
 
 async function nuevoDj() {
-    const [conNube, { nuevas }] = await Promise.all([conectividad(), leerAjustesDj()]);
+    const [conNube, { nuevas }] = await Promise.all([conectividad(), leerAjustesDj(), tope(cargarDichos(), ESPERA_DICHOS_MS)]);
     return repensar({
         ...(await conocerTuMusica(conNube)), veto: null, anterior: null, deNube: new Set(), consejo: null, conNube, nuevas, soloMias: false, turno: 0, actual: 0, bloques: [],
-        memoria: { sonadas: new Set(), artistasPuestos: new Set() }, siguiente: null, encolando: false, ocupado: null,
+        memoria: { sonadas: new Set(), artistasPuestos: new Set() }, siguiente: null, encolando: false, ampliando: null, ocupado: null, racha: nuevaRacha(),
     });
 }
 
@@ -238,18 +270,26 @@ export async function ponerDj() {
     const yo = await nuevoDj();
     const bloque = elegirSiguiente(yo);
     if (!bloque) return false;
-    empezarCon(yo, bloque);
-    ampliar(yo, yo.bloques[0]).catch((err) => console.warn('[DJ]', err));
+    if (!leFaltan(yo, bloque)) { empezarCon(yo, bloque); return true; }
+    // Delante, una descargada: suena al momento
+    const ya = bloque.canciones.find((s) => !s.nube);
+    const entero = { ...bloque, canciones: ya ? [ya, ...bloque.canciones.filter((s) => s !== ya)] : bloque.canciones };
+    empezarCon(yo, { ...entero, canciones: entero.canciones.slice(0, bloque.suyas), porLlegar: true });
+    ampliar(yo, entero).catch((err) => console.warn('[DJ]', err));
     return true;
 }
 
-/** «Otro estilo»: el que ya estaba preparado o, si la nube tarda, uno de lo tuyo. */
-export async function otroEstilo() {
+/**
+ * «Otro estilo»: el que ya estaba preparado o, si la nube tarda, uno de lo tuyo.
+ * `porSaltos`: lo piden varios «siguiente» seguidos. Entonces se tira también lo
+ * que ya estaba en la cola, y los artistas saltados no vuelven en un rato.
+ */
+export async function otroEstilo({ porSaltos = false } = {}) {
     const yo = e;
     if (!yo || yo.ocupado) return;
     cerrarAnotacion('otro_estilo');
     const encolado = yo.bloques[yo.actual + 1];
-    if (encolado) { cambiarA(yo, encolado); return; }
+    if (encolado && !porSaltos) { encolado.porBoton = true; cambiarA(yo, encolado); return; }
     yo.ocupado = { clave: 'cambio' };
     notificar();
     let bloque = await tope(preparar(yo), ESPERA_MS, null);
@@ -257,8 +297,26 @@ export async function otroEstilo() {
     if (bloque) yo.siguiente = null;
     else bloque = elegirSiguiente({ ...yo, soloMias: true, turno: yo.turno });
     yo.ocupado = null;
-    if (bloque) cambiarA(yo, bloque);
+    if (bloque) cambiarA(yo, { ...bloque, porSaltos, porBoton: !porSaltos });
     notificar();
+}
+
+/** Se ha pulsado «siguiente» (aquí, en el volante o en los auriculares). True si el DJ se encarga: cambia de estilo. */
+function salto() {
+    if (!e) return false;
+    if (e.ocupado) return e.ocupado.clave === 'cambio';
+    const { queue, currentIndex } = PlayerModule.getQueueState();
+    const saltada = queue[currentIndex];
+    if (saltada) e.memoria.artistasPuestos.add(claveArtista(saltada));
+    const porSaltos = e.racha(Date.now());
+    if (!porSaltos) {
+        if (currentIndex < queue.length - 1) return false;
+        // La última de la cola: lo que falte de este estilo y, si no queda nada, otro
+        if (e.ampliando) e.ampliando(e.entero);
+        if (currentIndex < PlayerModule.getQueueState().queue.length - 1) return false;
+    }
+    otroEstilo({ porSaltos });
+    return true;
 }
 
 const bonito = (texto) => texto.trim().replace(/\s+/g, ' ').slice(0, 60);
@@ -329,6 +387,8 @@ export async function pedirAlDj(texto, { origen = 'texto' } = {}) {
         // La conexión puede haber cambiado desde que se encendió
         const [conNube, listas] = await Promise.all([conectividad(), getPlaylists()]);
         yo.conNube = conNube;
+        // Se había quedado sin canciones de la nube y ya vuelve a tener: ha descargado, o es otro día
+        if (conNube && yo.sinCupo) { yo.sinCupo = yo.soloDescargadas = false; repensar(yo); }
         const leida = leerPeticion(texto, { artistas: yo.yo.artistas.map((a) => a.nombre), canciones: yo.yo.canciones.map((s) => nombreDe(s).titulo), listas: listas.map((l) => l.name) });
         const ficha = leida.resto && conNube ? await preguntar(leida) : null;
         const entendido = juntar(leida, ficha);
@@ -352,6 +412,7 @@ export async function pedirAlDj(texto, { origen = 'texto' } = {}) {
 export function apagarDj() {
     if (!e) return;
     e = null;
+    conectarDj(null);
     notificar();
 }
 
@@ -367,13 +428,32 @@ document.addEventListener('cancion-nueva', (ev) => {
     e.consejo = null;
     if (suenaDesdeLaNube(ev.detail) && !e.deNube.has(id)) {
         e.deNube.add(id);
-        e.consejo = consejo(e.deNube.size, { laTienes: e.biblioteca.some((s) => s.videoId === id) });
+        const clave = consejo(e.deNube.size, { laTienes: e.biblioteca.some((s) => s.videoId === id) });
+        e.consejo = clave && { clave };
     }
+    // Se acaba la cola y lo que faltaba no ha llegado: se sigue con lo tuyo
+    const { queue, currentIndex } = PlayerModule.getQueueState();
+    if (e.ampliando && currentIndex > 0 && currentIndex >= queue.length - 1) e.ampliando(e.entero);
     notificar();
     // El siguiente estilo se va preparando mientras suena este
     if (e.actual === e.bloques.length - 1) preparar(e);
     seguir(e);
 });
+
+// La última de hoy desde la nube: lo que quede por delante, solo de lo descargado (plan 36)
+document.addEventListener('nube-limite', () => {
+    const yo = e;
+    if (!yo || yo.sinCupo) return;
+    Object.assign(yo, { sinCupo: true, conNube: false, soloDescargadas: true });
+    repensar(yo);
+    const { queue, currentIndex } = PlayerModule.getQueueState();
+    PlayerModule.alargarCola(queue.slice(currentIndex + 1).filter((s) => !suenaDesdeLaNube(s)), { sustituir: true });
+    yo.bloques.length = yo.actual + 1;
+    seguir(yo);
+});
+
+document.addEventListener('idioma-cambiado', () => { if (e) cargarDichos().then(notificar); });
+document.addEventListener('nube-esperando', () => { if (e) notificar(); });
 
 document.addEventListener('dj-ajustes', (ev) => {
     if (!e) return;

@@ -28,6 +28,8 @@ export const TEXTOS_AJUSTES = {
         djAlguna: 'Alguna',
         djMuchas: 'Muchas',
         djNuevasAyuda: 'Las que no tienes suenan desde la nube, y puedes guardarlas.',
+        djVoz: 'Que el DJ hable',
+        djVozAyuda: 'Presenta cada estilo de viva voz, con la música bajita de fondo. De momento, solo en español y no en el iPhone.',
     },
     en: {
         cuenta: 'Account',
@@ -51,6 +53,8 @@ export const TEXTOS_AJUSTES = {
         djAlguna: 'Some',
         djMuchas: 'Lots',
         djNuevasAyuda: 'The ones you don’t have play from the cloud, and you can save them.',
+        djVoz: 'Let the DJ talk',
+        djVozAyuda: 'Introduces each style out loud over soft music. For now, only in Spanish and not on iPhone.',
     },
     fr: {
         cuenta: 'Compte',
@@ -74,6 +78,8 @@ export const TEXTOS_AJUSTES = {
         djAlguna: 'Quelques-uns',
         djMuchas: 'Beaucoup',
         djNuevasAyuda: 'Ceux que tu n’as pas sont lus depuis le cloud, et tu peux les garder.',
+        djVoz: 'Laisser le DJ parler',
+        djVozAyuda: 'Présente chaque style de vive voix, avec la musique en fond. Pour l’instant, seulement en espagnol et pas sur iPhone.',
     },
     de: {
         cuenta: 'Konto',
@@ -97,6 +103,8 @@ export const TEXTOS_AJUSTES = {
         djAlguna: 'Einige',
         djMuchas: 'Viele',
         djNuevasAyuda: 'Die, die du nicht hast, kommen aus der Cloud, und du kannst sie speichern.',
+        djVoz: 'Der DJ spricht',
+        djVozAyuda: 'Stellt jeden Stil laut vor, mit leiser Musik im Hintergrund. Vorerst nur auf Spanisch und nicht auf dem iPhone.',
     },
     pt: {
         cuenta: 'Conta',
@@ -120,6 +128,8 @@ export const TEXTOS_AJUSTES = {
         djAlguna: 'Algumas',
         djMuchas: 'Muitas',
         djNuevasAyuda: 'As que você não tem tocam da nuvem, e você pode salvá-las.',
+        djVoz: 'O DJ fala',
+        djVozAyuda: 'Apresenta cada estilo em voz alta, com a música baixinha ao fundo. Por enquanto, só em espanhol e não no iPhone.',
     },
     zh: {
         cuenta: '账号',
@@ -143,6 +153,8 @@ export const TEXTOS_AJUSTES = {
         djAlguna: '偶尔',
         djMuchas: '多放',
         djNuevasAyuda: '你没有的歌曲从云端播放，也可以保存。',
+        djVoz: '让 DJ 说话',
+        djVozAyuda: '每换一种风格都会开口介绍，音乐在背景轻声播放。目前仅支持西班牙语，iPhone 暂不支持。',
     },
 };
 

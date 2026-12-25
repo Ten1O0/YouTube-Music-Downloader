@@ -173,6 +173,7 @@
     gap: var(--hueco);
 }
 
+:root[data-coche] .inicio-cuerpo .ini-rapidos .ini-rapido { grid-column: auto; }
 :root[data-coche] .ini-rapido { min-height: calc(var(--c) + 8px); padding: 6px 10px 6px 6px; gap: 11px; }
 :root[data-coche] .ini-rapido .ini-portada { width: calc(var(--c) - 6px); }
 :root[data-coche] .ini-rapido-nombre { font-size: 0.9rem; }
@@ -190,6 +191,18 @@
 :root[data-coche] .ini-ayuda { display: none; }
 :root[data-coche] .ini-carrusel { margin-inline: 0; padding-inline: 0; gap: 14px; padding-bottom: 0; scrollbar-width: none; }
 :root[data-coche] .ini-teja { width: 138px; }
+:root[data-coche] .ini-escaparate { grid-template-rows: repeat(2, 82px); grid-auto-columns: 250px; }
+:root[data-coche] .ini-escaparate .ini-teja { width: auto; }
+:root[data-coche] .ini-escaparate .ini-teja:first-child { grid-row: 1 / 3; }
+:root[data-coche] .ini-escaparate .ini-teja:not(:first-child) .ini-portada { width: 82px; }
+:root[data-coche] .ini-cartel { width: 250px; aspect-ratio: 16 / 10; border-radius: 18px; }
+/* Todo recto y quieto: al conducir, nada se mueve solo ni baila de altura */
+:root[data-coche] .ini-muro { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); padding-bottom: 0; }
+:root[data-coche] .ini-muro .ini-teja { width: auto; }
+:root[data-coche] .ini-muro .ini-teja:nth-child(even) { top: 0; }
+:root[data-coche] .ini-discos { overflow-x: auto; scrollbar-width: none; mask-image: none; }
+:root[data-coche] .ini-discos-cinta { animation: none; }
+:root[data-coche] .ini-discos-vuelta[aria-hidden] { display: none; }
 :root[data-coche] .ini-teja-nombre { font-size: 0.98rem; }
 :root[data-coche] .ini-teja-detalle { font-size: 0.88rem; }
 :root[data-coche] .ini-filas { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
@@ -476,7 +489,7 @@
 /* ── El DJ ── */
 :root[data-coche] .dj-vista { left: 0; z-index: 1006; }
 :root[data-coche] .dj-cabecera { position: absolute; top: 0; right: 0; z-index: 2; flex-direction: row-reverse; padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 12px) 0; }
-:root[data-coche] :is(.dj-marca, .dj-despues) { display: none; }
+:root[data-coche] .dj-marca { display: none; }
 :root[data-coche] .dj-icono { width: var(--c); height: var(--c); }
 :root[data-coche] .dj-icono svg { width: 28px; height: 28px; }
 :root[data-coche] .dj-icono .material-symbols-outlined { font-size: 26px; }
@@ -493,7 +506,7 @@
 
 :root[data-coche] .dj-caratula { grid-row: 1 / 3; grid-column: 1; width: min(38vw, calc(100dvh - var(--c) - 62px)); max-width: none; }
 :root[data-coche] .dj-estilo { grid-column: 2; align-self: center; padding-right: calc(var(--c) * 2); }
-:root[data-coche] .dj-ahora { grid-column: 2; gap: 10px; }
+:root[data-coche] .dj-ahora { grid-column: 2; align-self: stretch; gap: 10px; }
 
 :root[data-coche] .dj-titulo {
     display: -webkit-box;
@@ -510,6 +523,7 @@
 :root[data-coche] .dj-mando svg { width: 38px; height: 38px; }
 :root[data-coche] .dj-play { width: calc(var(--c) + 16px); height: calc(var(--c) + 16px); }
 :root[data-coche] .dj-play svg { width: 36px; height: 36px; }
+:root[data-coche] .dj-bajar { align-self: flex-start; min-height: var(--c); }
 :root[data-coche] .dj-otro { min-height: var(--c); margin-left: auto; padding: 0 20px; font-size: 1rem; }
 
 :root[data-coche] .dj-pie { flex-direction: row; align-items: center; gap: 12px; padding: 8px calc(env(safe-area-inset-right, 0px) + 24px) calc(env(safe-area-inset-bottom, 0px) + 8px) 24px; }

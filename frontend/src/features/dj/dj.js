@@ -19,8 +19,9 @@ import { FavoritesModule } from '../favorites/store.js';
 import { suenaDesdeLaNube } from '../nube/modelo.js';
 import { guardarDesdeLaNube } from '../nube/puente.js';
 import { PlayerModule } from '../player/player.js';
-import { claveArtista } from '../radio/pick.js';
 import { aspectoDe } from './aspecto.js';
+import { fraseDeConsejo, partesDeBloque, tituloDeBloque } from './frases.js';
+import { decir } from './locutor.js';
 import { puedeOir, SVG_MICRO } from './micro.js';
 import { escucharPeticion } from './microfono.js';
 import { alCambiarDj, estadoDj, otroEstilo, pedirAlDj, ponerDj } from './motor.js';
@@ -35,6 +36,8 @@ const $ = (sel) => vista?.querySelector(sel);
 let vista = null;
 let abierta = false;
 let reloj = 0;
+/** La canción que se ve: la que suena, aunque la siguiente ya se esté preparando. */
+let pintada = null;
 
 const SVG = {
     abajo: seguro('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'),
@@ -42,29 +45,9 @@ const SVG = {
     antes: seguro('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2.2v12H6zM19 6v12l-9-6z"/></svg>'),
     luego: seguro('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.8 6H18v12h-2.2zM5 6v12l9-6z"/></svg>'),
     poner: seguro('<svg class="dj-ico-poner" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="dj-ico-pausa" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>'),
-    guardar: seguro('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>'),
+    guardar: seguro('<svg class="dj-ico-bajar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><svg class="dj-ico-tuya" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'),
     enviar: seguro('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'),
 };
-
-/** El nombre del estilo. */
-export function tituloDeBloque(b) {
-    if (!b) return textoDj('dj');
-    if (b.tipo === 'busqueda') return b.dato.texto.charAt(0).toUpperCase() + b.dato.texto.slice(1);
-    if (b.tipo === 'cancion') return b.dato.cancion;
-    if (b.tipo === 'tuyas') return b.dato.lista || textoDj(`t_${b.dato.fuente}`);
-    if (['tuyasDe', 'tuyasSin'].includes(b.tipo)) return b.dato.texto.charAt(0).toUpperCase() + b.dato.texto.slice(1);
-    return textoDj(b.tipo === 'hora' ? `t_${b.dato.tramo}` : `t_${b.tipo}`, b.dato);
-}
-
-/** Lo que el DJ dice de él: siempre algo que es verdad. */
-export function fraseDeBloque(b) {
-    if (!b) return textoDj('presenta');
-    if (b.tipo.startsWith('tuyas')) return textoDj(`d_${b.tipo}`, { ...b.dato, donde: textoDj(`de_${b.dato.fuente}`, b.dato) });
-    if (b.tipo !== 'artista') return textoDj(`d_${b.tipo}`, b.dato);
-    // Sin nadie más en el bloque, no se promete gente parecida
-    const solo = b.canciones.every((s) => claveArtista(s) === b.dato.clave);
-    return textoDj(solo ? 'd_artistaSolo' : b.dato.semana >= 2 ? 'd_artistaSemana' : 'd_artista', b.dato);
-}
 
 /** Los colores y la luz del estilo, en cualquier elemento (la pantalla y la tarjeta del Inicio). */
 export function vestir(el, bloque) {
@@ -90,7 +73,6 @@ function montar() {
             <img class="dj-caratula" alt="">
             <div class="dj-ahora">
                 <div class="dj-cancion"><div class="dj-textos"><p class="dj-cancion-titulo"></p><p class="dj-cancion-artista"></p></div>
-                    <button type="button" class="dj-icono dj-guardar" data-dj="guardar" hidden>${SVG.guardar}</button>
                     <button type="button" class="dj-icono dj-favorita" data-dj="favorita" aria-pressed="false">${SVG.corazon}</button></div>
                 <div class="dj-progreso" aria-hidden="true"><i></i></div>
                 <div class="dj-mandos">
@@ -99,8 +81,8 @@ function montar() {
                     <button type="button" class="dj-icono dj-mando" data-dj="siguiente">${SVG.luego}</button>
                     <button type="button" class="dj-otro" data-dj="otro"><span class="material-symbols-outlined" aria-hidden="true">shuffle</span><span class="dj-otro-texto"></span></button>
                 </div>
+                <button type="button" class="dj-bajar" data-dj="guardar">${SVG.guardar}<span class="dj-bajar-texto"></span></button>
             </div>
-            <div class="dj-despues"><h3 class="dj-despues-titulo"></h3><ol class="dj-cola"></ol></div>
         </div>
         <footer class="dj-pie">
             <div class="dj-chips"></div>
@@ -139,11 +121,10 @@ function montar() {
 function pintarTextos() {
     if (!vista) return;
     vista.setAttribute('aria-label', textoDj('dj'));
-    const nombres = { cerrar: i18n.t('pq_close'), ajustes: textoDj('ajustes'), favorita: i18n.t('t_favorite'), guardar: textoDj('guardar'), anterior: i18n.t('t_prev'), siguiente: i18n.t('t_next'), escribir: textoDj('pide'), hablar: textoDj('hablar') };
+    const nombres = { cerrar: i18n.t('pq_close'), ajustes: textoDj('ajustes'), favorita: i18n.t('t_favorite'), anterior: i18n.t('t_prev'), siguiente: i18n.t('t_next'), escribir: textoDj('pide'), hablar: textoDj('hablar') };
     for (const [k, t] of Object.entries(nombres)) $(`[data-dj="${k}"]`)?.setAttribute('aria-label', t);
     $('.dj-otro-texto').textContent = textoDj('otroEstilo');
     $('.dj-hablar-texto').textContent = textoDj('hablale');
-    $('.dj-despues-titulo').textContent = textoDj('despues');
     $('.dj-chips').innerHTML = chipsDelDj().toString();
     $('#djPedir').placeholder = textoDj('pide');
     $('#djPedir').setAttribute('aria-label', textoDj('pide'));
@@ -151,10 +132,11 @@ function pintarTextos() {
 }
 
 let ultimoTitulo = '';
+let ultimaFrase = '';
 
 function pintar() {
     if (!vista || !abierta) return;
-    const { bloque, ocupado, activo, consejo } = estadoDj();
+    const { bloque, ocupado, activo, consejo, esperando } = estadoDj();
     const titulo = tituloDeBloque(bloque);
     vestir(vista, bloque);
     if (titulo !== ultimoTitulo) {
@@ -166,12 +148,17 @@ function pintar() {
         estilo.classList.add('dj-entra');
     }
     $('.dj-titulo').textContent = titulo;
-    const dice = ocupado?.clave === 'pensando' ? textoDj('pensando', ocupado) : consejo ? textoDj(consejo) : fraseDeBloque(bloque);
-    if ($('.dj-dice').textContent !== dice) $('.dj-dice').textContent = dice;
+    const deAhora = ocupado?.clave === 'pensando' ? textoDj('pensando', ocupado) : esperando ? textoDj('preparando') : consejo ? fraseDeConsejo(consejo) : '';
+    const [antes, dice] = deAhora ? ['', deAhora] : partesDeBloque(bloque);
+    const frase = html`${antes && html`<span class="dj-entrada">${antes} </span>`}${dice}`.toString();
+    if (frase !== ultimaFrase) { ultimaFrase = frase; $('.dj-dice').innerHTML = frase; }
     vista.toggleAttribute('aria-busy', Boolean(ocupado));
     $('[data-dj="otro"]').disabled = !activo || Boolean(ocupado);
 
-    const song = PlayerModule.cancionActual();
+    // Mientras la siguiente se prepara, se ve la que sigue sonando
+    if (!esperando || !pintada) pintada = PlayerModule.cancionActual();
+    vista.toggleAttribute('data-esperando', esperando);
+    const song = pintada;
     if (song) {
         const { titulo: t, artista } = nombreDe(song);
         $('.dj-cancion-titulo').textContent = t;
@@ -180,16 +167,22 @@ function pintar() {
         if ($('.dj-caratula').getAttribute('src') !== src) $('.dj-caratula').src = src;
         const favorita = FavoritesModule.isFavorite(song.videoId);
         $('.dj-favorita').setAttribute('aria-pressed', String(favorita));
-        const bajar = $('.dj-guardar');
-        bajar.hidden = !suenaDesdeLaNube(song);
-        bajar.toggleAttribute('data-aviso', Boolean(consejo) && !ocupado);
+        pintarGuardar(song, Boolean(consejo) && !ocupado);
     }
-    const { queue, currentIndex } = PlayerModule.getQueueState();
-    $('.dj-cola').innerHTML = html`${queue.slice(currentIndex + 1, currentIndex + 4).map((s) => {
-        const { titulo: t, artista } = nombreDe(s);
-        return html`<li><img src="${caratulaDe(s)}" alt="" width="44" height="44" onerror="this.src='favicon.png'"><span class="dj-cola-titulo">${t}</span><span class="dj-cola-artista">${artista}</span></li>`;
-    })}`.toString();
     pintarPulso();
+}
+
+/** videoId de la que se está descargando con el botón. */
+let bajando = null;
+
+/** «Descargar esta canción», siempre en su sitio: si ya es tuya, lo dice. */
+function pintarGuardar(song, aviso) {
+    const boton = $('.dj-bajar');
+    const estado = bajando === song.videoId ? 'bajando' : suenaDesdeLaNube(song) ? 'falta' : 'tuya';
+    boton.dataset.estado = estado;
+    boton.disabled = estado !== 'falta';
+    boton.toggleAttribute('data-aviso', aviso && estado === 'falta');
+    $('.dj-bajar-texto').textContent = textoDj({ falta: 'guardar', bajando: 'guardando', tuya: 'yaTuya' }[estado]);
 }
 
 /** Lo que cambia cada segundo: el botón y la barra. */
@@ -214,26 +207,30 @@ export async function hablarle() {
     if (!navigator.onLine) { avisar(textoDj('oirSinRed'), { duracion: 3500 }); return; }
     const sonaba = !PlayerModule.tiempo().parado;
     if (sonaba) PlayerModule.pause();
+    let noPuede = '';
     try {
         const hecho = await escucharPeticion(async (texto) => ({ texto, clave: await pedirAlDj(texto, { origen: 'voz' }) }));
-        if (hecho?.clave) avisar(textoDj(hecho.clave, hecho), { duracion: 4500 });
+        if (hecho?.clave) noPuede = textoDj(hecho.clave, hecho);
+        if (noPuede) avisar(noPuede, { duracion: 4500 });
         if (hecho && !abierta && estadoDj().activo) await abrirDj();
     } catch (err) {
         if (!(err instanceof NoOigo)) throw err;
         avisar(textoDj(err.clave), { duracion: 4500 });
     } finally {
         if (sonaba && PlayerModule.tiempo().parado) PlayerModule.resume();
+        // Quien se lo ha pedido hablando quizá no está mirando
+        if (noPuede) decir(noPuede);
     }
 }
 
 /** Descarga la que suena desde la nube: pasa a ser tuya, sin cortar la música. */
 async function guardarLaQueSuena() {
-    const song = PlayerModule.cancionActual();
-    const boton = $('.dj-guardar');
-    if (!song || !suenaDesdeLaNube(song) || boton.disabled) return;
-    boton.disabled = true;
+    const song = pintada;
+    if (!song || !suenaDesdeLaNube(song) || bajando) return;
+    bajando = song.videoId;
+    pintar();
     try { await guardarDesdeLaNube(song); } catch (err) { console.warn('[DJ]', err); avisar(textoDj('noGuardada'), { duracion: 3500 }); }
-    boton.disabled = false;
+    bajando = null;
     pintar();
 }
 
@@ -249,7 +246,7 @@ function alTocar(ev) {
     else if (accion === 'hablar') hablarle();
     else if (accion === 'escribir') { vista.setAttribute('data-escribiendo', ''); $('#djPedir').focus(); }
     else if (accion === 'favorita') {
-        const song = PlayerModule.cancionActual();
+        const song = pintada;
         if (song) FavoritesModule.toggleFavorite(song, null).then(() => { PlayerModule.updateFavBtn(); pintar(); });
     } else if (accion === 'guardar') guardarLaQueSuena();
     else if (accion === 'ajustes') {

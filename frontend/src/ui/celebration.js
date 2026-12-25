@@ -42,14 +42,4 @@ function createConfetti() {
 
 export function showSuccessAnimation() {
     createConfetti();
-
-    // Add a glow effect to container
-    const card = document.querySelector('.card');
-    card.style.boxShadow = '0 0 50px var(--success-color)';
-    card.style.borderColor = 'var(--success-color)';
-
-    setTimeout(() => {
-        card.style.boxShadow = '';
-        card.style.borderColor = '';
-    }, 1000);
 }

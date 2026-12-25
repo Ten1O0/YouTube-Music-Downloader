@@ -26,6 +26,8 @@ describe('lo que se dice sin querer decir nada', () => {
         ['no sé', 'no sé'],
         ['O Dj pon algo de tecno', 'pon algo de tecno'],
         ['baby Jake, no sé, jazz', 'jazz'],
+        ['Lady Jake,, no sé, jazz', 'jazz'],
+        ['VJ, eh, pon jazz', 'pon jazz'],
         ['Hoy tengo ganas de rock', 'Hoy tengo ganas de rock'],
     ]) test(`«${dicho}»`, () => assert.equal(limpiarHabla(dicho), queda));
 

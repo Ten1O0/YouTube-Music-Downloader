@@ -31,7 +31,7 @@ function accionesDeRadio(song) {
     return html`${seguro(guardarBtn)}<button class="pq-item-accion" type="button" data-radio-vetar="${song.src}" title="${i18n.t('radio_dislike')}" aria-label="${i18n.t('radio_dislike')}">${seguro(ICONO_VETAR)}</button>`;
 }
 
-export function createQueueSheet({ cola, siguientes, indice, fijarIndice, aleatorio, repeticion, play, toggleShuffle, toggleRepeat }) {
+export function createQueueSheet({ cola, siguientes, indice, fijarIndice, aleatorio, repeticion, sorpresa, play, toggleShuffle, toggleRepeat }) {
     const fullPlayerQueue = document.getElementById('fullPlayerQueue');
     const pqSheet = document.getElementById('playbackQueueSheet');
     const pqBackdrop = pqSheet?.querySelector('.pq-backdrop');
@@ -106,6 +106,12 @@ export function createQueueSheet({ cola, siguientes, indice, fijarIndice, aleato
 
     function renderMainQueueSection(pqQueueList, q) {
         if (!pqQueueList) return;
+        // Con el DJ no se enseña lo que viene: esa es la gracia
+        const secreto = sorpresa();
+        if (secreto) {
+            pqQueueList.innerHTML = html`<p class="pq-radio-ayuda">${secreto}</p>`;
+            return;
+        }
         // Lo que viene después de la que suena. Solo con «repetir todo» da la
         // vuelta: sin él, lo escuchado ya no es «siguiente» y la cola se acaba
         const repetir = repeticion() === 1;
