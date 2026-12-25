@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 
+import salida
+
 # Solo listas reales: las mezclas (RD…) cambian en cada visita y no se siguen
 RE_LISTA_ID = re.compile(r'^[A-Za-z0-9_-]{10,64}$')
 RE_LISTA_EN_URL = re.compile(r'[?&]list=([A-Za-z0-9_-]+)')
@@ -84,7 +86,7 @@ def leer_lista(lista_id, timeout=TIMEOUT):
     if not RE_LISTA_ID.match(lista_id or '') or lista_id.startswith('RD'):
         raise ListaNoDisponible('lista no válida')
     try:
-        proc = subprocess.run(  # noqa: S603 - lista de argumentos, sin shell; id validado
+        proc = salida.ejecutar(
             comando_lista(lista_id), capture_output=True, text=True, timeout=timeout,
             encoding='utf-8', errors='replace',
         )

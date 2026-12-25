@@ -12,13 +12,18 @@
 # Un solo vídeo no basta: en diciembre de 2026 YouTube bloqueó la conexión de casa para casi todo, pero seguía
 # dejando leer el de siempre (Rick Astley), y esta prueba dio dos días por buenos con todas las descargas fallando.
 #
+# Con SALIDA se prueba por el túnel, que es por donde descarga la app (plan 34). Si el túnel no contesta, se prueba por
+# la conexión propia, que es lo que hace también la app.
+#
 # Códigos de salida: 0 = correcto (sin cambios o actualizado), 1 = yt-dlp falla (sigue lo que había),
-# 2 = YouTube bloquea la conexión: no es culpa de la versión, así que no se cambia nada.
+# 2 = YouTube bloquea la conexión: no es culpa de la versión, así que no se cambia nada,
+# 3 = todo bien, pero el túnel no contesta.
 set -uo pipefail
 BASE="${BASE:-/opt/ytdlp}"
 NEW=$BASE/new; CUR=$BASE/current; PREV=$BASE/previous; MARCA=$BASE/bloqueado
 PAUSA="${PAUSA:-20}"      # segundos entre vídeos: pedirlos seguidos alimentaría el propio bloqueo
 VIDEOS="${VIDEOS:-6hytsVV2OqI kJQP7kiw5Fk 9bZkp7q19f0 fJ9rUzIMcZQ JGwWNGJdvx8 hT_nvWreIhg YQHsXMglC9A OPf0YbXqDm0 pRpeEdMmmQ0 CevxZvSJLk8 RgKAFK5djSk}"
+SALIDA="${SALIDA:-}"; CAIDO=0
 log() { echo "[music-ytdlp] $*"; }
 
 version_de() {   # version_de <ruta> <paquete>
@@ -33,7 +38,7 @@ PY
 leer() {         # leer <ruta> <id>
   local salida
   if salida="$(PYTHONPATH="$1" timeout 60 python -m yt_dlp --no-warnings --no-playlist --skip-download \
-      --js-runtimes node --remote-components ejs:github \
+      ${SALIDA:+--proxy "$SALIDA"} --js-runtimes node --remote-components ejs:github \
       -f bestaudio --print "AUDIO %(format_id)s" "https://www.youtube.com/watch?v=$2" 2>&1)" \
       && grep -q '^AUDIO ' <<<"$salida"; then return 0; fi
   grep -qiE "not a bot|HTTP Error 429|content isn.{1,3}t available, try again later" <<<"$salida" && return 2
@@ -58,6 +63,21 @@ probar() {       # probar <ruta> -> 0, 1 o 2, como leer
   return 2
 }
 
+# ¿Contesta el proxy del otro extremo del túnel? (con cualquier cosa: solo se le saluda)
+responde() {
+  python - "$1" <<'PY' 2>/dev/null
+import socket, sys, urllib.parse
+u = urllib.parse.urlsplit(sys.argv[1])
+with socket.create_connection((u.hostname, u.port), 10) as s:
+    s.settimeout(10)
+    s.sendall(b'GET / HTTP/1.0\r\n\r\n')
+    sys.exit(0 if s.recv(16).startswith(b'HTTP') else 1)
+PY
+}
+bien() {
+  [ "$CAIDO" -eq 1 ] && exit 3
+  exit 0
+}
 bloqueo() {
   touch "$MARCA"
   log "BLOQUEO: YouTube no deja leer los vídeos desde esta conexión. No es la versión de yt-dlp: sigue ${antes:-la de la imagen}"
@@ -70,6 +90,10 @@ desbloqueo() {
 }
 
 mkdir -p "$BASE"
+if [ -n "$SALIDA" ] && ! responde "$SALIDA"; then
+  log "TUNEL: la salida $SALIDA no contesta; se prueba por la conexión propia"
+  SALIDA=""; CAIDO=1
+fi
 antes="$(version_de "$CUR" yt-dlp)"; [ -z "$antes" ] && antes="$(version_de "" yt-dlp)"
 log "version en uso antes: ${antes:-desconocida}"
 
@@ -88,7 +112,7 @@ log "candidata: yt-dlp ${nueva:-?} + yt-dlp-ejs ${ejs:-?}"
 if [ "$nueva" = "$antes" ]; then
   probar "$CUR"
   case $? in
-    0) desbloqueo; log "ya estaba al dia ($antes) y funciona"; exit 0;;
+    0) desbloqueo; log "ya estaba al dia ($antes) y funciona"; bien;;
     2) bloqueo;;
   esac
   log "AVISO: $antes es la ultima version pero la prueba de extraccion falla"; exit 1
@@ -107,7 +131,7 @@ os.rename(new, cur)
 PY
     desbloqueo
     log "ACTUALIZADO y comprobado: ${antes:-imagen} -> $nueva (la anterior queda en previous)"
-    exit 0;;
+    bien;;
 esac
 
 log "ERROR: la candidata $nueva no consigue extraer audio. Se descarta y sigue ${antes:-la de la imagen}"

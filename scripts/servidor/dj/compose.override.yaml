@@ -5,11 +5,14 @@
 #
 # «dj» es una red interna sin salida a internet, solo con la app y estos dos. Sin
 # puertos publicados. Con menos prioridad de procesador que la app (cpu_shares).
+#
+# Y la salida de las descargas por el VPS (plan 34): «salida», abajo.
 services:
   app:
     environment:
       DJ_MODELO_URL: http://modelo:8080
       DJ_OIDO_URL: http://oido:8081
+      YTDLP_SALIDA: http://salida:8888
     networks: [dj]
 
   modelo:
@@ -62,8 +65,8 @@ services:
     environment:
       MODELO: /modelo
       HILOS: "6"
-    mem_limit: 1536m
-    memswap_limit: 1536m
+    mem_limit: 2g
+    memswap_limit: 2g
     cpus: "6.0"
     cpu_shares: 256
     pids_limit: 128
@@ -77,6 +80,39 @@ services:
       retries: 3
       start_period: 60s
       start_interval: 3s
+
+  # Un túnel SSH de un solo sentido, de casa al VPS: allí llega a un proxy que solo va a YouTube. La clave y la
+  # dirección están en secrets/salida (scripts/servidor/salida/instalar-casa.sh). Solo lo ve la red de salida de la app.
+  salida:
+    image: music-salida:1.0.0
+    build:
+      context: ./oido                    # no copia nada de ahí: basta con el paquete de ssh
+      network: host
+      dockerfile_inline: |
+        FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+        RUN apk add --no-cache openssh-client-default && adduser -D -H -u 10004 -s /sbin/nologin salida
+        USER 10004:10004
+        CMD ["ssh", "-F", "/ssh/config", "-N", "vps"]
+    restart: unless-stopped
+    user: "10004:10004"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: "1.0"
+    pids_limit: 32
+    volumes:
+      - ./secrets/salida:/ssh:ro
+    networks: [egress]
+    healthcheck:
+      # Contesta el proxy del otro lado, no solo el puerto de aquí
+      test: ["CMD-SHELL", "printf 'GET / HTTP/1.0\\r\\n\\r\\n' | nc -w 5 127.0.0.1 8888 | grep -q '^HTTP'"]
+      interval: 60s
+      timeout: 8s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
 
 networks:
   dj:

@@ -52,6 +52,7 @@ import lotes as lotes_mod
 import oido as oido_mod
 import pico as pico_mod
 import radio as radio_mod
+import salida as salida_mod
 from listas_youtube import ListaNoDisponible, MAX_CANCIONES_AL_SEGUIR, leer_lista, leer_salida, lista_de
 
 # ========================================
@@ -144,6 +145,9 @@ def youtube_limita(salida):
     """Si la salida de yt-dlp dice que YouTube limita al servidor, lo apunta. Devuelve si es así."""
     if not pico_mod.es_bloqueo(salida):
         return False
+    # Con otra salida libre (plan 34) no hay que parar el servicio: lo siguiente sale por ella
+    if salida_mod.salidas.quedan():
+        return True
     pico.bloqueo()
     app.logger.warning("YouTube está limitando al servidor: sin descargas nuevas durante "
                        f"{pico_mod.ENFRIAMIENTO_SEGUNDOS // 60} minutos")
@@ -912,7 +916,7 @@ def search_youtube():
     
     try:
         # Use yt-dlp to search YouTube
-        result = subprocess.run(  # noqa: S603 - lista de argumentos, sin shell; entrada validada
+        result = salida_mod.ejecutar(
             [
                 sys.executable, '-m', 'yt_dlp',
                 f'ytsearch20:{query}',  # Search for 20 results
@@ -993,7 +997,7 @@ def get_playlist_info():
     try:
 
         # Use yt-dlp to get playlist info
-        result = subprocess.run(  # noqa: S603 - lista de argumentos, sin shell; entrada validada
+        result = salida_mod.ejecutar(
             cmd,
             capture_output=True,
             text=True,
@@ -1041,7 +1045,7 @@ RADIO_TIMEOUT = 60
 def _leer_mezcla(url, hasta=MAX_CANCIONES_RADIO):
     """Los vídeos de una mezcla RD (o de una lista, para el DJ), con el mismo comando que el selector de listas."""
     try:
-        resultado = subprocess.run(  # noqa: S603 — lista de argumentos, sin shell; la URL la construye radio.py
+        resultado = salida_mod.ejecutar(
             build_playlist_cmd(url, 'RD', hasta=hasta), capture_output=True, text=True,
             timeout=RADIO_TIMEOUT, encoding='utf-8', errors='replace',
         )
@@ -1352,7 +1356,7 @@ def download_single_item(video_info, output_folder, audio_format=DEFAULT_AUDIO_F
 
         start_time = time.time()
         with limitador:
-            proc = subprocess.run(  # noqa: S603 - lista de argumentos, sin shell; entrada validada
+            proc = salida_mod.ejecutar(
                 cmd,
                 cwd=output_folder,
                 capture_output=True,
@@ -1529,8 +1533,8 @@ def get_playlist_count(url, hasta=MAX_CANCIONES_LISTA):
             '--playlist-end', str(hasta),
             url
         ]
-        result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8',  # noqa: S603 - lista de argumentos, sin shell; entrada validada
-                                timeout=TIMEOUT_RECUENTO)
+        result = salida_mod.ejecutar(cmd, capture_output=True, text=True, encoding='utf-8',
+                                     timeout=TIMEOUT_RECUENTO)
 
         if result.returncode == 0:
             try:
@@ -1572,41 +1576,57 @@ def resolve_download_input(input_text):
     return search_query, content_type, content_id, total_count
 
 
+# La información que ya leyó prefetch_video_metadata, en la carpeta de la descarga
+FICHA_VIDEO = 'ficha.info.json'
+TIMEOUT_FICHA = 15
+
+
 def prefetch_video_metadata(search_query, download_id):
-    """Pre-fetch metadata for a single video and update progress."""
+    """
+    Título, canal y duración del vídeo antes de descargarlo.
+
+    Guarda también la ficha entera, para que la descarga salga de ella: antes se
+    leía el vídeo dos veces, y cada lectura cuenta para que YouTube nos tome por
+    un robot (plan 34). Devuelve la salida por la que se leyó, o None si no pudo:
+    las direcciones de audio de la ficha solo valen para esa conexión.
+    """
     try:
-        meta_result = subprocess.run(  # noqa: S603 - lista de argumentos, sin shell; entrada validada
+        meta_result, por = salida_mod.ejecutar_por(
             [
                 sys.executable, '-m', 'yt_dlp',
                 '--dump-json', '--no-playlist', '--no-warnings',
                 '--js-runtimes', 'node',
                 # yt-dlp necesita el componente EJS remoto para resolver los desafíos JS
-        # del reproductor de YouTube. Decisión consciente (plan 02, T6, medida el
-        # 2026-09-21): sin la bandera, yt-dlp avisa de que su "challenge solver"
-        # empaquetado es la versión 0.4.0 y la soportada es la 0.8.0. Se mantiene.
-        # Revisar en cada actualización de yt-dlp.
-        # Se mantiene a propósito: ver la nota de la decisión (plan 02, T6) arriba.
-        '--remote-components', 'ejs:github',
+                # del reproductor de YouTube. Decisión consciente (plan 02, T6, medida el
+                # 2026-09-21): sin la bandera, yt-dlp avisa de que su "challenge solver"
+                # empaquetado es la versión 0.4.0 y la soportada es la 0.8.0. Se mantiene.
+                # Revisar en cada actualización de yt-dlp.
+                '--remote-components', 'ejs:github',
                 search_query
             ],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True, text=True, timeout=TIMEOUT_FICHA,
             encoding='utf-8', errors='replace',
             env=os.environ
         )
-        if meta_result.returncode == 0:
-            video_meta = json.loads(meta_result.stdout)
-            canal = video_meta.get('channel') or video_meta.get('uploader')
-            download_progress[download_id].update({
-                'title': video_meta.get('title', 'Video'),
-                'thumbnail': f"https://i.ytimg.com/vi/{video_meta.get('id')}/mqdefault.jpg",
-                # Para la biblioteca inteligente (plan 11): el canal, la duración
-                # y, si YouTube los sabe, artista y canción
-                **({'channel': canal} if canal else {}),
-                **({'duration': video_meta['duration']} if isinstance(video_meta.get('duration'), (int, float)) else {}),
-                **metadatos_musicales(video_meta),
-            })
+        if meta_result.returncode != 0:
+            return None
+        video_meta = json.loads(meta_result.stdout)
+        canal = video_meta.get('channel') or video_meta.get('uploader')
+        download_progress[download_id].update({
+            'title': video_meta.get('title', 'Video'),
+            'thumbnail': f"https://i.ytimg.com/vi/{video_meta.get('id')}/mqdefault.jpg",
+            # Para la biblioteca inteligente (plan 11): el canal, la duración
+            # y, si YouTube los sabe, artista y canción
+            **({'channel': canal} if canal else {}),
+            **({'duration': video_meta['duration']} if isinstance(video_meta.get('duration'), (int, float)) else {}),
+            **metadatos_musicales(video_meta),
+        })
+        with open(os.path.join(TEMP_DIR, download_id, FICHA_VIDEO), 'w', encoding='utf-8') as f:
+            f.write(meta_result.stdout)
+        return por
     except (subprocess.SubprocessError, OSError, json.JSONDecodeError) as e:
         app.logger.warning(f"Could not fetch metadata: {e}")
+        return None
 
 
 def audio_format_args(audio_format):
@@ -1962,9 +1982,34 @@ def finalize_download_status(download_id, proc, download_folder, total_count, ou
     )
 
 
+def _lanzar_descarga(cmd, download_folder, download_id):
+    """Una pasada de yt-dlp, contando su progreso. Devuelve el proceso y lo que escribió."""
+    proc = subprocess.Popen(  # noqa: S603 - lista de argumentos, sin shell; entrada validada
+        cmd,
+        cwd=download_folder,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        universal_newlines=True,
+        encoding='utf-8',
+        errors='replace',
+        env=os.environ,
+        creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+    )
+
+    download_processes[download_id] = proc
+
+    output_lines = process_ytdlp_output(proc, download_id)
+    proc.wait()
+    return proc, output_lines
+
+
 def run_download_task(download_id, content_type, search_query, total_count,
-                      audio_format=DEFAULT_AUDIO_FORMAT):
-    """Background task: build command, launch yt-dlp, monitor, and finalize."""
+                      audio_format=DEFAULT_AUDIO_FORMAT, leida_por=None):
+    """
+    Background task: build command, launch yt-dlp, monitor, and finalize.
+
+    `leida_por`: la salida por la que prefetch_video_metadata dejó la ficha del vídeo, si la dejó.
+    """
     download_folder = os.path.join(TEMP_DIR, download_id)
 
     try:
@@ -1979,22 +2024,14 @@ def run_download_task(download_id, content_type, search_query, total_count,
         )
         monitor_thread.start()
 
-        proc = subprocess.Popen(  # noqa: S603 - lista de argumentos, sin shell; entrada validada
-            cmd,
-            cwd=download_folder,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            universal_newlines=True,
-            encoding='utf-8',
-            errors='replace',
-            env=os.environ,
-            creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
-        )
-
-        download_processes[download_id] = proc
-
-        output_lines = process_ytdlp_output(proc, download_id)
-        proc.wait()
+        for por in salida_mod.salidas.candidatas():
+            # Con la ficha ya leída por esta misma salida, yt-dlp no vuelve a preguntar a YouTube por el vídeo. Si las
+            # direcciones de la ficha no le sirven, él mismo vuelve a leerlo
+            orden = [*cmd[:-1], '--load-info-json', FICHA_VIDEO] if por == leida_por else cmd
+            proc, output_lines = _lanzar_descarga(salida_mod.con_salida(orden, por), download_folder, download_id)
+            if (proc.returncode == 0 or is_download_cancelled(download_id)
+                    or not salida_mod.salidas.anotar(por, output_lines)):
+                break
 
         stop_monitor.set()
         monitor_thread.join(timeout=5)
@@ -2058,8 +2095,7 @@ def start_download():
         format=audio_format,
     )
 
-    if content_type == 'video':
-        prefetch_video_metadata(search_query, download_id)
+    leida_por = prefetch_video_metadata(search_query, download_id) if content_type == 'video' else None
 
     # Registro de uso: TODAS las descargas, con sesión o sin ella.
     # download_history solo recoge las de usuarios autenticados, que son una
@@ -2075,7 +2111,7 @@ def start_download():
     )
 
     executor.submit(run_download_task, download_id, content_type, search_query,
-                    total_count, audio_format)
+                    total_count, audio_format, leida_por)
 
     return jsonify({
         'download_id': download_id,
@@ -2122,8 +2158,8 @@ def _descargar_cancion_de_lote(download_id, cancion):
     if download_id not in download_progress or is_download_cancelled(download_id):
         return
     update_progress(download_id, status='starting', message='Iniciando descarga...', code='starting')
-    prefetch_video_metadata(cancion['objetivo'], download_id)
-    run_download_task(download_id, cancion['tipo'], cancion['objetivo'], 1, cancion['formato'])
+    leida_por = prefetch_video_metadata(cancion['objetivo'], download_id)
+    run_download_task(download_id, cancion['tipo'], cancion['objetivo'], 1, cancion['formato'], leida_por)
 
 
 gestor_lotes = lotes_mod.Lotes(
@@ -3221,7 +3257,7 @@ IMPORTAR_TIMEOUT = 30          # segundos por búsqueda
 def _ejecutar_busqueda_importar(consulta):
     """Una búsqueda de yt-dlp. Si falla, sin candidatas: la canción saldrá para revisar."""
     try:
-        resultado = subprocess.run(  # noqa: S603 — lista de argumentos, nunca shell
+        resultado = salida_mod.ejecutar(
             importar.comando_busqueda(sys.executable, consulta),
             capture_output=True, text=True, timeout=IMPORTAR_TIMEOUT,
             encoding='utf-8', errors='replace',

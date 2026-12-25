@@ -11,7 +11,7 @@ OUT=$(docker run --rm --name music-ytdlp-update \
   --network music_egress --dns 1.1.1.1 --dns 9.9.9.9 \
   --memory 1g --cpus 2 --pids-limit 256 \
   --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-  -e HOME=/cache -e TMPDIR=/work -e PYTHONPATH= \
+  -e HOME=/cache -e TMPDIR=/work -e PYTHONPATH= -e SALIDA=http://salida:8888 \
   -v "$D/ytdlp:/opt/ytdlp" -v "$D/cache:/cache" -v "$D/work:/work" \
   -v /usr/local/lib/music/ytdlp-update.sh:/ytdlp-update.sh:ro \
   --entrypoint bash "$IMG" /ytdlp-update.sh 2>&1)
@@ -22,6 +22,9 @@ avisar() { /usr/local/sbin/ntfy-notify --title "$1" --message "$2" --priority "$
 if [ "$RC" -eq 2 ]; then
   avisar "music: YouTube bloquea las descargas" \
     "Varios vídeos seguidos piden confirmar que no somos un bot. No es la versión de yt-dlp, es la conexión: casi todas las descargas van a fallar." 4 --tags warning
+elif [ "$RC" -eq 3 ]; then
+  avisar "music: el túnel con el VPS no responde" \
+    "Las descargas salen por la conexión de casa mientras tanto, y YouTube puede bloquearla. Mira el contenedor music-salida-1 y el servicio music-salida del VPS." 4 --tags warning
 elif [ "$RC" -ne 0 ]; then
   avisar "music: fallo al actualizar yt-dlp" "$(echo "$OUT" | tail -3 | cut -c1-300)" 4 --tags warning
 else

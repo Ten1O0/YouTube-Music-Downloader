@@ -3,8 +3,10 @@
 Importa que distinga un bloqueo de YouTube de una versión rota: con lo primero no hay que tocar nada y hay que avisar.
 """
 import os
+import socket
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -27,7 +29,7 @@ if a[:2] == ['-m', 'pip']:
 if a[:2] == ['-m', 'yt_dlp']:
     cual = os.path.basename(os.environ['PYTHONPATH'])
     with open(os.environ['REGISTRO'], 'a') as f:
-        f.write(cual + ' ' + a[-1][-11:] + '\\n')
+        f.write(cual + ' ' + a[-1][-11:] + (' tunel' if '--proxy' in a else '') + '\\n')
     with open(os.environ['REGISTRO']) as f:
         turno = sum(linea.startswith(cual + ' ') for linea in f) - 1
     que = os.environ['RESPUESTAS_' + cual.upper()].split()[turno]
@@ -57,12 +59,12 @@ def diario(tmp_path):
         d.mkdir(parents=True)
         (d / 'METADATA').write_text(f'Metadata-Version: 2.1\nName: yt-dlp\nVersion: {version}\n', encoding='utf-8')
 
-    def lanzar(candidata='2.0', new='', current='', dia='358'):
+    def lanzar(candidata='2.0', new='', current='', dia='358', tunel=''):
         registro = tmp_path / 'registro'
         registro.write_text('', encoding='utf-8')
         r = subprocess.run(
             ['bash', str(GUION)], capture_output=True, text=True, encoding='utf-8', check=False,
-            env={**os.environ, 'PATH': f"{bin_}:{os.environ['PATH']}", 'BASE': str(base), 'PAUSA': '0', 'DIA': dia,
+            env={**os.environ, 'PATH': f"{bin_}:{os.environ['PATH']}", 'BASE': str(base), 'PAUSA': '0', 'DIA': dia, 'SALIDA': tunel,
                  'CANDIDATA': candidata, 'REGISTRO': str(registro), 'PYTHONIOENCODING': 'utf-8',
                  'RESPUESTAS_NEW': new, 'RESPUESTAS_CURRENT': current})
         r.pedidos = registro.read_text(encoding='utf-8').split('\n')[:-1]
@@ -130,3 +132,41 @@ def test_cada_dia_prueba_videos_distintos(diario):
     hoy = diario(candidata='1.0', current='bien bien', dia='008').pedidos
     manana = diario(candidata='1.0', current='bien bien', dia='009').pedidos
     assert not set(hoy) & set(manana)
+
+
+@pytest.fixture
+def proxy():
+    """Un proxy de mentira que contesta a quien le saluda."""
+    oyente = socket.create_server(('127.0.0.1', 0))
+
+    def atender():
+        while True:
+            try:
+                c, _ = oyente.accept()
+            except OSError:
+                return
+            with c:
+                c.recv(100)
+                c.sendall(b'HTTP/1.0 403 Filtered\r\n\r\n')
+
+    threading.Thread(target=atender, daemon=True).start()
+    yield f'http://127.0.0.1:{oyente.getsockname()[1]}'
+    oyente.close()
+
+
+def test_prueba_por_el_tunel_que_es_por_donde_descarga_la_app(diario, proxy):
+    diario.instalada('1.0')
+    r = diario(candidata='1.0', current='bien bien', tunel=proxy)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert all(p.endswith(' tunel') for p in r.pedidos)
+
+
+def test_con_el_tunel_caido_prueba_por_casa_y_avisa(diario):
+    with socket.create_server(('127.0.0.1', 0)) as s:
+        libre = s.getsockname()[1]
+    diario.instalada('1.0')
+    r = diario(new='bien bien', tunel=f'http://127.0.0.1:{libre}')
+    assert r.returncode == 3, r.stdout + r.stderr
+    assert 'TUNEL' in r.stdout
+    assert not any(p.endswith(' tunel') for p in r.pedidos)
+    assert diario.en_uso() == ['yt_dlp-2.0.dist-info']

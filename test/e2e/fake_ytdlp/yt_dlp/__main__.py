@@ -189,6 +189,10 @@ def main():
         return 0
 
     # --- Descarga ---
+    # Con la ficha ya leída (plan 34) no llega la URL, sino el JSON que dio --dump-json
+    if "--load-info-json" in argv:
+        with open(valor(argv, "--load-info-json"), encoding="utf-8") as fh:
+            objetivo = json.load(fh)["id"]
     es_playlist = "--no-playlist" not in argv
     elegidos = (la_lista() if es_mix else CATALOGO) if es_playlist else [porId(objetivo)]
     extension = valor(argv, "--audio-format", "m4a")
