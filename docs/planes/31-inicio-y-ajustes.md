@@ -1,6 +1,6 @@
 # 31 — Un Inicio de verdad, y los Ajustes por temas
 
-**Estado:** hecho · sin desplegar · pedido por el usuario el 2026-12-24 · **Prioridad:** 🟠 Alto · **Depende de:** 24 (listas), 29 (la nube)
+**Estado:** hecho · desplegado en la 2.6.0 (2026-12-24) · pedido por el usuario el 2026-12-24 · **Prioridad:** 🟠 Alto · **Depende de:** 24 (listas), 29 (la nube)
 
 > El usuario: la pantalla principal no debería ser la de descargar, sino una con
 > tus canciones, tus listas, recomendaciones y el DJ, como en Spotify. Descargar

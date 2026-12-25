@@ -2,7 +2,7 @@
 
 **Origen:** petición del usuario (2026-12-24): los botones del coche eran pequeños,
 sobre todo los del menú lateral, y conducir no deja mirar la pantalla con calma.
-**Estado:** hecho · sin desplegar
+**Estado:** hecho · desplegado en la 2.6.0 (2026-12-24)
 
 ## Dónde se ve
 

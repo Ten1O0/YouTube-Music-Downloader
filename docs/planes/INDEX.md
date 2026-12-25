@@ -84,12 +84,12 @@ Qué puede romperse.
 | 27 | [Ninguna canción ni lista sin portada](27-ninguna-portada-vacia.md) | 🟡 Medio | portadas generadas y carátulas recuperadas **(nuevo)**: T1-T5 | hecho · sin desplegar · *en paralelo por dos sesiones* | 24 |
 | 28 | [Animaciones fluidas en el móvil](28-animaciones-fluidas.md) | 🟠 Medio | vuelo y animaciones a 15–20 fps en el móvil **(nuevo)**: C1-C8, T0-T7 | hecho · versión 2.3.0 | 09, 19 |
 | 29 | [Escuchar desde la nube, y que lo tuyo sea tuyo](29-escuchar-desde-la-nube.md) | 🟡 Medio | propuesta del usuario **(nuevo)**: T0-T8 | hecho · sin desplegar · *en paralelo por dos sesiones* | 13, 15, 16, 26 |
-| 30 | [La música vuelve sola, y el coche funciona](30-coche-y-vuelta-del-audio.md) | 🟠 Alto | la música no vuelve tras YouTube; fallos en el coche **(nuevo)**: C1-C6, T1-T7 | hecho · sin desplegar | 16 |
-| 31 | [Un Inicio de verdad, y los Ajustes por temas](31-inicio-y-ajustes.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: T1-T5 | hecho · sin desplegar | 24, 29 |
-| 32 | [El DJ](32-dj.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: fases 1-4 | fases 1, 2 y 3 desplegadas (2.6.0) · 4 (la voz) y arreglos, sin desplegar | 16, 29, 31 |
-| 33 | [Una pantalla para el coche](33-pantalla-de-coche.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · sin desplegar | 30, 31, 32 |
+| 30 | [La música vuelve sola, y el coche funciona](30-coche-y-vuelta-del-audio.md) | 🟠 Alto | la música no vuelve tras YouTube; fallos en el coche **(nuevo)**: C1-C6, T1-T7 | hecho · desplegado (2.6.0) | 16 |
+| 31 | [Un Inicio de verdad, y los Ajustes por temas](31-inicio-y-ajustes.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: T1-T5 | hecho · desplegado (2.6.0) | 24, 29 |
+| 32 | [El DJ](32-dj.md) | 🟠 Alto | propuesta del usuario **(nuevo)**: fases 1-4 | desplegado: fases 1-3 (2.6.0), 4 (la voz) y arreglos (2.7.0) | 16, 29, 31 |
+| 33 | [Una pantalla para el coche](33-pantalla-de-coche.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · desplegado (2.6.0) | 30, 31, 32 |
 | 34 | [YouTube bloquea la conexión de casa](34-bloqueo-de-youtube.md) | 🔴 Crítico | las descargas fallan desde el 23-12-2026 **(nuevo)** | descargas por el VPS · **decidir antes del 4-2-2027** | 21, 32 |
-| 36 | [Playlists para ti, un Inicio con más vida y un límite a la nube](36-playlists-y-limite.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · sin desplegar | 31, 32, 34 |
+| 36 | [Playlists para ti, un Inicio con más vida y un límite a la nube](36-playlists-y-limite.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · desplegado (2.7.0) | 31, 32, 34 |
 
 ## Orden recomendado
 

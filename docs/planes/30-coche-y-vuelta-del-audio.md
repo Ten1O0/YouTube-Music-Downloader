@@ -1,6 +1,6 @@
 # 30 — La música vuelve sola, y el coche funciona
 
-**Estado:** hecho · sin desplegar · pedido por el usuario el 2026-12-24 · **Prioridad:** 🟠 Alto · **Depende de:** 16 (radio)
+**Estado:** hecho · desplegado en la 2.6.0 (2026-12-24) · pedido por el usuario el 2026-12-24 · **Prioridad:** 🟠 Alto · **Depende de:** 16 (radio)
 
 > El usuario: «si está escuchando música y luego se va a YouTube y pulsa en
 > algún vídeo, la música se para, lo cual está bien. Pero al parar el vídeo la

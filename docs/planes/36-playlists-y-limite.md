@@ -1,6 +1,6 @@
 # 36 · Playlists para ti, un Inicio con más vida y un límite a la nube
 
-> **Estado:** hecho, sin desplegar (25-12-2026).
+> **Estado:** hecho y desplegado en la 2.7.0 (25-12-2026).
 > **Origen:** petición del usuario tras probar la versión local.
 
 ## 1. Playlists para ti
