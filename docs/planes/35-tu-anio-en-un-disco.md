@@ -1,6 +1,6 @@
 # 35 · Tu año en un disco
 
-> **Estado:** hecho, sin desplegar.
+> **Estado:** desplegado en la 2.8.0 (2026-12-25).
 > **Origen:** el usuario encontraba los paneles de «Tu año en música» (plan 17) aburridos y con
 > textos cortados. Aprobó la maqueta con el disco.
 

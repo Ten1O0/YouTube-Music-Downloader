@@ -1,6 +1,6 @@
 # 37 · La página del DJ y su logo
 
-> **Estado:** hecho, sin desplegar.
+> **Estado:** desplegado en la 2.8.0 (2026-12-25).
 > **Origen:** el usuario quería que el DJ tuviera su propia portada, como en Spotify, y saber de un
 > vistazo si lo que suena lo pone el DJ.
 
