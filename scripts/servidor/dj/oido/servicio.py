@@ -1,9 +1,9 @@
 """
-El oído del DJ: un servicio mínimo que convierte voz en texto con Parakeet TDT
-0.6B v3 (NVIDIA, CC-BY-4.0) y sherpa-onnx.
+El oído del DJ: un servicio mínimo que convierte voz en texto con Cohere
+Transcribe 2 (Apache 2.0) y transcribe.cpp (MIT).
 
     POST /oir     sonido sin comprimir (s16le, un canal, 16 kHz) -> {"texto": "…", "callado": 1.9}
-                  `callado`: segundos desde que empezó la última palabra (null sin palabras)
+                  `callado`: segundos desde que empezó la última sílaba (null sin palabras)
     GET  /salud   200 cuando el modelo está cargado
 
 Solo lo llama la app, por una red de Docker sin salida a internet. No guarda ni
@@ -19,31 +19,36 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FRECUENCIA = 16_000
 MAX_BYTES = FRECUENCIA * 2 * 21
+# Las esperas de la app (silencio.js) se ajustaron con Parakeet, que daba el tiempo de cada sílaba. Este da el de la palabra:
+# contando desde el principio de una larga se cortaría antes a quien habla. Con este margen los dos coinciden.
+SILABA_MS = 150
 
 
 def callado(duracion, tokens, tiempos):
-    """Cuánto hace que empezó la última palabra. Los signos no cuentan: el punto final llega con el ruido de después."""
+    """Cuánto hace de la última palabra. Los signos no cuentan: el punto final llega con el ruido de después."""
     ultima = max((tiempos[i] for i, token in enumerate(tokens) if re.search(r'\w', token)), default=None)
     return None if ultima is None else round(max(0.0, duracion - ultima), 2)
 
 
-def cargar(carpeta, hilos):
+def _solo_errores(nivel, mensaje):
+    """El motor cuenta cada petición por stderr: del registro solo interesan los fallos."""
+    if nivel == 3:
+        print(f'motor: {mensaje.strip()}', file=sys.stderr, flush=True)
+
+
+def cargar(modelo, hilos, idioma):
     """El reconocedor: función de bytes PCM a (texto, callado)."""
     import numpy as np
-    import sherpa_onnx
+    import transcribe_cpp
 
-    modelo = sherpa_onnx.OfflineRecognizer.from_transducer(
-        encoder=f'{carpeta}/encoder.int8.onnx', decoder=f'{carpeta}/decoder.int8.onnx',
-        joiner=f'{carpeta}/joiner.int8.onnx', tokens=f'{carpeta}/tokens.txt',
-        num_threads=hilos, model_type='nemo_transducer')
+    transcribe_cpp.set_log_callback(_solo_errores)
+    sesion = transcribe_cpp.Model(modelo, backend='cpu').session(n_threads=hilos)
 
     def oir(pcm):
         muestras = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
-        flujo = modelo.create_stream()
-        flujo.accept_waveform(FRECUENCIA, muestras)
-        modelo.decode_stream(flujo)
-        r = flujo.result
-        return r.text.strip(), callado(len(muestras) / FRECUENCIA, r.tokens, r.timestamps)
+        r = sesion.run(muestras, language=idioma, timestamps='word')
+        tiempos = [max(p.t0_ms, p.t1_ms - SILABA_MS) / 1000 for p in r.words]
+        return r.text.strip(), callado(len(muestras) / FRECUENCIA, [p.text for p in r.words], tiempos)
 
     oir(bytes(FRECUENCIA * 2))      # la primera vez tarda más: que no le toque a nadie
     return oir
@@ -90,7 +95,7 @@ def manejador(oir):
 
 
 if __name__ == '__main__':
-    oido = cargar(os.environ.get('MODELO', '/modelo'), int(os.environ.get('HILOS', '4')))
+    oido = cargar(os.environ['MODELO'], int(os.environ.get('HILOS', '4')), os.environ.get('IDIOMA', 'es'))
     print('oído listo', flush=True)
     donde = ('0.0.0.0', int(os.environ.get('PUERTO', '8081')))  # noqa: S104 - en su contenedor, sin puertos publicados
     ThreadingHTTPServer(donde, manejador(oido)).serve_forever()

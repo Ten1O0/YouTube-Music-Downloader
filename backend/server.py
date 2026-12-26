@@ -1140,7 +1140,7 @@ def dj_entender():
         return jsonify({'error': 'El DJ no puede pensar ahora mismo'}), 503
 
 
-# El micrófono (fase 3). Parakeet va en otro servicio de la misma máquina, sin
+# El micrófono (fase 3). Quien oye va en otro servicio de la misma máquina, sin
 # salida a internet. Sin DJ_OIDO_URL, la app dice que ahora no puede oír. El
 # audio no se guarda ni se apunta: lo que queda en el registro es el texto.
 DJ_OIDO_URL = os.environ.get('DJ_OIDO_URL', '').rstrip('/')

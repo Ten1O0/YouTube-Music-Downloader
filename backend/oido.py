@@ -2,7 +2,7 @@
 El micrófono del DJ (plan 32, fase 3): de lo que se le dice a texto.
 
 La app graba unos segundos y los manda; aquí se pasan a sonido sin comprimir con
-ffmpeg y se los entiende Parakeet, en un servicio de la misma máquina
+ffmpeg y se los entiende Cohere Transcribe 2, en un servicio de la misma máquina
 (scripts/servidor/dj/oido). El audio no se guarda: vive en memoria lo que tarda
 en leerse, y a nadie de fuera le llega.
 

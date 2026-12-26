@@ -45,14 +45,14 @@ services:
       start_interval: 3s
 
   oido:
-    image: music-oido:1.1.0
+    image: music-oido:2.0.0
     build:
       context: ./oido                    # servicio.py; el modelo va en un volumen, no en la imagen
       network: host                      # como en la app: el DNS de la red por defecto está bloqueado
       dockerfile_inline: |
         FROM python:3.12.16-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
         ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
-        RUN pip install --only-binary=:all: numpy==2.5.5 sherpa-onnx==2.0.4
+        RUN pip install --only-binary=:all: numpy==2.5.5 transcribe-cpp==0.6.0 transcribe-cpp-native==0.6.0
         COPY servicio.py /app/servicio.py
         USER 10003:10003
         CMD ["python", "/app/servicio.py"]
@@ -64,15 +64,16 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
     environment:
-      MODELO: /modelo
+      MODELO: /modelo/cohere-transcribe-2.0-Q8_0.gguf
       HILOS: "6"
-    mem_limit: 2g
-    memswap_limit: 2g
+      IDIOMA: es
+    mem_limit: 4g                        # usa unos 2,5: el archivo del modelo, 2,2 GB, va en memoria
+    memswap_limit: 4g
     cpus: "6.0"
     cpu_shares: 256
     pids_limit: 128
     volumes:
-      - /srv/appdata/public/music/modelos/parakeet:/modelo:ro
+      - /srv/appdata/public/music/modelos/cohere:/modelo:ro
     networks: [dj]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/salud', timeout=4)"]
@@ -90,7 +91,7 @@ services:
       dockerfile_inline: |
         FROM python:3.12.16-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
         ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
-        # La 2.0.4 de sherpa-onnx, la del oído, se salta las palabras en español
+        # La 2.0.4 de sherpa-onnx se salta las palabras en español
         RUN pip install --only-binary=:all: numpy==2.5.5 sherpa-onnx==1.12.40
         COPY servicio.py /app/servicio.py
         USER 10003:10003

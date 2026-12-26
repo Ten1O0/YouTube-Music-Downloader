@@ -1,5 +1,5 @@
 """
-El micrófono del DJ (plan 32, fase 3): de la grabación al texto. Parakeet se
+El micrófono del DJ (plan 32, fase 3): de la grabación al texto. El modelo se
 sustituye; ffmpeg, donde lo hay, es el de verdad.
 """
 
@@ -9,10 +9,12 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from types import SimpleNamespace
 
 import pytest
 
@@ -151,3 +153,32 @@ def test_el_punto_final_no_es_una_palabra(servicio):
     assert modulo.callado(5.0, [' pon', ' rock', '.'], [0.4, 0.9, 4.6]) == 4.1
     assert modulo.callado(5.0, ['.', '…'], [1.0, 2.0]) is None
     assert modulo.callado(5.0, [], []) is None
+
+
+def test_el_motor_dice_el_texto_y_cuando_acabo_sin_contar_nada_en_el_registro(servicio, monkeypatch, capsys):
+    _, modulo = servicio
+    pedido = {}
+
+    class Muestras:         # lo justo de numpy, que aquí no está instalado
+        def __init__(self, n): self.n = n
+        def __len__(self): return self.n
+        def astype(self, _tipo): return self
+        def __truediv__(self, _tope): return self
+
+    class Sesion:
+        def run(self, muestras, **opciones):
+            pedido.update(opciones, n=len(muestras))
+            palabras = [SimpleNamespace(text='Pon', t0_ms=200, t1_ms=400), SimpleNamespace(text='tranquilo.', t0_ms=600, t1_ms=1350)]
+            return SimpleNamespace(text=' Pon tranquilo. ', words=palabras)
+
+    motor = SimpleNamespace(
+        set_log_callback=lambda f: pedido.update(registro=f),
+        Model=lambda ruta, backend: SimpleNamespace(session=lambda n_threads: Sesion()))
+    monkeypatch.setitem(sys.modules, 'transcribe_cpp', motor)
+    monkeypatch.setitem(sys.modules, 'numpy', SimpleNamespace(int16=2, float32=4, frombuffer=lambda b, ancho: Muestras(len(b) // ancho)))
+    oir = modulo.cargar('modelo.gguf', 2, 'es')
+    assert oir(b'\0\0' * modulo.FRECUENCIA * 3) == ('Pon tranquilo.', 1.8)      # la última sílaba, no la palabra entera
+    assert (pedido['language'], pedido['timestamps'], pedido['n']) == ('es', 'word', modulo.FRECUENCIA * 3)
+    pedido['registro'](1, 'lo que sea')
+    pedido['registro'](3, 'sin memoria')
+    assert capsys.readouterr().err == 'motor: sin memoria\n'

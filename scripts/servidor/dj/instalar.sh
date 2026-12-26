@@ -3,7 +3,7 @@
 # copiada y los modelos en ella:
 #
 #   instalar.sh ORIGEN [BASE] [DATOS]
-#     ORIGEN/compose.override.yaml, ORIGEN/oido/servicio.py, ORIGEN/modelos/{lfm3-1.7b.gguf,parakeet/…}
+#     ORIGEN/compose.override.yaml, ORIGEN/oido/servicio.py, ORIGEN/modelos/{lfm3-1.7b.gguf,cohere/cohere-transcribe-2.0-Q8_0.gguf}
 #
 # No toca la app: queda igual hasta el siguiente scripts/deploy.sh, que la une a ellos. Si algo falla, quita lo suyo.
 # La voz va aparte, después: instalar-voz.sh.
@@ -17,10 +17,7 @@ cd "$BASE"
 echo "[1/4] Comprobando los modelos..."
 (cd "$ORIGEN/modelos" && sha256sum --quiet -c - <<'SUMAS'
 3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4  lfm3-1.7b.gguf
-0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5  parakeet/decoder.int8.onnx
-75746d7d8c3c386eb12e4a853f97bc821c577f2635aba078777ed3466c5dfd2f  parakeet/encoder.int8.onnx
-cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98  parakeet/joiner.int8.onnx
-d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d  parakeet/tokens.txt
+5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca  cohere/cohere-transcribe-2.0-Q8_0.gguf
 SUMAS
 )
 
@@ -37,9 +34,9 @@ quitar() {
 trap quitar EXIT
 
 echo "[2/4] Copiando..."
-install -d -m 755 "$DATOS/modelos/parakeet" oido
+install -d -m 755 "$DATOS/modelos/cohere" oido
 install -m 644 "$ORIGEN/modelos/lfm3-1.7b.gguf" "$DATOS/modelos/"
-install -m 644 "$ORIGEN"/modelos/parakeet/*.onnx "$ORIGEN/modelos/parakeet/tokens.txt" "$DATOS/modelos/parakeet/"
+install -m 644 "$ORIGEN"/modelos/cohere/*.gguf "$DATOS/modelos/cohere/"
 install -m 644 "$ORIGEN/oido/servicio.py" oido/
 install -m 644 "$ORIGEN/compose.override.yaml" compose.override.yaml
 docker compose config --quiet
