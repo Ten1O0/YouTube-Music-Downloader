@@ -5231,10 +5231,16 @@ test('201 · tocar el DJ abre su página; su logo marca lo que pone él, en la b
     await expect(page.locator('#fullPlayerSource')).not.toHaveText('DJ');
 });
 
+/** Lo que se escribe en la tarjeta del DJ, en Inicio. */
+async function pedirEnInicio(page, texto) {
+    await page.fill('#iniDjPedir', texto);
+    await page.press('#iniDjPedir', 'Enter');
+}
+
 test('176 · al DJ se le pide algo, con un botón o escrito; lo que no puede, lo dice y sigue', async ({ page }) => {
     await conMusica(page);
     // Desde Inicio, sin haberlo encendido
-    await page.locator('.ini-dj [data-pedir="favoritas"]').click();
+    await pedirEnInicio(page, 'mis favoritas');
     const dj = page.locator('#djVista');
     await expect(dj.locator('.dj-titulo')).toHaveText('De tus favoritas');
     await expect(dj.locator('.dj-dice')).toContainText('6');
@@ -5469,7 +5475,7 @@ test('186 · «siguiente» en el DJ no deja la música parada, aunque la que toc
     // De las seis favoritas, solo dos están descargadas; las demás tardan cuatro segundos en llegar
     await conOtraBiblioteca(page, (s, i) => ([1, 2, 4, 5].includes(i) ? { ...s, nube: true, src: `nube://${s.videoId}` } : s));
     await page.route('**/api/start-download', async (r) => { await new Promise((ok) => { setTimeout(ok, 4_000); }); await r.continue(); });
-    await page.locator('.ini-dj [data-pedir="favoritas"]').click();
+    await pedirEnInicio(page, 'mis favoritas');
     const dj = page.locator('#djVista');
     await expect(dj.locator('.dj-titulo')).toHaveText('De tus favoritas');
     await suenaDeVerdad(page);
@@ -5523,7 +5529,7 @@ test('187 · en el DJ, «siguiente» sigue el orden que ya había: lo que llega 
 
 test('188 · tres «siguiente» seguidos cambian de estilo, lo dice y sigue sonando', async ({ page }) => {
     await conMusica(page);
-    await page.locator('.ini-dj [data-pedir="favoritas"]').click();
+    await pedirEnInicio(page, 'mis favoritas');
     const dj = page.locator('#djVista');
     await expect(dj.locator('.dj-titulo')).toHaveText('De tus favoritas');
     await suenaDeVerdad(page);
@@ -5548,7 +5554,7 @@ test('189 · el DJ presenta cada estilo de viva voz, con la canción bajita, y a
     wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
     await page.route('**/api/dj/voz', (r) => { dichas.push(r.request().postDataJSON().texto); return r.fulfill({ status: 200, contentType: 'audio/wav', body: wav }); });
     const volumen = () => page.evaluate(() => { const a = document.getElementById('mainAudio'); return a.paused ? -1 : a.volume; });
-    await page.locator('.ini-dj [data-pedir="favoritas"]').click();
+    await pedirEnInicio(page, 'mis favoritas');
     const dj = page.locator('#djVista');
     await expect.poll(volumen, { intervals: [50] }).toBeGreaterThan(0);
     const lleno = await page.evaluate(() => Math.max(document.getElementById('mainAudio').volume, 0.2));
@@ -6362,4 +6368,50 @@ test('220 · ni desde el 7 de enero ni con pocas escuchas se invita a nadie', as
     await page.waitForTimeout(2500);
     await expect(page.locator('#anioBanda')).toHaveCount(0);
     await expect(page.locator('#anioAviso')).toBeHidden();
+});
+
+test('221 · la tarjeta del DJ, en el móvil: se escribe a la izquierda, se habla a la derecha y lo escrito no se pierde', async ({ page }) => {
+    await conMicrofono(page);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await conMusica(page);
+    const campo = page.locator('#iniDjPedir');
+    const micro = page.locator('.ini-dj-hablar');
+    const enviar = page.locator('.ini-dj-enviar');
+    await expect(campo).toHaveAttribute('placeholder', 'Escríbele o háblale');
+    await expect(micro).toBeVisible();
+    await expect(enviar).toBeHidden();
+    await expect(page.locator('.ini-dj [data-pedir]')).toHaveCount(0);
+    const [c, m, t] = [await campo.boundingBox(), await micro.boundingBox(), await page.locator('.ini-dj').boundingBox()];
+    expect(m.x).toBeGreaterThanOrEqual(c.x + c.width);
+    expect(m.x + m.width).toBeLessThanOrEqual(t.x + t.width);
+    expect(m.width).toBeGreaterThanOrEqual(48);
+    // La invitación a escribir cabe entera
+    expect(await campo.evaluate((n) => {
+        const x = document.createElement('canvas').getContext('2d');
+        x.font = getComputedStyle(n).font;
+        return x.measureText(n.placeholder).width <= n.clientWidth;
+    })).toBe(true);
+
+    // Con algo escrito, el micrófono deja su sitio a «enviar», y tocar el campo no abre la página del DJ
+    await campo.click();
+    await campo.fill('mis fav');
+    await expect(enviar).toBeVisible();
+    await expect(micro).toBeHidden();
+    await expect(page.locator('#djView')).toBeHidden();
+    // La biblioteca cambia mientras se escribe: ni se borra lo escrito ni se va el teclado
+    await page.evaluate(async () => {
+        const db = await new Promise((ok) => { const q = indexedDB.open('YTMusicDB'); q.onsuccess = () => ok(q.result); });
+        const kv = db.transaction('kv_store', 'readwrite').objectStore('kv_store');
+        const listas = await new Promise((ok) => { const q = kv.get('ytdl_playlists'); q.onsuccess = () => ok(q.result ?? []); });
+        kv.put([...listas, { id: '1799999999999', name: 'Recién llegada', createdAt: new Date().toISOString(), songs: [{ src: 'nube://recienllega', nube: true, videoId: 'recienllega', title: 'A - B', artist: 'A', track: 'B' }] }], 'ytdl_playlists');
+        db.close();
+        document.dispatchEvent(new CustomEvent('biblioteca-pintada'));
+    });
+    await page.waitForTimeout(3000);
+    await expect(campo).toBeFocused();
+    await expect(campo).toHaveValue('mis fav');
+    await campo.fill('mis favoritas');
+    await enviar.click();
+    await expect(page.locator('#djVista .dj-titulo')).toHaveText('De tus favoritas', { timeout: 15_000 });
+    await suenaDeVerdad(page);
 });

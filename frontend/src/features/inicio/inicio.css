@@ -199,24 +199,49 @@
 .ini-dj-poner--espera { animation: latido 0.8s ease-in-out infinite alternate; }
 
 
-.ini-dj-chips,
 .ini-carrusel {
     display: flex;
     overflow-x: auto;
     scrollbar-width: none;
 }
 
-.ini-dj-abajo { display: flex; align-items: center; gap: 10px; margin-right: -20px; }
-.ini-dj-chips { flex: 1; min-width: 0; gap: 8px; padding-right: 20px; }
-
-/* Hablarle: el botón que más se ve de la tarjeta, junto al de ponerlo */
-.ini-dj-hablar {
-    flex: none;
+/* Pedirle: se escribe a la izquierda y se le habla a la derecha. Con algo escrito, el micrófono es «enviar» */
+.ini-dj-abajo {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 52px;
-    padding: 0 20px 0 16px;
+    gap: 6px;
+    max-width: 540px;
+    height: 62px;
+    padding: 0 5px 0 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-full);
+    background: rgba(10, 12, 10, 0.72);
+}
+
+.ini-dj-abajo:focus-within { border-color: var(--accent-gold); }
+
+.ini-dj-abajo input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1rem;
+    text-overflow: ellipsis;
+}
+
+.ini-dj-abajo input::placeholder { color: #c3c2ba; opacity: 1; }
+
+.ini-dj-abajo button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    padding: 0;
     border: 0;
     border-radius: var(--radius-full);
     background-color: var(--accent-gold);
@@ -227,8 +252,11 @@
     cursor: pointer;
 }
 
-.ini-dj-hablar[hidden] { display: none; }
-.ini-dj-hablar svg { width: 24px; height: 24px; }
+.ini-dj-abajo svg { width: 25px; height: 25px; }
+.ini-dj-hablar span { display: none; }
+.ini-dj-abajo .ini-dj-hablar[hidden],
+.ini-dj-abajo input:placeholder-shown + .ini-dj-enviar,
+.ini-dj-abajo input:not(:placeholder-shown) ~ .ini-dj-hablar { display: none; }
 
 /* ── Secciones ── */
 .ini-seccion {
@@ -474,7 +502,6 @@
     .ini-dj-dice { max-width: 56ch; font-size: 1rem; }
     .ini-dj-poner { width: 76px; height: 76px; }
     .ini-dj-poner svg { width: 36px; height: 36px; }
-    .ini-dj-chips { flex-wrap: wrap; }
     .ini-carrusel { margin-inline: 0; padding-inline: 0; gap: 18px; padding-bottom: 6px; scrollbar-width: thin; }
     .ini-filas { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
 }

@@ -136,9 +136,11 @@
 :root[data-coche] .inicio-cuerpo > .ini-dj { grid-column: 1; grid-row: 1; padding: 16px 18px; border-radius: 20px; }
 :root[data-coche] .ini-dj-arriba { flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; }
 :root[data-coche] .ini-dj-textos { flex: none; max-width: 100%; }
-:root[data-coche] .ini-dj-chips { display: none; }
-:root[data-coche] .ini-dj-abajo { position: absolute; left: 18px; bottom: 20px; margin: 0; }
-:root[data-coche] .ini-dj-hablar { min-height: var(--c); padding: 0 24px 0 18px; font-size: 1.02rem; }
+/* Conduciendo no se escribe: solo se le habla */
+:root[data-coche] .ini-dj-abajo { position: absolute; left: 18px; bottom: 20px; height: auto; padding: 0; border: 0; background: none; }
+:root[data-coche] .ini-dj-abajo :is(input, .ini-dj-enviar) { display: none; }
+:root[data-coche] .ini-dj-abajo .ini-dj-hablar:not([hidden]) { display: flex; align-items: center; gap: 8px; width: auto; height: var(--c); padding: 0 24px 0 18px; font-size: 1.02rem; }
+:root[data-coche] .ini-dj-hablar span { display: inline; }
 :root[data-coche] .ini-dj-hablar svg { width: 27px; height: 27px; }
 
 :root[data-coche] .ini-dj-titulo {

@@ -10,6 +10,8 @@ export const TEXTOS_DJ = {
     es: {
         dj: 'DJ',
         presenta: 'Pone tu música por estilos, cambia cuando toca y te hace caso si le pides algo.',
+        presentaInicio: 'Pone tu música y te hace caso. Pídele «rock de los 90» o «algo tranquilo».',
+        escribele: 'Escríbele o háblale',
         poner: 'Poner el DJ',
         volver: 'Volver al DJ',
         empezarPor: 'Por dónde empieza',
@@ -99,6 +101,8 @@ export const TEXTOS_DJ = {
     en: {
         dj: 'DJ',
         presenta: 'Plays your music style by style, switches when it’s time and listens when you ask for something.',
+        presentaInicio: 'Plays your music and takes requests. Try “90s rock” or “something calm”.',
+        escribele: 'Type or speak',
         poner: 'Start the DJ',
         volver: 'Back to the DJ',
         empezarPor: 'Where to start',
@@ -188,6 +192,8 @@ export const TEXTOS_DJ = {
     fr: {
         dj: 'DJ',
         presenta: 'Passe ta musique par styles, change au bon moment et t’écoute si tu demandes quelque chose.',
+        presentaInicio: 'Passe ta musique et t’écoute. Demande « rock des années 90 » ou « plus calme ».',
+        escribele: 'Écris-lui ou parle-lui',
         poner: 'Lancer le DJ',
         volver: 'Revenir au DJ',
         empezarPor: 'Par où commencer',
@@ -277,6 +283,8 @@ export const TEXTOS_DJ = {
     de: {
         dj: 'DJ',
         presenta: 'Spielt deine Musik nach Stilen, wechselt rechtzeitig und hört zu, wenn du dir etwas wünschst.',
+        presentaInicio: 'Spielt deine Musik und erfüllt Wünsche. Sag „90er-Rock“ oder „etwas Ruhiges“.',
+        escribele: 'Schreib oder sprich',
         poner: 'DJ starten',
         volver: 'Zurück zum DJ',
         empezarPor: 'Womit es losgeht',
@@ -366,6 +374,8 @@ export const TEXTOS_DJ = {
     pt: {
         dj: 'DJ',
         presenta: 'Toca a sua música por estilos, muda na hora certa e atende quando você pede algo.',
+        presentaInicio: 'Toca a tua música e aceita pedidos. Pede «rock dos anos 90» ou «algo mais calmo».',
+        escribele: 'Escreve ou fala',
         poner: 'Ligar o DJ',
         volver: 'Voltar ao DJ',
         empezarPor: 'Por onde começar',
@@ -455,6 +465,8 @@ export const TEXTOS_DJ = {
     zh: {
         dj: 'DJ',
         presenta: '按风格播放你的音乐，适时切换，也会听你的点歌。',
+        presentaInicio: '播放你的音乐，也听你点歌。试试“90 年代摇滚”或“安静一点”。',
+        escribele: '打字或说话',
         poner: '启动 DJ',
         volver: '返回 DJ',
         empezarPor: '从哪里开始',

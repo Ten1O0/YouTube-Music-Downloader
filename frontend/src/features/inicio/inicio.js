@@ -24,7 +24,6 @@ import { NavigationModule } from '../../ui/navigation.js';
 import { PRIORIDAD, tarea } from '../../ui/tareas.js';
 import { deLaNube } from '../dj/bloques.js';
 import { puedeOir, SVG_MICRO } from '../dj/micro.js';
-import { chipsDelDj } from '../dj/peticiones.js';
 import { downloadFromUrl } from '../download/download.js';
 import { FavoritesModule } from '../favorites/store.js';
 import { LibraryModule } from '../library/library.js';
@@ -129,10 +128,11 @@ function textoDescubrir({ artistas = [] }) {
 
 const tarjetaDj = () => html`<section class="ini-dj" id="inicioDj" data-forma="bienvenida" aria-label="DJ">
     <div class="dj-luz" aria-hidden="true"></div>
-    <div class="ini-dj-arriba"><div class="ini-dj-textos"><h2 class="ini-dj-titulo"><button type="button" class="ini-dj-abrir" data-dj-portada>${LOGO_DJ}<span>${textoDj('dj')}</span></button></h2><p class="ini-dj-dice">${textoDj('presenta')}</p></div>
+    <div class="ini-dj-arriba"><div class="ini-dj-textos"><h2 class="ini-dj-titulo"><button type="button" class="ini-dj-abrir" data-dj-portada>${LOGO_DJ}<span>${textoDj('dj')}</span></button></h2><p class="ini-dj-dice">${textoDj('presentaInicio')}</p></div>
         <button type="button" class="ini-dj-poner" data-dj-abrir aria-label="${textoDj('poner')}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
-    <div class="ini-dj-abajo"><button type="button" class="ini-dj-hablar" data-dj-hablar aria-label="${textoDj('hablar')}" ${puedeOir() ? '' : 'hidden'}>${SVG_MICRO}<span>${textoDj('hablale')}</span></button>
-        <div class="ini-dj-chips">${chipsDelDj()}</div></div></section>`;
+    <form class="ini-dj-abajo"><input type="text" id="iniDjPedir" placeholder="${textoDj(puedeOir() ? 'escribele' : 'pide')}" aria-label="${textoDj('pide')}" maxlength="80" autocomplete="off" enterkeyhint="send">
+        <button type="submit" class="ini-dj-enviar" aria-label="${textoDj('pedir')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        <button type="button" class="ini-dj-hablar" data-dj-hablar aria-label="${textoDj('hablar')}" ${puedeOir() ? '' : 'hidden'}>${SVG_MICRO}<span>${textoDj('hablale')}</span></button></form></section>`;
 
 const accesosDeInicio = (accesos) => (accesos.length ? html`<div class="ini-rapidos" data-n="${accesos.length}">${accesos.map(rapido)}</div>` : '');
 
@@ -152,6 +152,10 @@ async function pintarInicio() {
         [d.ultimas, d.tiempo, d.descubrir?.canciones ?? []].map((xs) => xs.map((s) => [s.src ?? s.videoId, s.track ?? s.title, s.artist, s.portada, s.tuya])),
         d.listas.map((l) => [l.id, l.name, l.portada, l.songs.length]), paraTi.map((l) => l.id)]);
     if (nueva === firma) return;
+    // Mientras se le escribe al DJ no se toca nada: perdería lo escrito y el teclado
+    const campo = $('iniDjPedir');
+    if (campo && campo === document.activeElement) { campo.addEventListener('blur', repintar, { once: true }); return; }
+    const aMedias = campo?.value;
     firma = nueva;
     visto = { ultimas: d.ultimas, tiempo: d.tiempo, descubrir: d.descubrir?.canciones ?? [] };
     if (!d.biblioteca.length) {
@@ -167,6 +171,7 @@ async function pintarInicio() {
         ${visto.descubrir.length ? seccion(textoInicio('descubrir'), html`<div class="ini-filas">${visto.descubrir.map(filaDescubrir)}</div>`, { ayuda: textoDescubrir(d.descubrir) }) : ''}
         ${d.listas.length ? seccion(textoInicio('listas'), muro(d.listas.slice(0, 6)), { ver: 'playlistsView' }) : ''}
         ${d.tiempo.length ? seccion(textoInicio('haceTiempo'), discos(d.tiempo)) : ''}`.toString();
+    if (aMedias) $('iniDjPedir').value = aMedias;
     colocarBanda();
     pintarTarjetaDj();
 }
@@ -189,7 +194,7 @@ function pintarTarjetaDj() {
     if (!activo) tarjeta.dataset.forma = 'bienvenida';
     tarjeta.toggleAttribute('data-activo', activo);
     tarjeta.querySelector('.ini-dj-abrir span').textContent = activo ? dj.tituloDeBloque(bloque) : textoDj('dj');
-    tarjeta.querySelector('.ini-dj-dice').textContent = activo ? dj.fraseDeBloque(bloque) : textoDj('presenta');
+    tarjeta.querySelector('.ini-dj-dice').textContent = activo ? dj.fraseDeBloque(bloque) : textoDj('presentaInicio');
     tarjeta.querySelector('.ini-dj-poner').setAttribute('aria-label', textoDj(activo ? 'volver' : 'poner'));
 }
 
@@ -315,12 +320,11 @@ async function conectarDj() {
 function alTocar(e) {
     const el = e.target.closest('button');
     if (!el) return;
-    const { lista, listaYt, de, i, guardar, ver, pedir } = el.dataset;
+    const { lista, listaYt, de, i, guardar, ver } = el.dataset;
     if (listaYt) abrirDeYoutube(listaYt, el);
     else if (lista) PlaylistModule.openPlaylistDetail(lista);
     else if (guardar) guardarDescubierta(Number(guardar), el);
     else if (ver) NavigationModule.switchView(ver);
-    else if (pedir) abrirElDj(pedir);
     else if ('djAbrir' in el.dataset) abrirElDj();
     else if ('djHablar' in el.dataset) hablarConElDj();
     else if ('djPortada' in el.dataset) abrirPaginaDj();
@@ -328,6 +332,18 @@ function alTocar(e) {
         const cola = visto[de];
         PlayerModule.play(cola[Number(i)], [...cola], Number(i));
     }
+}
+
+/** Lo escrito en la tarjeta del DJ. */
+function alPedir(e) {
+    if (!e.target.matches('.ini-dj-abajo')) return;
+    e.preventDefault();
+    const campo = $('iniDjPedir');
+    const texto = campo.value.trim();
+    if (!texto) return;
+    campo.value = '';
+    campo.blur();
+    abrirElDj(texto);
 }
 
 let turno = null;
@@ -339,6 +355,7 @@ function repintar() {
 /** Al arrancar, con la biblioteca ya leída. */
 export async function iniciarInicio() {
     $('homeView')?.addEventListener('click', alTocar);
+    $('homeView')?.addEventListener('submit', alPedir);
     $('sidebarListas')?.addEventListener('click', alTocar);
     $('fullPlayerDj')?.addEventListener('click', volverAlDj);
     document.addEventListener('vista-cambiada', (e) => { if (e.detail === 'homeView') pintarInicio().then(pedirDescubrir); else if (e.detail === 'djView' && !$('djView').childElementCount) abrirPaginaDj(); });
