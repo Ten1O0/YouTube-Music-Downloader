@@ -279,3 +279,28 @@ T5 con cada tarea · T6 solo si se decide C
 | `import_title` ya existía (plan 20): la clave de la hoja es `import_list_title` | T4 |
 | Con tres botones en la cabecera de Listas, «Mis Playlists» se partía en dos líneas a 390 px. En el móvil «Importar» es solo icono, como en la Biblioteca (plan 13). El recorrido 63 lo fija en los 6 idiomas | T4 |
 | Al escribir ficheros, las secuencias `\u2028`, `\u2029`, `\u200b` y `\ufeff` llegaban convertidas en los caracteres reales, y `\u2028` dentro de una expresión regular es un salto de línea: el módulo no cargaba. Los escapes se construyeron por partes | T1-T3 |
+
+## 10. Exportify en español (2026-12-28)
+
+Un CSV de Exportify daba «no se encuentra la columna del título». Eran dos fallos:
+
+- **Las cabeceras vienen traducidas** al idioma del navegador, en 15 idiomas. Ahora, si no se reconocen
+  por su nombre, se reconocen por lo que llevan dentro: la columna que sigue a la de `spotify:track:…` es
+  el título, y lo mismo con el artista y el disco. Así vale también para los idiomas que añadan.
+- **Los artistas van unidos con «, »** y con la coma de los nombres escapada (`Tyler\, The Creator`). La
+  app leía «Tainy, Bad Bunny» como un solo artista. Al lado va la URI de cada uno, y su número dice si
+  hay que partir por las comas. Pasaba también con el fichero en inglés.
+
+Pruebas: `test_importar_listas.mjs` (español, alemán, japonés e inglés) y el recorrido 223.
+
+### Importar ya no descarga
+
+Al importar, la app creaba la lista y descargaba todo. El usuario quiere tener la playlist y decidir él.
+Ahora **«Guardar playlist» la guarda con las canciones en la nube** y la abre. Allí están el botón de
+descargar las que faltan y el de cada canción.
+
+- El nombre sale del fichero y se puede cambiar antes de guardar. Exportify lo pasa a minúsculas y quita
+  los signos: se recupera la primera mayúscula, no el resto.
+- Las canciones quedan en el orden del fichero. Antes quedaban en el de la revisión, con las dudosas
+  delante.
+- El selector de vídeos de YouTube sigue descargando: ahí se eligen vídeos para bajarlos.

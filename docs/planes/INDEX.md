@@ -95,7 +95,10 @@ Qué puede romperse.
 | 38 | [Cuánto ocupa lo que falta y escuchar un trozo](38-tamano-y-escucha-previa.md) | 🟡 Medio | petición del usuario **(nuevo)** | hecho · desplegado (2.9.0) | 24, 29 |
 | 39 | [Actualizar la app sin pasar por la web](39-actualizar-dentro-de-la-app.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · desplegado (2.9.0) | 24 |
 | 40 | [Animaciones con peso, empezando por las descargas](40-animaciones-con-peso.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · desplegado (2.9.0) | 24, 32 |
-| 41 | [Las descargas de la app salen por el móvil](41-salida-por-el-movil.md) | 🔴 Crítico | petición del usuario **(nuevo)** | publicado (2.9.0) · apagado en el servidor | 34 |
+| 41 | [Las descargas de la app salen por el móvil](41-salida-por-el-movil.md) | 🔴 Crítico | petición del usuario **(nuevo)** | hecho · desplegado (2.9.0) y encendido | 34 |
+| 42 | [Descargas y nube en el móvil: ocho arreglos](42-descargas-en-el-movil.md) | 🔴 Crítico | petición del usuario **(nuevo)** | hecho en local · sin desplegar | 40, 41 |
+| 43 | [Invitar a «Tu año en la música»](43-la-invitacion-al-anio.md) | 🟢 Bajo | petición del usuario **(nuevo)** | hecho en local · sin desplegar | 17, 35 |
+| 44 | [La app a lo ancho](44-la-app-a-lo-ancho.md) | 🟡 Medio | petición del usuario **(nuevo)** | hecho en local · sin desplegar | 09, 31, 43 |
 
 ## Orden recomendado
 

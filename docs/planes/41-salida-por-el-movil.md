@@ -1,7 +1,7 @@
 # 41 · Las descargas de la app salen por el móvil
 
 **Origen:** petición del usuario (2026-12-27) · **Prioridad:** 🔴 Crítico
-**Estado:** publicado (2.9.0) el 2026-12-28, **apagado en el servidor** · sigue al plan 34, opción 0
+**Estado:** hecho · desplegado (2.9.0) y encendido el 2026-12-28 · falta una descarga en un móvil real · sigue al plan 34, opción 0
 
 YouTube bloquea las conexiones por las que salen todas las descargas. En la app de Android,
 cada móvil presta la suya para sus propias descargas: **móvil → VPS → casa**. El navegador no
@@ -29,23 +29,20 @@ En Ajustes → Descargas se elige: solo con Wi-Fi (de fábrica), también con da
 
 - **Unos 12 MB por canción** en lugar de 4: el audio baja de YouTube al móvil, sube al servidor y
   vuelve ya convertido.
+- **Con el Wi-Fi de la casa del servidor no se gana nada:** sale por la misma conexión bloqueada.
 - **YouTube ve la conexión del usuario** y podría limitarla si descarga mucho.
 - **Con la app en segundo plano** Android puede cortar el enlace; entonces se usa la salida de siempre.
 
-## Para desplegarlo (con permiso expreso)
+## En el servidor
 
-1. ~~Reconstruir la imagen de la app~~: hecho con la 2.9.0 (`music-app:1.0.7`).
-2. Darle `SALIDA_MOVIL_PUERTO` (por ejemplo, 5001). Sin esa variable, la función no existe.
-3. En el nginx del contenedor web, una `location = /api/salida/enlace` hacia ese puerto con las
-   cabeceras `Upgrade` y `Connection "upgrade"`. El puerto no se publica fuera de la red interna.
-4. Comprobar que Cloudflare deja pasar WebSocket en ese dominio.
-5. ~~Publicar la APK~~: hecho. La 2.8.0 no lleva el enlace y sigue como hasta ahora; en la 2.9.0 el
-   ajuste aparece solo al encenderlo (`GET /api/salida`).
+Lo encendió `scripts/servidor/salida/encender-movil.sh`: guarda copia, le da a la app
+`SALIDA_MOVIL_PUERTO` y a nginx el camino del enlace, y vuelve atrás si algo falla. El puerto no se
+publica. La 2.8.0 no lleva el enlace; en la 2.9.0 el ajuste aparece solo (`GET /api/salida`).
+
+**Apagarla:** quitar la variable de `compose.override.yaml` y `docker compose up -d app`.
 
 En producción manda el `websockets` que trae yt-dlp (17.4 el 2026-12-28), no el de
 `requirements.txt`: las pruebas pasan con los dos.
-
-**Marcha atrás:** quitar la variable y reiniciar la app.
 
 ## Comprobado
 
@@ -53,3 +50,6 @@ En un emulador con Android 14 y la app completa: una ficha inventada se rechaza,
 llegan intactas ocho imágenes de YouTube a la vez, y otras webs o direcciones sin cifrar no pasan.
 Con un móvil por USB, un prototipo bajó 10 de 10 canciones. **Falta** una descarga entera con esta
 versión en un móvil real.
+
+Por la dirección pública, ya encendida: sin ficha, con una inventada o con una gastada no se entra;
+con una buena, el enlace se abre y aguanta. El puerto interno no responde desde fuera.

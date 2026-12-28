@@ -74,7 +74,7 @@ no se puede: seguiría como ahora.
 - **Probado** con un móvil por USB y sus datos móviles: 10 de 10 canciones, entre 19 y 57
   segundos cada una (el Mac hacía de servidor). Es una sola tarde y una sola operadora: no
   prueba que YouTube no limite más adelante a quien descargue mucho.
-- **Construido y publicado** con la 2.9.0, apagado en el servidor: [plan 41](41-salida-por-el-movil.md).
+- **Construido y publicado** y encendido con la 2.9.0: [plan 41](41-salida-por-el-movil.md).
 
 ### 1. Solo la casa, pidiendo menos
 

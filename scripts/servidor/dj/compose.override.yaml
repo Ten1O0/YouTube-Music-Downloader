@@ -14,6 +14,7 @@ services:
       DJ_OIDO_URL: http://oido:8081
       DJ_VOZ_URL: http://voz:8082
       YTDLP_SALIDA: http://salida:8888
+      SALIDA_MOVIL_PUERTO: "5001"          # cada móvil, sus descargas (plan 41)
     networks: [dj]
 
   modelo:
