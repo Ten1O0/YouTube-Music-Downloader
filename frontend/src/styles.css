@@ -415,7 +415,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     position: absolute;
     top: calc(33px + env(safe-area-inset-top, 0px));
     left: calc(1.25rem + env(safe-area-inset-left, 0px));
-    max-width: calc(100% - 2.5rem - 60px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    max-width: calc(100% - 2.5rem - 60px - var(--hueco-pildora, 0px) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     padding: 0 18px;
     overflow: hidden;
     font-family: var(--font-heading);
@@ -4421,7 +4421,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     opacity: 0;
     pointer-events: none;
     transition:
-        transform var(--spring-snappy-duration) var(--spring-snappy),
+        translate var(--spring-snappy-duration) var(--spring-snappy),
         opacity var(--fade-fast) linear;
 }
 

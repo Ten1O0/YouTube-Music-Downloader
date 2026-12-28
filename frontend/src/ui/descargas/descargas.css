@@ -83,7 +83,8 @@
 .dl-island {
     --abierta: 0;
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    /* A la altura del engranaje de la cabecera, y corta mide lo mismo que él (46 px) */
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
     left: 50%;
     transform: translateX(-50%);
     width: 96px;
@@ -101,10 +102,10 @@
 .dl-island-resumen {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: calc(4px + 6px * var(--abierta));
     width: 100%;
-    height: calc(36px + 28px * var(--abierta));
-    padding: 0 calc(10px + 4px * var(--abierta)) 0 calc(6px + 7px * var(--abierta));
+    height: calc(46px + 18px * var(--abierta));
+    padding: 0 calc(10px + 4px * var(--abierta)) 0 calc(7px + 6px * var(--abierta));
     border: 0;
     background: none;
     color: inherit;
@@ -116,14 +117,14 @@
 .dl-island-artes { display: flex; flex: none; transition: opacity 90ms linear; }
 
 .dl-island-artes img {
-    width: calc(24px + 14px * var(--abierta));
-    height: calc(24px + 14px * var(--abierta));
-    border-radius: calc(12px - 2px * var(--abierta));
+    width: calc(32px + 6px * var(--abierta));
+    height: calc(32px + 6px * var(--abierta));
+    border-radius: calc(16px - 6px * var(--abierta));
     object-fit: cover;
     background: var(--bg-raised);
 }
 
-.dl-island-artes img + img { margin-left: calc(-16px - 6px * var(--abierta)); box-shadow: 0 0 0 2px #000; }
+.dl-island-artes img + img { margin-left: calc(-26px + 4px * var(--abierta)); box-shadow: 0 0 0 2px #000; }
 
 .dl-island-texto {
     flex: 1;
@@ -136,6 +137,19 @@
 
 .dl-island-titulo { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dl-island-estado { font-size: 0.7rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+
+/* Con una sola, cancelar está en la cabecera y el número le deja el sitio */
+.dl-island .dl-marca { transition: margin var(--spring-snappy-duration) var(--spring-snappy), min-width var(--spring-snappy-duration) var(--spring-snappy); }
+.dl-island:has(.dl-cancelar-unica:not([hidden])) .dl-marca { margin-right: 38px; }
+.dl-cancelar-unica { position: absolute; top: 17px; right: 13px; transition: var(--transition-ui), opacity 160ms ease, scale var(--spring-snappy-duration) var(--spring-snappy); }
+.dl-cancelar-unica::after { content: ''; position: absolute; inset: -9px; }
+/* Donde el título no deja sitio, un círculo como el engranaje: el número, sobre la carátula */
+.dl-island[data-circulo] .dl-marca { place-items: center; min-width: 32px; margin-left: -40px; }
+.dl-island[data-circulo] .dl-numero { font-size: 0.72rem; }
+.dl-island[data-circulo] .dl-puntos { gap: 3px; padding: 0; }
+.dl-island[data-circulo] .dl-island-artes img { filter: brightness(0.42); }
+.dl-island[data-circulo] .dl-island-artes img + img { display: none; }
+@starting-style { .dl-cancelar-unica:not([hidden]) { opacity: 0; scale: 0.6; } }
 
 .dl-island-lista { list-style: none; margin: 0; padding: 0 12px 8px; }
 .dl-island-lista li { display: flex; align-items: center; gap: 10px; height: 52px; border-top: 1px solid rgba(255, 255, 255, 0.06); }

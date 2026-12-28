@@ -37,7 +37,7 @@ describe('píldora de la pestaña activa', () => {
     });
 
     test('se desliza con el muelle ágil y el botón activo ya no pinta su propio fondo', () => {
-        assert.match(CSS, /\.nav-pildora\s*\{[^}]*transform var\(--spring-snappy-duration\) var\(--spring-snappy\)/);
+        assert.match(CSS, /\.nav-pildora\s*\{[^}]*translate var\(--spring-snappy-duration\) var\(--spring-snappy\)/);
         assert.match(CSS, /\.sidebar-nav \.nav-btn\.active\s*\{[^}]*background-color:\s*transparent/);
     });
 

@@ -93,7 +93,7 @@ export function createBannerView({ root, t, onCancel, onRetry = () => {}, onDism
             const caja = pila.getBoundingClientRect();
             const vuelo = volarHasta({ x: caja.left + 13, y: caja.top + 13, lado: 40 });
             let x = vuelo ? 0 : FUERA, y = 0;
-            const mover = () => { el.style.transform = `translate(${x}px, ${y}px)`; };
+            const mover = () => { el.style.translate = `${x}px ${y}px`; };
             const b = {
                 el,
                 alto: 0,

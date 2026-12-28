@@ -81,7 +81,16 @@ class QueueManager {
         const item = { id, info: { ...videoInfo }, status: 'starting', percent: 0, message: '', alCancelar };
         this.items.set(id, item);
         this.mostrar(item);
+        this.quitarIntentos(item);
         this.anunciar(i18n.t('hud_announce_start', { title: videoInfo?.title || '' }));
+    }
+
+    /** El intento de antes de la misma canción, aún a la vista: con él parecían dos descargas. */
+    quitarIntentos({ id, info }) {
+        const cual = info.videoId || info.id;
+        for (const i of cual ? [...this.items.values()] : []) {
+            if (i.id !== id && i.tipo !== 'lote' && ['error', 'complete'].includes(i.status) && (i.info.videoId || i.info.id) === cual) this.remove(i.id);
+        }
     }
 
     /**

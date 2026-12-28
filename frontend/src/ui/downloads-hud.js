@@ -39,12 +39,13 @@ export function textoDeLote(item, t) {
 
 /**
  * Las filas de la isla desplegada. Un lote enseña debajo lo que se está
- * bajando y, si terminó con fallos, cuáles fallaron (hasta 3 de cada).
+ * bajando y, si terminó con fallos, cuáles fallaron (hasta 3 de cada). Cuando
+ * hay una sola no lleva fila: ya la enseña la cabecera, y salía dos veces.
  */
 export function filasDeIsla(items, max = 4) {
     const filas = [];
     for (const item of items) {
-        filas.push({ tipo: 'item', item });
+        if (items.length > 1) filas.push({ tipo: 'item', item });
         if (item.tipo !== 'lote') continue;
         const subs = item.status === 'error'
             ? (item.lote?.nombresFallidas ?? []).slice(0, 3).map((titulo) => ({ titulo, fallida: true }))

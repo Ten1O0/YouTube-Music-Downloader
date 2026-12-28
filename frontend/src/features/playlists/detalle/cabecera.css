@@ -308,6 +308,7 @@
 
     .lista-fija-globo {
         height: 44px;
+        margin-right: var(--hueco-pildora, 0px);
         padding: 0 18px 0 4px;
         gap: 2px;
         box-sizing: border-box;

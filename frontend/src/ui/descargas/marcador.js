@@ -107,7 +107,9 @@ export class Marcador {
             this.el.dataset.cerrada = '';
             this.alCerrar();
         }
-        if (!fallo && !this.#cerrado) this.despertar();
+        // Se pide a mano: `despertar` pondría el reloj a la hora de ahora, que en una pantalla
+        // de 120 Hz va por delante de la marca del fotograma que viene, y el avance sería cero
+        if (!fallo && !this.#cerrado) this.#cuadro ||= scheduler.request(this.paso);
     }
 
     /** Los puntos se levantan al paso de la luz. */

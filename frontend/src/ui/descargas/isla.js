@@ -11,6 +11,7 @@ import { html, seguro } from '../../core/html.js';
 import { caratulaDe } from '../../core/portada-generada.js';
 import { filasDeIsla, resumenDescargas, terminado, textoDeLote, textoHecho } from '../downloads-hud.js';
 import { Spring, prefersReducedMotion } from '../motion/spring.js';
+import { LADO, huecoDeCabecera } from './hueco.js';
 import { MUELLES, Marcador, marcaHtml } from './marcador.js';
 import { volarHasta } from './origen.js';
 import { textoDeMarcha } from './textos-marcha.js';
@@ -18,9 +19,6 @@ import './descargas.css';
 
 const PILDORA = { w: 96, h: 30 };
 const TENSA = { w: 118, h: 26 };
-const CORTA = { w: 116, h: 36 };
-/** Lo que ocupa el engranaje de la cabecera, con su aire: la corta se pone a su izquierda y no tapa el título. */
-const HUECO_AJUSTES = 76;
 const ALTO_RESUMEN = 64;
 const ALTO_FILA = 52;
 const MAX_FILAS = 4;
@@ -40,11 +38,12 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
             <span class="dl-island-texto"><b class="dl-island-titulo"></b><span class="dl-island-estado"></span></span>
             ${marcaHtml()}
         </button>
+        <button type="button" class="dl-cancelar dl-cancelar-unica" hidden>${X_SVG}</button>
         <ul class="dl-island-lista"></ul>`;
     root.append(el);
 
     const $ = (s) => el.querySelector(s);
-    const resumen = $('.dl-island-resumen'), artes = $('.dl-island-artes'), lista = $('.dl-island-lista');
+    const resumen = $('.dl-island-resumen'), artes = $('.dl-island-artes'), lista = $('.dl-island-lista'), laX = $('.dl-cancelar-unica');
     let ancho = PILDORA.w, alto = PILDORA.h, lado = 0, subida = 0;
     let items = [], desplegada = false, corta = false, turno = 0, reloj = 0, dibujadas = '', listaDicha = '';
 
@@ -57,7 +56,7 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
         el.style.height = `${alto}px`;
         el.style.borderRadius = `${Math.min(alto / 2, 32)}px`;
         // 0, corta; 1, abierta: la carátula y los textos lo siguen
-        el.style.setProperty('--abierta', Math.min(1, Math.max(0, (alto - CORTA.h) / (ALTO_RESUMEN - CORTA.h))).toFixed(3));
+        el.style.setProperty('--abierta', Math.min(1, Math.max(0, (alto - LADO) / (ALTO_RESUMEN - LADO))).toFixed(3));
         marcador.encajar();
     };
     const sitio = () => { el.style.transform = `translate(calc(-50% + ${lado.toFixed(1)}px), ${subida.toFixed(1)}px)`; };
@@ -72,18 +71,28 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
         mAlto.to(mAlto.target, { velocity: mAlto.velocity + vAlto });
     }
 
+    /** Las que falló, si acabaron todas (que un visto las taparía); con alguna en marcha, solo esas. */
+    function aLaVista() {
+        const falladas = items.every(terminado) ? items.filter((i) => i.status === 'error') : [];
+        return [falladas, items.filter((i) => !terminado(i)), items].find((l) => l.length) ?? items;
+    }
+
+    const filasALaVista = () => (desplegada ? filasDeIsla(aLaVista().slice(0, MAX_FILAS), MAX_FILAS) : []);
+
     function destino() {
-        const disponible = (root.clientWidth || globalThis.innerWidth || 390) - 20;
-        if (corta && !desplegada) return CORTA;
-        const filas = desplegada ? filasDeIsla(items, MAX_FILAS).reduce((n, f) => n + (f.tipo === 'item' ? 1 : 0.62), 0) : 0;
+        const pantalla = root.clientWidth || globalThis.innerWidth || 390, disponible = pantalla - 20;
+        if (corta && !desplegada) return huecoDeCabecera(pantalla);
+        const filas = filasALaVista().reduce((n, f) => n + (f.tipo === 'item' ? 1 : 0.62), 0);
         return { w: Math.min(disponible, 420), h: ALTO_RESUMEN + (filas ? Math.round(filas * ALTO_FILA) + 8 : 0) };
     }
 
     /** Al crecer rebota y al recogerse no: tan fina, un rebote parecería un parpadeo. */
     function medir() {
         const d = destino(), crece = d.h > alto;
-        const aLaDerecha = d === CORTA ? Math.max(0, ((root.clientWidth || globalThis.innerWidth) - CORTA.w) / 2 - HUECO_AJUSTES) : 0;
-        mLado.to(aLaDerecha, { preset: crece ? MUELLES.alto : MUELLES.recoger });
+        el.toggleAttribute('data-circulo', d.w === LADO);
+        // Los títulos de la cabecera se recortan antes de llegar a ella
+        document.documentElement.style.setProperty('--hueco-pildora', d.lado === undefined ? '0px' : `${d.w + 8}px`);
+        mLado.to(d.lado ?? 0, { preset: crece ? MUELLES.alto : MUELLES.recoger });
         mAncho.to(d.w, { preset: crece ? MUELLES.ancho : MUELLES.recoger });
         mAlto.to(d.h, { preset: crece ? MUELLES.alto : MUELLES.recoger });
     }
@@ -111,21 +120,26 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
     }
 
     function pintar() {
-        // Terminadas todas y alguna mal: se enseña la que falló, que un visto la taparía
-        const falladas = items.every(terminado) ? items.filter((i) => i.status === 'error') : [];
-        const aLaVista = falladas.length ? falladas : items;
-        const unica = aLaVista.length === 1 ? aLaVista[0] : null;
+        const vistas = aLaVista();
+        const unica = vistas.length === 1 ? vistas[0] : null;
         const acabadas = items.length > 0 && items.every(terminado);
-        const fallo = falladas.length > 0;
+        const fallo = acabadas && items.some((i) => i.status === 'error');
         el.dataset.state = !items.length ? 'vacia' : fallo ? 'error' : acabadas ? 'hecha' : 'activa';
-        $('.dl-island-titulo').textContent = unica ? (unica.info?.title || t('initializing')) : t('hud_count', { n: aLaVista.length });
+        $('.dl-island-titulo').textContent = unica ? (unica.info?.title || t('initializing')) : t('hud_count', { n: vistas.length });
         $('.dl-island-estado').textContent = estadoDe(unica, acabadas && !fallo, fallo);
         resumen.setAttribute('aria-expanded', String(desplegada));
 
-        const caras = aLaVista.slice(0, 3).map((i) => caratulaDe(i.info));
+        const caras = vistas.slice(0, 3).map((i) => caratulaDe(i.info));
         if (caras.join() !== dibujadas) {
             dibujadas = caras.join();
             artes.innerHTML = caras.map((src) => html`<img src="${src}" alt="" onerror="this.src='favicon.png'">`).join('');
+        }
+        // Con una sola, cancelar va en la cabecera
+        const cancelable = desplegada && unica && !terminado(unica) && unica.status !== 'cancelling';
+        laX.hidden = !cancelable;
+        if (cancelable) {
+            laX.dataset.cancel = unica.id;
+            laX.setAttribute('aria-label', t(unica.tipo === 'lote' ? 'hud_cancel_batch' : 'cancel_download'));
         }
         pintarLista();
         if (!items.length) return;
@@ -135,7 +149,7 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
 
     /** Solo se rehace si cambia: repintarla en cada aviso cortaba las pulsaciones. */
     function pintarLista() {
-        const filas = desplegada ? filasDeIsla(items.slice(0, MAX_FILAS), MAX_FILAS).map((f) => {
+        const filas = filasALaVista().map((f) => {
             const i = f.item;
             if (f.tipo === 'sub') return html`<li class="dl-fila-sub ${f.fallida ? 'dl-fila-fallida' : ''}" data-id="${i.id}"><span class="dl-fila-texto"><span>${f.titulo || t('initializing')}</span></span></li>`;
             if (f.tipo === 'acciones') {
@@ -147,14 +161,16 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
             return html`<li data-id="${i.id}"><img src="${caratulaDe(i.info)}" alt="" onerror="this.src='favicon.png'">
                 <span class="dl-fila-texto"><b>${i.info?.title || t('initializing')}</b><span>${texto}</span></span>
                 ${terminado(i) ? '' : html`<button type="button" class="dl-cancelar" data-cancel="${i.id}" aria-label="${t(i.tipo === 'lote' ? 'hud_cancel_batch' : 'cancel_download')}">${X_SVG}</button>`}</li>`;
-        }).join('') : '';
+        }).join('');
         if (filas === listaDicha) return;
         listaDicha = filas;
         lista.innerHTML = filas;
+        if (desplegada) medir();
     }
 
     async function cerrar() {
         const mio = ++turno;
+        document.documentElement.style.removeProperty('--hueco-pildora');
         desplegada = false;
         clearTimeout(reloj);
         mAncho.to(PILDORA.w, { preset: MUELLES.recoger });
@@ -194,6 +210,7 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
         pintar();
         if (desplegada) { clearTimeout(reloj); corta = false; medir(); } else abrir();
     });
+    laX.addEventListener('click', () => onCancel(laX.dataset.cancel));
     lista.addEventListener('click', (e) => {
         const de = (n) => e.target.closest(`[data-${n}]`)?.dataset[n];
         if (de('cancel')) onCancel(de('cancel'));
@@ -202,6 +219,11 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
     });
     const fuera = (e) => { if (desplegada && !el.contains(e.target)) { desplegada = false; pintar(); abrir(); } };
     document.addEventListener('pointerdown', fuera);
+    // Cada pantalla deja un hueco distinto. Se mira cuando se ve la nueva: 'vista-cambiada' llega antes
+    const recolocar = () => requestAnimationFrame(() => { if (corta && items.length) medir(); });
+    const pantallas = new MutationObserver(recolocar);
+    for (const v of document.querySelectorAll('body, .app-view, #fullPlayer')) pantallas.observe(v, { attributeFilter: ['class'] });
+    globalThis.addEventListener('resize', recolocar);
 
     return {
         // La luz tarda en cerrar el círculo, y luego hay que verlo cerrado
@@ -214,7 +236,7 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
             items.push(item);
             if (primera) {
                 const total = Math.min((root.clientWidth || globalThis.innerWidth) - 20, 420);
-                const vuelo = volarHasta({ x: ((root.clientWidth || globalThis.innerWidth) - total) / 2 + 13, y: el.offsetTop + 13 || 21, lado: 38 });
+                const vuelo = volarHasta({ x: ((root.clientWidth || globalThis.innerWidth) - total) / 2 + 13, y: el.offsetTop + 13 || 23, lado: 38 });
                 entrar(vuelo);
             } else abrir();
             pintar();
@@ -237,6 +259,9 @@ export function createIslandView({ root, t, onCancel, onRetry = () => {}, onDism
             clearTimeout(reloj);
             marcador.parar();
             document.removeEventListener('pointerdown', fuera);
+            pantallas.disconnect();
+            globalThis.removeEventListener('resize', recolocar);
+            document.documentElement.style.removeProperty('--hueco-pildora');
             el.remove();
         },
     };

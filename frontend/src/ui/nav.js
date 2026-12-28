@@ -41,19 +41,22 @@ export function createTabPill(nav, { margen = 0 } = {}) {
             return;
         }
         const g = geometriaPildora(boton, margen);
-        const desde = pildora.offsetWidth && colocada ? new DOMMatrix(getComputedStyle(pildora).transform) : null;
+        const [desdeX = 0, desdeY = 0] = getComputedStyle(pildora).translate.split(' ').map((n) => Number.parseFloat(n) || 0);
+        const seMueve = animar && colocada && pildora.offsetWidth > 0;
         // La primera vez, o al cambiar de tamaño, aparece ya en su sitio
         if (!animar || !colocada) pildora.style.transition = 'none';
         pildora.style.width = `${g.ancho}px`;
         pildora.style.height = `${g.alto}px`;
-        pildora.style.transform = `translate(${g.x}px, ${g.y}px)`;
+        // Con `translate` y no con `transform`: el estirón (`scale`) multiplicaría también la posición, y
+        // en la última pestaña la píldora se salía de la barra
+        pildora.style.translate = `${g.x}px ${g.y}px`;
         pildora.style.opacity = '1';
         if (pildora.style.transition) {
             void pildora.offsetWidth;
             pildora.style.transition = '';
         }
         colocada = true;
-        if (animar && desde) estirar(g.x - desde.e, g.y - desde.f);
+        if (seMueve) estirar(g.x - desdeX, g.y - desdeY);
     }
 
     /** Como una gota: se alarga hacia donde va y se recoge al llegar. */

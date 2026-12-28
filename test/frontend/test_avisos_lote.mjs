@@ -25,20 +25,21 @@ test('termina con fallos: cuántas de cuántas y cuántas no se pudieron', () =>
 test('la isla desplegada enseña lo que se está bajando (hasta 3)', () => {
     const item = lote('downloading', { hechas: 1, total: 9, enCurso: ['A', 'B', 'C', 'D'].map((titulo) => ({ titulo })) });
     const filas = filasDeIsla([item]);
-    assert.deepEqual(filas.map((f) => f.tipo), ['item', 'sub', 'sub', 'sub']);
-    assert.deepEqual(filas.slice(1).map((f) => f.titulo), ['A', 'B', 'C']);
+    assert.deepEqual(filas.map((f) => f.tipo), ['sub', 'sub', 'sub']);
+    assert.deepEqual(filas.map((f) => f.titulo), ['A', 'B', 'C']);
 });
 
 test('con fallos: cuáles fallaron y las acciones «Reintentar» y «Cerrar»', () => {
     const item = lote('error', { hechas: 1, total: 3, fallidas: 2, nombresFallidas: ['X', 'Y'] }, { alReintentar: () => {} });
     const filas = filasDeIsla([item]);
-    assert.deepEqual(filas.map((f) => f.tipo), ['item', 'sub', 'sub', 'acciones']);
-    assert.ok(filas.slice(1, 3).every((f) => f.fallida));
+    assert.deepEqual(filas.map((f) => f.tipo), ['sub', 'sub', 'acciones']);
+    assert.ok(filas.slice(0, 2).every((f) => f.fallida));
 });
 
-test('una descarga suelta sigue siendo una sola fila', () => {
+test('una sola no se repite en la lista: ya está en la cabecera; dos sí llevan su fila', () => {
     const suelta = { id: 'S', status: 'downloading', percent: 50, info: { title: 'Una' } };
-    assert.deepEqual(filasDeIsla([suelta]).map((f) => f.tipo), ['item']);
+    assert.deepEqual(filasDeIsla([suelta]), []);
+    assert.deepEqual(filasDeIsla([suelta, { ...suelta, id: 'T' }]).map((f) => f.tipo), ['item', 'item']);
 });
 
 test('el recuento de la isla cuenta el lote como un aviso, con su avance', () => {

@@ -5995,6 +5995,44 @@ const conNube = async (page, id) => {
     await expect(page.locator('#libraryList .library-item-nube')).toHaveCount(3);
 };
 
+test('210 · el avance se mueve sin tocar nada, también en pantallas donde el reloj va por delante del fotograma', async ({ page }) => {
+    // A 120 Hz, la marca de cada fotograma puede ser anterior a la hora a la que acabó el de antes
+    await page.addInitScript(() => {
+        const pedir = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = (f) => pedir((t) => f(t - 40));
+    });
+    await conNube(page, 'lentolento3');
+    await page.evaluate(() => {
+        window.__numeros = [];
+        document.getElementById('queuePanel').addEventListener('marcha', (e) => window.__numeros.push(e.detail), true);
+    });
+    await page.locator('#libraryList .nube-guardar').first().click();
+    await expect(page.locator('.dl-island')).toHaveAttribute('data-cerrada', '', { timeout: 20_000 });
+    const numeros = await page.evaluate(() => window.__numeros);
+    expect(numeros.at(-1)).toBe(100);
+    expect(numeros.length, String(numeros)).toBeGreaterThan(20);
+});
+
+test('211 · repetir la que acaba de fallar no parecen dos descargas', async ({ page }) => {
+    await conNube(page, 'fallafalla1');
+    const nube = page.locator('#libraryList .nube-guardar').first();
+    const isla = page.locator('.dl-island');
+    await nube.click();
+    await expect(isla).toHaveAttribute('data-state', 'error', { timeout: 20_000 });
+    // Todo lo que se llega a ver, no solo cómo acaba
+    await page.evaluate(() => {
+        const el = document.querySelector('.dl-island');
+        window.__visto = [];
+        new MutationObserver(() => window.__visto.push(`${el.querySelector('.dl-island-titulo').textContent} ${el.querySelectorAll('.dl-island-artes img').length}`))
+            .observe(el, { subtree: true, childList: true, characterData: true });
+    });
+    await nube.click();
+    await expect(isla).toHaveAttribute('data-state', 'activa');
+    await expect(isla).toHaveAttribute('data-state', 'error', { timeout: 20_000 });
+    const visto = await page.evaluate(() => window.__visto);
+    expect(visto).toContain('Cancion que falla 1');
+    expect(visto.filter((v) => !v.endsWith(' 1') || v.includes('descargas'))).toEqual([]);
+});
 
 test('212 · cancelar una descarga la termina del todo: se deja de preguntar por ella y se puede volver a pedir', async ({ page }) => {
     // Sin eventos del servidor, como en el móvil: se pregunta cada segundo
@@ -6016,4 +6054,83 @@ test('212 · cancelar una descarga la termina del todo: se deja de preguntar por
     await nube.click();
     await expect(isla).toHaveAttribute('data-state', 'activa');
     await expect(isla).toHaveAttribute('data-state', 'hecha', { timeout: 20_000 });
+});
+
+test('215 · la píldora recogida mide lo mismo que el engranaje y va a su altura en cada pantalla, sin tapar el título', async ({ page }) => {
+    await page.route('**/api/progress/**', () => { });
+    await conNube(page, 'lentolento5');
+    await page.locator('#libraryList .nube-guardar').first().click();
+    const isla = page.locator('.dl-island');
+    await expect.poll(async () => (await isla.boundingBox()).height, { timeout: 10_000 }).toBe(46);
+    const foto = async (nombre) => {
+        const { width } = page.viewportSize();
+        if (process.env.FOTOS) await page.screenshot({ path: `${process.env.FOTOS}/${width}-${nombre}.png`, clip: { x: 0, y: 0, width, height: 230 } });
+    };
+    const cuadra = async (vista) => {
+        await expect.poll(async () => [46, 116].includes((await isla.boundingBox()).width), { message: vista }).toBe(true);
+        await page.waitForTimeout(500);
+        await foto(vista);
+        const [pildora, boton] = [await isla.boundingBox(), await page.locator('.mobile-header-controls').boundingBox()];
+        expect(pildora.height, `${vista}: alto`).toBe(boton.height);
+        expect(Math.abs(pildora.y - boton.y), `${vista}: altura`).toBeLessThan(1);
+        expect(boton.x - pildora.x - pildora.width, `${vista}: junto al botón`).toBeCloseTo(8, 0);
+        const titulo = await page.evaluate(() => {
+            const r = document.createRange();
+            r.selectNodeContents(document.querySelector('.app-view:not(.hidden) .view-title'));
+            return r.getBoundingClientRect().right;
+        });
+        expect(titulo, `${vista}: sin tapar el título`).toBeLessThan(pildora.x);
+    };
+    for (const width of [390, 360]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const vista of ['homeView', 'anadirView', 'playlistsView', 'libraryView']) {
+            await irA(page, vista);
+            await cuadra(vista);
+            await page.evaluate(() => document.activeElement?.blur());
+        }
+    }
+    // En el DJ, con lo suyo en el centro, siempre un círculo
+    await irA(page, 'homeView');
+    await page.locator('.ini-dj-poner').click();
+    await expect(page.locator('.dj-vista')).toBeVisible();
+    await expect.poll(async () => (await isla.boundingBox()).width).toBe(46);
+    await foto('dj');
+    // Al abrirla, la canción sale una sola vez, con su botón de cancelar al lado
+    await isla.locator('.dl-island-resumen').click();
+    await expect(isla.locator('.dl-cancelar')).toBeVisible();
+    await expect(isla.locator('.dl-island-lista li')).toHaveCount(0);
+    await expect(isla.locator('img')).toHaveCount(1);
+    await expect.poll(async () => (await isla.boundingBox()).height).toBe(64);
+    await foto('abierta');
+});
+
+test('217 · la píldora de la barra de abajo se mueve igual hacia un lado que hacia el otro, y sin salirse', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await conMusica(page);
+    // «Añadir» enfoca la caja, y eso esconde la barra
+    const soltar = () => page.evaluate(() => document.activeElement?.blur());
+    // Cuánto se pasa de su sitio, por el lado hacia el que va
+    const viaje = async (desde, hasta) => {
+        await soltar();
+        await irA(page, desde);
+        await soltar();
+        await page.waitForTimeout(600);
+        return page.evaluate(async (vista) => {
+            const barra = document.querySelector('.bottom-nav'), pildora = barra.querySelector('.nav-pildora');
+            const antes = pildora.getBoundingClientRect();
+            barra.querySelector(`[data-view="${vista}"]`).click();
+            const cajas = [];
+            const t = performance.now();
+            while (performance.now() - t < 900) { await new Promise(requestAnimationFrame); cajas.push(pildora.getBoundingClientRect()); }
+            const fin = cajas.at(-1), b = barra.getBoundingClientRect(), derecha = fin.x > antes.x;
+            const pasa = Math.max(...cajas.map((c) => (derecha ? c.right - fin.right : fin.left - c.left)));
+            const fuera = Math.max(...cajas.map((c) => Math.max(b.left - c.left, c.right - b.right)));
+            return { pasa, fuera };
+        }, hasta);
+    };
+    const ida = await viaje('homeView', 'anadirView'), vuelta = await viaje('anadirView', 'homeView');
+    const cerca = await viaje('playlistsView', 'anadirView');
+    if (process.env.FOTOS) console.log(JSON.stringify({ ida, vuelta, cerca }));
+    expect(Math.abs(ida.pasa - vuelta.pasa), JSON.stringify({ ida, vuelta })).toBeLessThan(4);
+    for (const v of [ida, vuelta, cerca]) expect(v.fuera, JSON.stringify(v)).toBeLessThanOrEqual(0);
 });

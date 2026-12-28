@@ -94,7 +94,7 @@ describe('zonas seguras (cámara y barra de estado)', () => {
         // El globo del título, centrado con la cápsula también bajo la cámara
         assert.match(CSS, /\.mobile-header-titulo\s*\{[^}]*top:\s*calc\(33px \+ env\(safe-area-inset-top, 0px\)\)/);
         assert.match(CSS, /\.main-content\s*\{\s*padding-top:\s*calc\(2\.55rem \+ 33px \+ env\(safe-area-inset-top, 0px\)\)/);
-        assert.match(AVISOS, /\.dl-island\s*\{[^}]*top:\s*calc\(env\(safe-area-inset-top, 0px\) \+ 8px\)/);
+        assert.match(AVISOS, /\.dl-island\s*\{[^}]*top:\s*calc\(env\(safe-area-inset-top, 0px\) \+ 10px\)/);
         assert.match(CSS, /padding-top:\s*calc\(0\.85rem \+ env\(safe-area-inset-top\)\)/);
     });
 
