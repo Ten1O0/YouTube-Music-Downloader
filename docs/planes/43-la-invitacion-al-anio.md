@@ -1,7 +1,7 @@
 # 43 · Invitar a «Tu año en la música»: una ventana y una franja en Inicio
 
 **Origen:** petición del usuario (2026-12-28) · **Prioridad:** 🟢 Bajo
-**Estado:** hecho en local · sin desplegar · probándose en el móvil del usuario · sigue a los planes 17 y 35
+**Estado:** hecho · desplegado (2.9.1) el 2026-12-28, probado antes en el móvil del usuario · sigue a los planes 17 y 35
 
 El resumen del año cambió entero en el plan 35, pero solo se llegaba desde Ajustes → Tus datos. Ahora
 se enseña hasta el 6 de enero.

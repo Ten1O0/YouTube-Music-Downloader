@@ -1,7 +1,7 @@
 # 42 · Descargas y nube en el móvil: ocho arreglos
 
 **Origen:** petición del usuario (2026-12-28), con la 2.9.0 en su móvil · **Prioridad:** 🔴 Crítico
-**Estado:** hecho en local · sin desplegar · probándose en el móvil del usuario · sigue a los planes 40 y 41
+**Estado:** hecho · desplegado (2.9.1) el 2026-12-28, probado antes en el móvil del usuario · sigue a los planes 40 y 41
 
 ## 1. La animación solo se movía al deslizar
 

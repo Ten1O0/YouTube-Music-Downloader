@@ -1,7 +1,7 @@
 # 44 · La app a lo ancho: del portátil de 11" al monitor de 27"
 
 **Origen:** petición del usuario (2026-12-28), con una captura de la web a 2560 px · **Prioridad:** 🟡 Medio
-**Estado:** hecho en local · sin desplegar · falta el visto bueno del usuario
+**Estado:** hecho · desplegado (2.9.1) el 2026-12-28
 
 En el ordenador todas las secciones se quedaban en una columna de 880 px. En un monitor de 27" sobraba
 más de la mitad de la pantalla.
