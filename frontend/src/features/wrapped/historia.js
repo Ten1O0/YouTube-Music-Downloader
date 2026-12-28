@@ -326,15 +326,15 @@ export const HistoriaModule = (() => {
         new Promise((listo) => { setTimeout(listo, 1500); }),
     ]);
 
-    /** Abre la historia de un año. Devuelve el resumen que ha usado. */
-    async function abrir(anio = new Date().getFullYear()) {
+    /** Abre la historia de un año (con `listo`, sin volver a reunirlo). Devuelve el resumen que ha usado. */
+    async function abrir(anio = new Date().getFullYear(), listo = null) {
         if (abierta) return resumen;
         vista = el(CAPA);
         if (!vista) return null;
         abierta = true;
         let h;
         try {
-            [resumen, h] = await Promise.all([resumenDelAnio(anio), cargarTextosAnio(i18n.currentLang), esperarLetra()]);
+            [resumen, h] = await Promise.all([listo ?? resumenDelAnio(anio), cargarTextosAnio(i18n.currentLang), esperarLetra()]);
             biblioteca = new Map((await LibraryModule.getLibrary()).filter((s) => s.videoId).map((s) => [s.videoId, s]));
         } catch (e) {
             abierta = false;

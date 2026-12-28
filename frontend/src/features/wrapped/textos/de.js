@@ -74,4 +74,11 @@ export default {
     cerrar: 'Schließen',
     anterior: 'Zurück',
     siguiente: 'Weiter',
+    aviso_anio: 'Dein Jahr {anio} in Musik',
+    aviso_titular: 'Neues|Design',
+    aviso_texto: 'Jede Rille ist ein Tag mit dem, was du gehört hast. Keine Platte ist wie deine.',
+    aviso_boton: 'Meine Platte ansehen',
+    aviso_hasta: 'Du findest sie bis zum {fecha} auf der Startseite.',
+    banda_titular: 'Dein Jahr {anio}|in Musik',
+    banda_estreno: 'Jetzt im neuen Design',
 };

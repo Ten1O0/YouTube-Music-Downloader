@@ -49,7 +49,8 @@ describe('el desenfoque solo vive en el cristal', () => {
 
 describe('cada superficie con su grosor (anexo B)', () => {
     test('lo que hay que leer entero es grueso: los 13 modales y el menú', () => {
-        const contenidos = HTML.match(/class="auth-modal-content[^"]*"/g) || [];
+        // La del estreno del resumen (plan 43) es una carátula: color plano, como el resumen
+        const contenidos = HTML.replace(/<div id="anioAviso"[\s\S]*?<\/div>\s*<\/div>/, '').match(/class="auth-modal-content[^"]*"/g) || [];
         assert.ok(contenidos.length >= 12);
         assert.ok(contenidos.every(c => c.includes('glass-thick')), 'hay un modal sin cristal grueso');
         assert.match(HTML, /class="pq-panel glass-thick"/);

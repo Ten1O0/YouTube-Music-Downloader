@@ -1,99 +1,70 @@
 /**
- * Dónde aparece «Tu año en música» (plan 17, T6).
+ * Dónde aparece «Tu año en la música» (planes 17 y 43).
  *
- * - **Del 1 al 23 de diciembre:** una tarjeta en Inicio, «Tu 2026 en música».
- *   En Navidad se retira sola: ya la ha visto quien quería (2026-12-24).
- * - **El resto del año:** desde «Tus datos», como «Tu año hasta ahora».
- * - La tarjeta se puede cerrar y no vuelve hasta el año siguiente.
+ * - **Del 1 de diciembre al 6 de enero:** una franja en Inicio, entre los accesos
+ *   de arriba y el DJ. El año del estreno, además, una ventana que sale una vez.
+ * - **Siempre:** desde «Tus datos», como «Tu año hasta ahora».
+ *
+ * En los primeros días de enero el año del que se habla sigue siendo el que acaba
+ * de terminar: el nuevo todavía no tiene nada que contar.
  *
  * Las fechas se deciden con funciones puras sobre una fecha que se puede pasar,
  * para poder probar los límites sin tocar el reloj del sistema.
  */
 
-import { StorageModule } from '../../core/storage.js';
 import { traducirCon } from '../../i18n/language-manager.js';
 
 /** La historia y el resumen se cargan al abrirla (plan 19, T11): casi nunca se abren. */
 export const cargarHistoria = () => import('./historia.js');
 
-/** Último día de diciembre en que la tarjeta sale en Inicio. */
-export const ULTIMO_DIA = 23;
+/** Último día de enero en que se enseña el año que acaba de terminar. */
+export const ULTIMO_DIA = 6;
 
+const ENERO = 0;
 const DICIEMBRE = 11;
+const enReyes = (fecha) => fecha.getMonth() === ENERO && fecha.getDate() <= ULTIMO_DIA;
 
-/** true si toca enseñar la tarjeta en Inicio. Se mira en la fecha local. */
-export function tarjetaVisible(fecha = new Date()) {
-    return fecha.getMonth() === DICIEMBRE && fecha.getDate() <= ULTIMO_DIA;
-}
+/** true si toca enseñarlo en Inicio. Se mira en la fecha local. */
+export const enTemporada = (fecha = new Date()) => fecha.getMonth() === DICIEMBRE || enReyes(fecha);
 
-/** El año en curso: el de la tarjeta (solo sale en diciembre) y el de «hasta ahora». */
-export const anioEnCurso = (fecha = new Date()) => fecha.getFullYear();
+/** El año del que se habla: el que corre o, hasta el 6 de enero, el que acaba de terminar. */
+export const anioDelResumen = (fecha = new Date()) => fecha.getFullYear() - (enReyes(fecha) ? 1 : 0);
 
-/** La clave del descarte, por año: cerrarla un año no la calla para siempre. */
-export const claveDescarte = (anio) => `resumen_descartado_${anio}`;
+/** Si el último arranque la enseñó, su sitio se guarda desde el primer momento: nada se mueve al llegar. */
+export const CLAVE_BANDA = 'ytdl_banda_anio';
 
-const $ = (id) => document.getElementById(id);
+let invitacion = null;
 
-async function estaDescartada(anio) {
+const abrir = (anio, listo) => cargarHistoria()
+    .then(({ HistoriaModule }) => HistoriaModule.abrir(anio, listo))
+    .catch((e) => console.warn('[Resumen] No se pudo abrir:', e));
+
+/** ¿Hay que dejarle sitio a la franja al pintar Inicio? */
+export function hayBanda(fecha = new Date()) {
+    if (!enTemporada(fecha)) return false;
     try {
-        return (await StorageModule.get(claveDescarte(anio))) === true;
+        return localStorage.getItem(CLAVE_BANDA) === String(anioDelResumen(fecha));
     } catch {
-        return false;   // sin almacenamiento, mejor enseñarla que esconderla
+        return false;
     }
 }
 
-async function descartar(anio) {
-    try {
-        await StorageModule.set(claveDescarte(anio), true);
-    } catch { /* si no se puede guardar, volverá a salir: no es grave */ }
-}
+/** Inicio se ha vuelto a pintar: la franja, a su sitio. */
+export const colocarBanda = () => invitacion?.ponerBanda();
 
-/**
- * Decide si la tarjeta se enseña y con qué año.
- * Pura salvo la consulta del descarte, que se le pasa.
- */
-export async function estadoTarjeta(fecha = new Date(), { yaDescartada = estaDescartada } = {}) {
-    if (!tarjetaVisible(fecha)) return { visible: false, anio: null };
-    const anio = anioEnCurso(fecha);
-    if (await yaDescartada(anio)) return { visible: false, anio };
-    return { visible: true, anio };
-}
-
-/** Pinta la tarjeta con el año que toque, o la esconde. */
-async function refrescarTarjeta(fecha = new Date()) {
-    const tarjeta = $('wrappedCard');
-    if (!tarjeta) return null;
-    const { visible, anio } = await estadoTarjeta(fecha);
-    tarjeta.classList.toggle('hidden', !visible);
-    if (!visible) return null;
-    traducirCon($('wrappedCardTitle'), 'wrapped_card_title', { anio });
-    return anio;
-}
-
-/**
- * Engancha las dos entradas. Se llama una vez al arrancar.
- * Devuelve el año de la tarjeta si se ha enseñado, para los tests.
- */
+/** Engancha las entradas. Se llama una vez al arrancar. */
 export async function initEntradaResumen(fecha = new Date()) {
-    // En «Tus datos», el año en curso (plan 23, T5: salía «Tu {anio} en música»)
-    traducirCon($('dataWrappedTitle'), 'wrapped_card_title', { anio: anioEnCurso(fecha) });
-    const anioTarjeta = await refrescarTarjeta(fecha);
+    const anio = anioDelResumen(fecha);
+    // En «Tus datos» (plan 23, T5: salía «Tu {anio} en música»)
+    traducirCon(document.getElementById('dataWrappedTitle'), 'wrapped_card_title', { anio });
+    document.getElementById('wrappedOpenBtn')?.addEventListener('click', () => abrir(anioDelResumen()));
 
-    const abrir = (anio) => cargarHistoria()
-        .then(({ HistoriaModule }) => HistoriaModule.abrir(anio))
-        .catch((e) => console.warn('[Resumen] No se pudo abrir:', e));
-
-    $('wrappedCardOpen')?.addEventListener('click', () => abrir(anioEnCurso(fecha)));
-
-    $('wrappedCardDismiss')?.addEventListener('click', async () => {
-        const anio = anioEnCurso(fecha);
-        await descartar(anio);
-        $('wrappedCard')?.classList.add('hidden');
-    });
-
-    // La entrada del resto del año: siempre el año en curso, «hasta ahora».
-    // Vive en Ajustes → Tus datos (plan 31)
-    $('wrappedOpenBtn')?.addEventListener('click', () => abrir(anioEnCurso(fecha)));
-
-    return anioTarjeta;
+    if (!enTemporada(fecha)) return;
+    try {
+        invitacion = await import('./invitacion.js');
+        await invitacion.invitar({ anio, abrir });
+    } catch (e) {
+        document.getElementById('anioBanda')?.remove();   // sin ella, tampoco su hueco vacío
+        throw e;
+    }
 }

@@ -113,6 +113,28 @@
     color: var(--accent-gold);
 }
 
+/* ── Tu año en la música (plan 43): la rellena wrapped/invitacion.js ── */
+.anio-banda {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 140px;
+    padding: 0 0 0 20px;
+    border: 0;
+    border-radius: 22px;
+    background: #FFC421;
+    color: #15110E;
+    font: 500 15px/1.3 Anybody, 'Plus Jakarta Sans', system-ui, sans-serif;
+    text-align: left;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.anio-banda-textos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: calc(100% - 144px); }
+.anio-banda-pie { font-weight: 650; text-wrap: balance; }
+.anio-banda canvas { position: absolute; top: 50%; right: -52px; width: 184px; height: 184px; margin-top: -92px; transition: rotate .8s cubic-bezier(.2, .9, .25, 1); }
+.anio-banda:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
 /* ── El DJ ── */
 .ini-dj {
     position: relative;
@@ -426,9 +448,13 @@
 
 @media (hover: hover) {
     :is(.ini-rapido, .ini-fila, .sidebar-lista):hover { background-color: var(--bg-hover); }
+    .anio-banda:hover canvas { rotate: 60deg; }
 }
 
 @media (min-width: 768px) {
+    .anio-banda { --disco: 220px; --fuera: -24px; height: 164px; padding-left: 28px; border-radius: 24px; font-size: 17px; }
+    .anio-banda-textos { width: min(440px, 100% - var(--disco) + var(--fuera) - 20px); }
+    .anio-banda canvas { right: calc(-1 * var(--fuera)); width: var(--disco); height: var(--disco); margin-top: calc(var(--disco) / -2); }
     /* La primera, dos filas a la izquierda; el resto se reparte a su derecha */
     .ini-rapidos { grid-template-columns: minmax(0, 2fr) repeat(6, minmax(0, 1fr)); gap: 12px; --filas: 2; }
     .ini-rapidos:is([data-n="6"], [data-n="4"]) { --filas: 2; }

@@ -125,8 +125,8 @@ function alCerrarse(modal) {
 function mostrarActualizacion(remota, instalada, intentos = 0) {
     const modal = document.getElementById('appUpdateModal');
     if (!modal) return;
-    // Si hay otro modal abierto (los permisos, por ejemplo), espera a que se cierre
-    if (modales.arriba()) {
+    // Si hay otra ventana abierta (los permisos, o el resumen del año), espera a que se cierre
+    if (modales.arriba() || document.body.classList.contains('anio-abierto')) {
         if (intentos < 30) setTimeout(() => mostrarActualizacion(remota, instalada, intentos + 1), 4000);
         return;
     }

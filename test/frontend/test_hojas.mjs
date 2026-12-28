@@ -107,7 +107,8 @@ describe('clasificación y estilos', () => {
         const alertas = [...HTML.matchAll(/<div id="(\w+)" class="auth-modal modal-alerta hidden"/g)].map(m => m[1]).sort();
         // confirmModal: la pregunta genérica del plan 13 (ui/confirm.js). Borrar
         // una lista ya no pregunta: se deshace (plan 24, P9)
-        assert.deepEqual(alertas, ['confirmModal', 'customAlertModal', 'logoutConfirmModal']);
+        // anioAviso (plan 43) no pregunta nada, pero va centrada: es la carátula de un disco
+        assert.deepEqual(alertas, ['anioAviso', 'confirmModal', 'customAlertModal', 'logoutConfirmModal']);
         assert.ok(esAlerta({ classList: { contains: c => c === 'modal-alerta' } }));
     });
 

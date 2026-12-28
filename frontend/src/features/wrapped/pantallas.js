@@ -20,6 +20,8 @@ import { conMayuscula } from './textos.js';
 export const TONOS = [['#FFC421', NEGRO], ['#2746E8', '#fff'], ['#FF8FB8', NEGRO], ['#8FE3C4', NEGRO], ['#E8341F', '#fff']];
 const SEGUNDOS_GRABANDO = 2.6;
 const PARADAS_DEL_DIA = 12;
+/** Lo que ocupa «Mantén pulsado» por debajo de la etiqueta del disco, con su aire (anio.css, .anio-graba span). */
+const PIE_DEL_BOTON = 62;
 
 /** Una barra en un nombre partiría el titular. */
 const sinBarras = (s) => String(s ?? '').replace(/\s*\|\s*/g, ' ');
@@ -84,7 +86,9 @@ const abre = {
         ${titular(g.h.t(g.s.ultimo < g.s.dias - 31 ? 'abre_medias' : 'abre_hecho', { anio: g.s.anio }), g.alto * (g.apaisado ? 0.62 : 0.31))}
         <p id="anioDia">${g.h.t('abre_texto')}</p></div>
         <button type="button" class="anio-graba"><b></b><span>${g.h.t('abre_boton')}</span></button>`,
-    camara: (g, hueco) => (g.apaisado ? alLado(g, 0.24, 0.45) : debajo(g.alto < 600 ? 0.5 : g.alto < 700 ? 0.6 : 0.76)(g, hueco)),
+    // El centro, con el botón y su «Mantén pulsado» debajo, cabe siempre: si falta alto, el disco encoge
+    camara: (g, hueco) => (g.apaisado ? alLado(g, 0.24, 0.45)
+        : debajo(Math.min(0.76, Math.max(0.4, (g.alto - hueco.y0 - 22 - PIE_DEL_BOTON) / 1.27 / g.ancho)))(g, hueco)),
     montar(g) {
         const boton = g.q('.anio-graba');
         const texto = g.q('#anioDia');

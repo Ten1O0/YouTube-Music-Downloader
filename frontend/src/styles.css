@@ -6208,49 +6208,6 @@ html.is-native .android-app-btn-el {
     font-size: 20px;
 }
 
-/* Tarjeta de «Tu año en música» en Inicio (plan 17, T6) */
-.wrapped-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 1.25rem;
-    padding: 18px 20px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background:
-        radial-gradient(120% 140% at 0% 0%, rgba(111, 143, 106, 0.35) 0%, transparent 65%),
-        var(--bg-elevated, rgba(255, 255, 255, 0.04));
-}
-
-.wrapped-card.hidden {
-    display: none;
-}
-
-.wrapped-card-text {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.wrapped-card-text strong {
-    font-size: 1.02rem;
-    font-weight: 700;
-}
-
-.wrapped-card-text span {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-}
-
-.wrapped-card-actions {
-    display: flex;
-    flex-shrink: 0;
-    gap: 8px;
-}
-
 /* ==========================================================================
    Importar listas de otros servicios (plan 15)
    ========================================================================== */

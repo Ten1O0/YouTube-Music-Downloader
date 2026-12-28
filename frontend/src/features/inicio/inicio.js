@@ -35,6 +35,7 @@ import { cargarListasAutomaticas } from '../playlists/helpers.js';
 import { PlaylistModule } from '../playlists/playlists.js';
 import { caratulaElegida } from '../playlists/portada.js';
 import { claveArtista, elegir, juntarMezclas } from '../radio/pick.js';
+import { colocarBanda, hayBanda } from '../wrapped/entrada.js';
 import { accesosRapidos, diaLocal, haceTiempo, semillasParaDescubrir, ultimasPuestas } from './modelo.js';
 import { textoInicio } from './textos-inicio.js';
 import { LOGO_DJ } from '../dj/logo.js';
@@ -159,12 +160,14 @@ async function pintarInicio() {
     }
     cuerpo.innerHTML = html`
         ${accesosDeInicio(d.accesos)}
+        ${hayBanda() ? html`<div id="anioBanda" class="anio-banda"></div>` : ''}
         ${tarjetaDj()}
         ${d.ultimas.length ? seccion(textoInicio('ultimas'), escaparate(d.ultimas), { ver: 'libraryView' }) : ''}
         ${paraTi.length ? seccion(textoInicio('paraTi'), yt.cartelera(paraTi)) : ''}
         ${visto.descubrir.length ? seccion(textoInicio('descubrir'), html`<div class="ini-filas">${visto.descubrir.map(filaDescubrir)}</div>`, { ayuda: textoDescubrir(d.descubrir) }) : ''}
         ${d.listas.length ? seccion(textoInicio('listas'), muro(d.listas.slice(0, 6)), { ver: 'playlistsView' }) : ''}
         ${d.tiempo.length ? seccion(textoInicio('haceTiempo'), discos(d.tiempo)) : ''}`.toString();
+    colocarBanda();
     pintarTarjetaDj();
 }
 

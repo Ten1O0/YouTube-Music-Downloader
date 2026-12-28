@@ -309,8 +309,6 @@ export default {
     // Tu año en música (plan 17)
     wrapped_card_title: '你的 {anio} 音乐年度回顾',
     wrapped_card_sub: '你的一年，一首一首',
-    wrapped_card_open: '查看',
-    wrapped_card_dismiss: '不用了',
     wrapped_open_so_far: '你今年到目前为止',
 
     // Importar listas de otros servicios (plan 15)

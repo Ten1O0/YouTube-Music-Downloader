@@ -126,19 +126,6 @@
                 <div class="view-header">
                     <h1 class="view-title" data-i18n="nav_home">Inicio</h1>
                 </div>
-                <!-- Tu año en música (plan 17): del 1 al 23 de diciembre -->
-                <div id="wrappedCard" class="wrapped-card hidden">
-                    <div class="wrapped-card-text">
-                        <strong id="wrappedCardTitle" data-i18n="wrapped_card_title">Tu año en música</strong>
-                        <span data-i18n="wrapped_card_sub">Tu año, canción a canción</span>
-                    </div>
-                    <div class="wrapped-card-actions">
-                        <button id="wrappedCardOpen" type="button" class="pl-action-btn primary"
-                            data-i18n="wrapped_card_open">Verlo</button>
-                        <button id="wrappedCardDismiss" type="button" class="pl-action-btn"
-                            data-i18n="wrapped_card_dismiss">No, gracias</button>
-                    </div>
-                </div>
                 <div id="inicioCuerpo" class="inicio-cuerpo"></div>
             </main>
 
@@ -1855,6 +1842,12 @@
             <button id="appUpdateDownload" class="google-sign-in-btn download-apk-final-btn" type="button" data-i18n="update_download">Descargar</button>
             <button id="appUpdateLater" class="actualizacion-luego" type="button" data-i18n="update_later">Ahora no</button>
         </div>
+    </div>
+
+    <!-- El estreno de «Tu año en un disco» (plan 43): una vez. La rellena features/wrapped/invitacion.js -->
+    <div id="anioAviso" class="auth-modal modal-alerta hidden">
+        <div class="auth-modal-backdrop"></div>
+        <div class="auth-modal-content" role="dialog"></div>
     </div>
 
     <!-- Permisos de la APK (plan 24): con el componente de ventana. Sus estilos

@@ -309,8 +309,6 @@ export default {
     // Tu año en música (plan 17)
     wrapped_card_title: 'O teu {anio} em música',
     wrapped_card_sub: 'O teu ano, música a música',
-    wrapped_card_open: 'Ver',
-    wrapped_card_dismiss: 'Não, obrigado',
     wrapped_open_so_far: 'O teu ano até agora',
 
     // Importar listas de otros servicios (plan 15)

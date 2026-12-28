@@ -90,7 +90,7 @@
 }
 :root[data-coche] .fondo-ambiente { left: var(--carril); }
 :root[data-coche] #homeView > .view-header,
-:root[data-coche] #wrappedCard { display: none !important; }
+:root[data-coche] .anio-banda { display: none !important; }
 :root[data-coche] .view-header { flex-wrap: nowrap !important; align-items: center; min-height: var(--c) !important; margin: 0 0 var(--hueco) !important; }
 :root[data-coche] .view-title { font-size: 1.55rem; line-height: 1.15; }
 :root[data-coche] .view-header > :is(.view-title, .view-titulos) { flex: 1 1 0 !important; width: auto; min-width: 0; padding: 0; }

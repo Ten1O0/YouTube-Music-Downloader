@@ -74,4 +74,11 @@ export default {
     cerrar: 'Fechar',
     anterior: 'Anterior',
     siguiente: 'Seguinte',
+    aviso_anio: 'O teu ano {anio} na música',
+    aviso_titular: 'Novo|design',
+    aviso_texto: 'Cada sulco é um dia, com o que ouviste. Não há outro disco igual.',
+    aviso_boton: 'Ver o meu disco',
+    aviso_hasta: 'Fica no Início até {fecha}.',
+    banda_titular: 'O teu ano {anio}|na música',
+    banda_estreno: 'Vê-o com o novo design',
 };

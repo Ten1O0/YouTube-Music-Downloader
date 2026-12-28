@@ -2567,9 +2567,12 @@ test.describe('en el móvil', () => {
  * Mete escuchas en el registro de IndexedDB, como si se hubieran ido contando a
  * lo largo del año (plan 11, T5). Una cada tres días desde el 15 de enero, en
  * hora local: así caen dentro del año en curso en cualquier huso.
+ *
+ * Con escuchas, en diciembre sale la ventana del resumen (plan 43): se da por
+ * vista, salvo en las pruebas que la esperan.
  */
-async function inyectarEscuchas(page, cuantas = 30) {
-    await page.evaluate(async (n) => {
+async function inyectarEscuchas(page, cuantas = 30, { avisado = true } = {}) {
+    await page.evaluate(async ([n, visto]) => {
         const CANCIONES = [
             ['aaaaaaaaaaa', 'Rosalia', 'Malamente'],
             ['bbbbbbbbbbb', 'Rosalia', 'Saoko'],
@@ -2582,7 +2585,8 @@ async function inyectarEscuchas(page, cuantas = 30) {
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => reject(req.error);
         });
-        const tx = db.transaction('escuchas', 'readwrite');
+        const tx = db.transaction(['escuchas', 'kv_store'], 'readwrite');
+        if (visto) tx.objectStore('kv_store').put(true, `resumen_avisado_${anio}`);
         const store = tx.objectStore('escuchas');
         for (let i = 0; i < n; i++) {
             const [videoId, artista, cancion] = CANCIONES[i % CANCIONES.length];
@@ -2597,7 +2601,7 @@ async function inyectarEscuchas(page, cuantas = 30) {
             tx.onerror = () => reject(tx.error);
         });
         db.close();
-    }, cuantas);
+    }, [cuantas, avisado]);
 }
 
 /** Abre «Tu año hasta ahora» desde la hoja de «Tus datos». */
@@ -6250,4 +6254,112 @@ test('217 · la píldora de la barra de abajo se mueve igual hacia un lado que h
     if (process.env.FOTOS) console.log(JSON.stringify({ ida, vuelta, cerca }));
     expect(Math.abs(ida.pasa - vuelta.pasa), JSON.stringify({ ida, vuelta })).toBeLessThan(4);
     for (const v of [ida, vuelta, cerca]) expect(v.fuera, JSON.stringify(v)).toBeLessThanOrEqual(0);
+});
+
+// ============================================================
+// 218-220 · La invitación a «Tu año en la música» (plan 43)
+// ============================================================
+
+/** Un día concreto, con el reloj andando: la invitación depende de la fecha. */
+async function conEscuchasEl(page, fecha, cuantas = 60) {
+    await page.clock.install({ time: new Date(fecha) });
+    await abrirApp(page);
+    await sembrarNube(page);
+    await inyectarEscuchas(page, cuantas, { avisado: false });
+    await page.reload();
+    await expect(page.locator('#libraryCount')).toContainText(/\d/, { timeout: 15_000 });
+}
+
+/** Tres canciones en la nube: con la biblioteca vacía, Inicio no enseña el DJ. */
+const sembrarNube = (page) => page.evaluate(async () => {
+    const db = await new Promise((ok) => { const q = indexedDB.open('YTMusicDB'); q.onsuccess = () => ok(q.result); });
+    const tx = db.transaction('kv_store', 'readwrite');
+    tx.objectStore('kv_store').put(['Uno', 'Dos', 'Tres'].map((n, i) => ({
+        src: `nube://invitacion${i}`, nube: true, videoId: `invitacion${i}`, title: `Grupo - ${n}`, artist: 'Grupo', track: n, channel: 'Grupo', duration: 180, thumbnail: '', addedAt: new Date().toISOString(),
+    })), 'ytdl_library');
+    await new Promise((ok) => { tx.oncomplete = ok; });
+    db.close();
+});
+
+test('218 · la ventana de «Tu año en la música» sale una vez; la franja se queda entre los accesos y el DJ y abre el disco', async ({ page }) => {
+    await conEscuchasEl(page, '2026-12-28T17:00:00');
+    const ventana = page.locator('#anioAviso');
+    await expect(ventana).toBeVisible({ timeout: 15_000 });
+    await expect(ventana.locator('.anio-titular')).toHaveAttribute('aria-label', 'Nuevo diseño');
+    await expect(ventana).toContainText('Tu año 2026 en la música');
+    await expect(ventana).toContainText('hasta el 6 de enero');
+    // Las letras no se salen, y el botón y la X se tocan bien
+    for (const linea of await ventana.locator('.anio-titular span').all()) {
+        const [l, caja] = [await linea.boundingBox(), await ventana.locator('.anio-titular').boundingBox()];
+        expect(l.width).toBeLessThanOrEqual(caja.width + 1);
+    }
+    expect((await ventana.locator('.anio-aviso-cerrar').boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await ventana.locator('.anio-aviso-cerrar').click();
+    await expect(ventana).toBeHidden();
+
+    await page.reload();
+    const franja = page.locator('#anioBanda');
+    await expect(franja.locator('canvas')).toBeVisible({ timeout: 15_000 });
+    await expect(franja).toHaveCount(1);
+    const [arriba, abajo] = await page.evaluate(() => {
+        const n = document.getElementById('anioBanda');
+        return [n.previousElementSibling?.className ?? '', n.nextElementSibling?.id];
+    });
+    expect(arriba).toMatch(/^(ini-rapidos)?$/);
+    expect(abajo).toBe('inicioDj');
+    await page.waitForTimeout(2500);
+    await expect(ventana, 'la ventana sale una sola vez').toBeHidden();
+
+    await franja.click();
+    await expect(page.locator('#wrappedView')).toHaveAttribute('data-pantalla', 'abre', { timeout: 15_000 });
+    // «Mantén pulsado» se ve entero en cualquier alto: en un móvil de 740 px salía cortado
+    for (const [width, height] of [[360, 740], [360, 640], [390, 844], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(700);
+        const letras = await page.locator('.anio-graba span').boundingBox();
+        const texto = await page.locator('#anioDia').boundingBox();
+        expect(letras.y + letras.height, `${width}×${height}`).toBeLessThanOrEqual(height - 8);
+        expect((await page.locator('.anio-graba b').boundingBox()).y, `${width}×${height}`).toBeGreaterThan(texto.y + texto.height);
+    }
+    await page.goBack();
+    await expect(page.locator('#wrappedView')).toBeHidden();
+    await expect(franja).toBeVisible();
+});
+
+test('219 · «Ver mi disco» abre el resumen de 2026 también en enero, y «atrás» vuelve a Inicio', async ({ page }) => {
+    // Las escuchas, de 2026; la visita, el 6 de enero
+    await page.clock.install({ time: new Date('2026-12-28T17:00:00') });
+    await abrirApp(page);
+    await sembrarNube(page);
+    await inyectarEscuchas(page, 60, { avisado: false });
+    await page.clock.setSystemTime(new Date('2027-01-06T20:00:00'));
+    await page.reload();
+    const ventana = page.locator('#anioAviso');
+    await expect(ventana).toBeVisible({ timeout: 15_000 });
+    await ventana.locator('.anio-aviso-ver').click();
+    await expect(page.locator('#wrappedView')).toHaveAttribute('data-pantalla', 'abre', { timeout: 15_000 });
+    await expect(page.locator('#wrappedView .anio-titular')).toHaveAttribute('aria-label', /2026/);
+    await expect(ventana).toBeHidden();
+    await page.goBack();
+    await expect(page.locator('#wrappedView')).toBeHidden();
+    await expect(page.locator('#homeView')).toBeVisible();
+    await expect(page.locator('#anioBanda')).toBeVisible();
+});
+
+test('220 · ni desde el 7 de enero ni con pocas escuchas se invita a nadie', async ({ page }) => {
+    await conEscuchasEl(page, '2026-12-28T17:00:00', 5);
+    await expect(page.locator('#inicioDj')).toBeVisible();
+    await page.waitForTimeout(2500);
+    await expect(page.locator('#anioBanda')).toHaveCount(0);
+    await expect(page.locator('#anioAviso')).toBeHidden();
+
+    // Con escuchas de sobra y su sitio apuntado, pero fuera de fecha
+    await inyectarEscuchas(page, 60, { avisado: false });
+    await page.evaluate(() => localStorage.setItem('ytdl_banda_anio', '2026'));
+    await page.clock.setSystemTime(new Date('2027-01-07T09:00:00'));
+    await page.reload();
+    await expect(page.locator('#inicioDj')).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(2500);
+    await expect(page.locator('#anioBanda')).toHaveCount(0);
+    await expect(page.locator('#anioAviso')).toBeHidden();
 });

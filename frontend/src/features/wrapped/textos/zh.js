@@ -74,4 +74,11 @@ export default {
     cerrar: '关闭',
     anterior: '上一页',
     siguiente: '下一页',
+    aviso_anio: '你的 {anio} 音乐之年',
+    aviso_titular: '全新|设计',
+    aviso_texto: '每一圈沟槽都是一天，刻着你听过的歌。世上没有第二张。',
+    aviso_boton: '看我的唱片',
+    aviso_hasta: '{fecha}前都能在首页看到。',
+    banda_titular: '你的 {anio}|音乐之年',
+    banda_estreno: '来看看全新设计',
 };

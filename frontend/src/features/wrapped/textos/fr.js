@@ -74,4 +74,11 @@ export default {
     cerrar: 'Fermer',
     anterior: 'Précédent',
     siguiente: 'Suivant',
+    aviso_anio: 'Ton année {anio} en musique',
+    aviso_titular: 'Nouveau|design',
+    aviso_texto: 'Chaque sillon est une journée, avec ce que tu as écouté. Aucun autre disque n’est pareil.',
+    aviso_boton: 'Voir mon disque',
+    aviso_hasta: 'Il restera dans l’Accueil jusqu’au {fecha}.',
+    banda_titular: 'Ton année {anio}|en musique',
+    banda_estreno: 'Découvre son nouveau design',
 };

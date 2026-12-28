@@ -74,4 +74,11 @@ export default {
     cerrar: 'Cerrar',
     anterior: 'Anterior',
     siguiente: 'Siguiente',
+    aviso_anio: 'Tu año {anio} en la música',
+    aviso_titular: 'Nuevo|diseño',
+    aviso_texto: 'Cada surco es un día, con lo que pusiste. No hay otro disco igual.',
+    aviso_boton: 'Ver mi disco',
+    aviso_hasta: 'Lo tendrás en Inicio hasta el {fecha}.',
+    banda_titular: 'Tu año {anio}|en la música',
+    banda_estreno: 'Míralo con su nuevo diseño',
 };

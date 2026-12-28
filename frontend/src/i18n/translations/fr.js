@@ -309,8 +309,6 @@ export default {
     // Tu año en música (plan 17)
     wrapped_card_title: 'Ton {anio} en musique',
     wrapped_card_sub: 'Ton année, morceau par morceau',
-    wrapped_card_open: 'Voir',
-    wrapped_card_dismiss: 'Non merci',
     wrapped_open_so_far: 'Ton année jusqu\'ici',
 
     // Importar listas de otros servicios (plan 15)

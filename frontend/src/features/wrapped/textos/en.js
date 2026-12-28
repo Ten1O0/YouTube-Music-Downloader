@@ -74,4 +74,11 @@ export default {
     cerrar: 'Close',
     anterior: 'Previous',
     siguiente: 'Next',
+    aviso_anio: 'Your {anio} in music',
+    aviso_titular: 'New|design',
+    aviso_texto: 'Every groove is a day, with what you played. No other record is like it.',
+    aviso_boton: 'See my record',
+    aviso_hasta: 'You’ll find it on Home until {fecha}.',
+    banda_titular: 'Your {anio}|in music',
+    banda_estreno: 'See it in its new design',
 };

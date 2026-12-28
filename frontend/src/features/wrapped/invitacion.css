@@ -1,0 +1,39 @@
+/* La ventana del estreno de «Tu año en un disco» (plan 43): el disco asoma sobre un suelo negro */
+#anioAviso .auth-modal-content {
+    display: grid;
+    max-width: 380px;
+    max-height: calc(100dvh - 40px);
+    border: 0;
+    border-radius: 30px;
+    background: #FFC421;
+    color: #15110E;
+    font: 500 17px/1.35 Anybody, 'Plus Jakarta Sans', system-ui, sans-serif;
+    overflow: hidden auto;
+}
+#anioAviso .auth-modal-content > .hoja-asa { display: none; }
+#anioAviso p { margin: 0; text-wrap: pretty; }
+#anioAviso .anio-aviso-cerrar { top: 8px; right: 8px; z-index: 2; width: 48px; height: 48px; color: #15110E; }
+#anioAviso .anio-aviso-cerrar:hover { border-color: transparent; background: none; }
+#anioAviso .anio-aviso-cerrar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+#anioAviso :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.anio-aviso-cara { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding: 20px 22px 0; }
+.anio-aviso-cara p { padding-right: 40px; font-weight: 700; }
+
+.anio-aviso-disco { height: 204px; margin-top: 18px; overflow: hidden; }
+.anio-aviso-disco canvas { display: block; width: 300px; height: 300px; margin: 0 auto; animation: anio-aviso-gira 50s linear infinite; }
+@keyframes anio-aviso-gira { to { rotate: 1turn; } }
+
+.anio-aviso-pie { position: relative; display: grid; gap: 14px; padding: 18px 22px 20px; background: #15110E; color: #fff; }
+#anioAviso .anio-aviso-ver { min-height: 56px; padding: 8px 18px; border: 0; border-radius: 16px; background: #FFC421; color: #15110E; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer; }
+.anio-aviso-pie small { font-size: 14px; text-align: center; text-wrap: balance; opacity: .8; }
+
+/* El disco sube desde el suelo al abrirse */
+@media (prefers-reduced-motion: no-preference) {
+    .anio-aviso-disco canvas { transition: translate .9s cubic-bezier(.2, 1.1, .3, 1) .12s; }
+    @starting-style { .anio-aviso-disco canvas { translate: 0 210px; } }
+}
+@media (prefers-reduced-motion: reduce) { .anio-aviso-disco canvas { animation: none; } }
+
+/* En pantallas bajas asoma menos. Tumbado es la pantalla del coche, y ahí no sale */
+@media (max-height: 640px) { .anio-aviso-disco { height: 124px; margin-top: 14px; } }
