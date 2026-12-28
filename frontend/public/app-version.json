@@ -2,6 +2,55 @@
   "url": "https://music.dannarita.com/download",
   "historial": [
     {
+      "versionCode": 28,
+      "versionName": "2.9.0",
+      "fecha": "2026-12-28",
+      "novedades": {
+        "es": [
+          "Descargas: el porcentaje es el de verdad y todo se mueve con más suavidad, también en el coche",
+          "Las canciones de la nube dicen cuánto ocuparán, y la app avisa si no te caben",
+          "Toca la nota de una canción de la nube para escuchar un trozo antes de descargarla",
+          "Al hablarle al DJ, las barras siguen tu voz",
+          "App de Android: a partir de esta versión, las siguientes se instalan sin pasar por la web"
+        ],
+        "en": [
+          "Downloads: the percentage is now the real one and everything moves more smoothly, in the car too",
+          "Cloud songs show how much space they will take, and the app warns you if they won’t fit",
+          "Tap the note on a cloud song to hear a bit of it before downloading",
+          "When you talk to the DJ, the bars follow your voice",
+          "Android app: from this version on, new ones install without going through the website"
+        ],
+        "fr": [
+          "Téléchargements : le pourcentage est enfin le vrai et tout bouge plus en douceur, aussi en voiture",
+          "Les titres du cloud indiquent la place qu’ils prendront, et l’app t’avertit s’il en manque",
+          "Touche la note d’un titre du cloud pour en écouter un extrait avant de le télécharger",
+          "Quand tu parles au DJ, les barres suivent ta voix",
+          "App Android : après cette version, les suivantes s’installent sans passer par le site"
+        ],
+        "de": [
+          "Downloads: Die Prozentzahl stimmt jetzt wirklich und alles bewegt sich flüssiger, auch im Auto",
+          "Songs aus der Cloud zeigen, wie viel Platz sie brauchen. Reicht er nicht, warnt dich die App",
+          "Tippe bei einem Song aus der Cloud auf die Note, um vor dem Download kurz reinzuhören",
+          "Wenn du mit dem DJ sprichst, folgen die Balken deiner Stimme",
+          "Android-App: Nach dieser Version installierst du neue direkt, ohne Umweg über die Website"
+        ],
+        "pt": [
+          "Transferências: a percentagem é a verdadeira e tudo se move com mais suavidade, também no carro",
+          "As músicas da nuvem dizem quanto vão ocupar, e a app avisa se não couberem",
+          "Toca na nota de uma música da nuvem para ouvires um excerto antes de a transferires",
+          "Quando falas com o DJ, as barras seguem a tua voz",
+          "App de Android: a partir desta versão, as seguintes instalam-se sem passar pelo site"
+        ],
+        "zh": [
+          "下载：百分比现在是真实进度，动画也更流畅，车载屏幕同样如此",
+          "云端歌曲会显示将占用多少空间，空间不足时应用会提醒你",
+          "点云端歌曲上的音符，下载前可以先试听一小段",
+          "对 DJ 说话时，声波条会跟着你的声音跳动",
+          "安卓应用：从这个版本起，后续更新可直接安装，无需再打开网页"
+        ]
+      }
+    },
+    {
       "versionCode": 27,
       "versionName": "2.8.0",
       "fecha": "2026-12-25",
