@@ -1,0 +1,257 @@
+/* Los avisos de descarga (planes 09 y 40). El tamaño, el sitio y la luz del
+   borde los mueve JavaScript con muelles; aquí va lo que no se mueve. */
+
+.luz-borde {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.luz-borde rect { fill: none; stroke: var(--accent-gold); }
+.luz-carril { opacity: 0.16; }
+/* La cabeza de la estela es la más clara */
+.luz-estela:nth-last-child(-n + 3) { stroke: #FBF3E2; }
+[data-state="error"] .luz-borde rect { stroke: var(--accent-error); transition: stroke var(--fade) ease; }
+
+/* A la derecha: tres puntos mientras se espera, el número, y el visto o el fallo */
+.dl-marca {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center end;
+    min-width: 46px;
+    height: 24px;
+    font-variant-numeric: tabular-nums;
+}
+
+.dl-marca > * { grid-area: 1 / 1; transition: opacity 140ms linear, scale var(--spring-snappy-duration) var(--spring-snappy); }
+.dl-numero { font-size: 0.78rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.dl-numero b { font-weight: 700; }
+
+.dl-puntos { display: flex; gap: 4px; opacity: 0; scale: 0.6; padding-right: 4px; }
+.dl-puntos i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent-gold); }
+[data-espera] .dl-puntos { opacity: 1; scale: 1; }
+[data-espera] .dl-numero { opacity: 0; scale: 0.7; }
+
+.dl-visto, .dl-fallo {
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+    fill: none;
+    stroke: #FBF3E2;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    scale: 0.6;
+}
+
+.dl-visto path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.dl-fallo { stroke: var(--accent-error); }
+
+/* El visto se dibuja cuando la luz cierra el círculo, no antes */
+[data-cerrada] .dl-numero, [data-state="error"] :is(.dl-numero, .dl-puntos) { opacity: 0; scale: 0.7; }
+[data-cerrada] .dl-visto, [data-state="error"] .dl-fallo { opacity: 1; scale: 1; }
+[data-state="error"] .dl-visto { opacity: 0; }
+[data-cerrada] .dl-visto path { stroke-dashoffset: 0; transition: stroke-dashoffset 300ms cubic-bezier(0.2, 0.7, 0.2, 1) 90ms; }
+
+/* La carátula que viene volando desde la canción */
+.dl-vuelo { position: fixed; z-index: 3001; pointer-events: none; }
+.dl-vuelo img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 0 0; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5); }
+
+.dl-cancelar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: var(--transition-ui);
+}
+
+.dl-cancelar:hover { background: rgba(255, 255, 255, 0.14); color: var(--text-primary); }
+.dl-cancelar svg { width: 14px; height: 14px; }
+
+/* ── Isla: una cápsula negra arriba del todo ── */
+.dl-island {
+    --abierta: 0;
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 30px;
+    background: #000;
+    color: var(--text-primary);
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    transition: opacity 180ms ease;
+}
+
+.dl-island[data-fase="saliendo"] { opacity: 0; transition-delay: 60ms; }
+@starting-style { .dl-island:not([hidden]) { opacity: 0; } }
+
+.dl-island-resumen {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: calc(36px + 28px * var(--abierta));
+    padding: 0 calc(10px + 4px * var(--abierta)) 0 calc(6px + 7px * var(--abierta));
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dl-island-artes { display: flex; flex: none; transition: opacity 90ms linear; }
+
+.dl-island-artes img {
+    width: calc(24px + 14px * var(--abierta));
+    height: calc(24px + 14px * var(--abierta));
+    border-radius: calc(12px - 2px * var(--abierta));
+    object-fit: cover;
+    background: var(--bg-raised);
+}
+
+.dl-island-artes img + img { margin-left: calc(-16px - 6px * var(--abierta)); box-shadow: 0 0 0 2px #000; }
+
+.dl-island-texto {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: calc((var(--abierta) - 0.45) * 2);
+    transform: translateY(calc((1 - var(--abierta)) * 5px));
+}
+
+.dl-island-titulo { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-island-estado { font-size: 0.7rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+
+.dl-island-lista { list-style: none; margin: 0; padding: 0 12px 8px; }
+.dl-island-lista li { display: flex; align-items: center; gap: 10px; height: 52px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.dl-island-lista img { width: 34px; height: 34px; border-radius: var(--radius-sm); object-fit: cover; flex: none; }
+
+.dl-fila-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 0.75rem; }
+.dl-fila-texto b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-fila-texto span { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+/* Un lote (plan 20): debajo, lo que se está bajando o lo que falló, y sus acciones */
+.dl-island-lista li:is(.dl-fila-sub, .dl-fila-acciones) { height: 32px; padding-left: 44px; border-top: 0; }
+.dl-fila-sub .dl-fila-texto span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-fila-fallida .dl-fila-texto span { color: var(--accent-error); }
+.dl-island-lista li.dl-fila-acciones { gap: 8px; }
+
+.dl-accion {
+    flex: none;
+    padding: 4px 12px;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-full);
+    background: rgba(224, 206, 173, 0.08);
+    color: var(--accent-gold);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-ui);
+}
+
+.dl-accion:hover { background: rgba(224, 206, 173, 0.16); color: var(--text-primary); }
+.dl-accion-suave { border-color: var(--border-subtle); background: transparent; color: var(--text-secondary); }
+:is(.dl-accion, .dl-cancelar)[hidden] { display: none; }
+
+/* ── Avisos del escritorio: arriba a la derecha, del más nuevo al más antiguo ── */
+.dl-banners { position: fixed; top: 16px; right: 16px; width: 320px; }
+
+.dl-banner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px;
+    border-radius: 20px;
+    background: rgba(18, 22, 18, 0.78);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    transform-origin: 100% 0;
+    transition: opacity var(--fade) ease;
+}
+
+.dl-banner.dl-oculto { opacity: 0; pointer-events: none; }
+.dl-banner-arte { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none; background: var(--bg-raised); }
+.dl-banner-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dl-banner-titulo { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-banner-estado { font-size: 0.7rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+
+/* La X aparece al pasar el ratón; con el teclado, al enfocarla */
+.dl-banner .dl-cancelar {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    width: 24px;
+    height: 24px;
+    background: rgba(40, 46, 40, 0.95);
+    border: 1px solid rgba(224, 206, 173, 0.18);
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity 120ms linear, scale var(--spring-snappy-duration) var(--spring-snappy);
+}
+
+.dl-banner:hover .dl-cancelar, .dl-banner .dl-cancelar:focus-visible { opacity: 1; scale: 1; }
+.dl-banner:is([data-state="complete"], [data-state="error"]) .dl-cancelar { display: none; }
+
+/* Un lote con fallos se queda hasta que se cierra (plan 20): su X sí se ve, y su
+   texto cabe entero */
+.dl-banner[data-lote][data-state="error"] .dl-cancelar { display: grid; }
+.dl-banner[data-lote][data-state="error"] .dl-marca { display: none; }
+.dl-banner[data-lote][data-state="error"] .dl-banner-estado { white-space: normal; }
+.dl-banner .dl-reintentar { align-self: center; }
+
+.dl-banners-mas {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: rgba(18, 22, 18, 0.85);
+    border: 1px solid rgba(224, 206, 173, 0.12);
+}
+
+/* En el coche se mira de reojo: más grandes y sin tapar los mandos */
+:root[data-coche] .dl-banners { width: 380px; }
+:root[data-coche] .dl-banner { padding: 16px; }
+:root[data-coche] .dl-banner-arte { width: 52px; height: 52px; }
+:root[data-coche] .dl-banner-titulo { font-size: 1.05rem; }
+:root[data-coche] .dl-banner-estado { font-size: 0.9rem; }
+:root[data-coche] .dl-numero { font-size: 1.1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dl-visto path, .dl-marca > * { transition: none !important; }
+}
+
+/* La fila que acaba de llegar, y el corazón */
+.fila-luz {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 3;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(251, 243, 226, 0.13), transparent);
+    pointer-events: none;
+}
+
+.corazon-luz { position: fixed; z-index: 3002; pointer-events: none; }
+.corazon-luz svg { display: block; width: 100%; height: 100%; rotate: -90deg; }
+.corazon-luz circle { fill: none; stroke: var(--accent-gold); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }

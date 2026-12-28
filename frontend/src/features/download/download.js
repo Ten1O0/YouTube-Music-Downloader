@@ -16,7 +16,6 @@ import { LibraryModule } from '../library/library.js';
 import { hideSearchResults, searchAndShowResults } from '../search.js';
 import { fetchAndShowPlaylist, hidePlaylistSelector } from '../youtube-playlist.js';
 import { i18n } from '../../i18n/language-manager.js';
-import { showSuccessAnimation } from '../../ui/celebration.js';
 import { avisar } from '../../ui/toast.js';
 import { hideProgress, hideStatus, setLoading, showProgress, showStatus, statusMessage, updateProgress } from '../../ui/status.js';
 
@@ -120,7 +119,6 @@ function handleDownloadCancel(isBackground, uiElements) {
 
 function handleDownloadSuccess(isBackground, uiElements, videoInfo) {
     if (!isBackground) {
-        showSuccessAnimation();
         setTimeout(() => { showStatus(i18n.t('download_complete'), 'success'); hideProgress(); }, 1000);
     } else {
         showStatus(i18n.t('dl_done', { title: videoInfo?.title || 'Audio' }), 'success');
@@ -185,7 +183,7 @@ export async function downloadFromUrl(url, videoInfo = null, uiElements = null) 
 
     if (!isBackground) {
         showProgress();
-        updateProgress(5, i18n.t('connecting'));
+        updateProgress(0, i18n.t('connecting'));
     } else {
         showStatus(`${i18n.t('initializing')}: ${videoInfo?.title || 'Download'}`, 'info');
         disableUIElement(uiElements);
@@ -227,7 +225,7 @@ export async function downloadFromUrl(url, videoInfo = null, uiElements = null) 
         apuntarPendiente({ downloadId: download_id, url, info: videoInfo, total });
 
         if (!isBackground) {
-            updateProgress(10, total > 1 ? i18n.t('progress_preparing_n', { n: total }) : i18n.t('downloading'));
+            updateProgress(0, total > 1 ? i18n.t('progress_preparing_n', { n: total }) : i18n.t('downloading'));
         }
 
         const finalProgressData = await streamProgress(download_id, total);
@@ -238,9 +236,9 @@ export async function downloadFromUrl(url, videoInfo = null, uiElements = null) 
             return;
         }
 
-        if (!isBackground) updateProgress(100, i18n.t('download_complete'));
-
         const anadida = await guardarDescarga({ download_id, total, url, videoInfo, finalProgressData });
+        queueManager.complete(download_id);
+        if (!isBackground) updateProgress(100, i18n.t('download_complete'));
 
         handleDownloadSuccess(isBackground, uiElements, videoInfo);
         // La canción ya en la biblioteca: quien descarga desde la nube la reproduce (plan 13)
@@ -254,7 +252,7 @@ export async function downloadFromUrl(url, videoInfo = null, uiElements = null) 
             return undefined;
         }
         // Si el servidor no llegó a aceptarla, el aviso provisional dice que falló
-        queueManager.fail(provisional);
+        queueManager.fail(descargaEnCurso ?? provisional);
         // Sin red, se queda apuntada para recogerla después; si falló de verdad, no
         if (descargaEnCurso && globalThis.navigator?.onLine !== false && !(error instanceof TypeError)) quitarPendiente(descargaEnCurso);
         handleDownloadError(error, isBackground, uiElements);
@@ -394,9 +392,9 @@ export async function recogerPendientes() {
         const terminar = async () => {
             const final = que === 'recoger' ? progreso : await streamProgress(p.downloadId, p.total);
             if (final?.cancelled) { await quitarPendiente(p.downloadId); return; }
-            if (que === 'recoger') queueManager.complete(p.downloadId);
             if (p.tipo === 'zip') { entregarZip(p.downloadId); await quitarPendiente(p.downloadId); }
             else await guardarDescarga({ download_id: p.downloadId, total: p.total, url: p.url, videoInfo: p.info, finalProgressData: final });
+            queueManager.complete(p.downloadId);
             recogidas++;
         };
         const intento = terminar().catch(async (e) => {

@@ -286,7 +286,7 @@ test('8 · en escritorio la descarga se anuncia con un banner', async ({ page })
 
     const banner = page.locator('#queuePanel .dl-banner');
     await expect(banner, 'el banner de descarga no apareció').toBeVisible({ timeout: 20_000 });
-    await expect(banner.locator('.dl-banner-barra')).toBeAttached();
+    await expect(banner.locator('.luz-borde')).toBeAttached();
 
     // Fijo, arriba a la derecha y por encima del resto
     const caja = await banner.boundingBox();
@@ -3808,7 +3808,7 @@ test.describe('en un móvil', () => {
         // Con la vista ya entrada: su animación de llegada mueve lo que va fijo dentro
         await expect.poll(() => page.evaluate(() => document.getElementById('playlistDetailView').getAnimations().length)).toBe(0);
         await expect.poll(async () => Math.round((await barra.boundingBox()).y)).toBe(10);
-        expect((await barra.boundingBox()).height).toBe(44);
+        expect((await barra.boundingBox()).height).toBeCloseTo(44, 2);
         await expect(iconos).toHaveCSS('opacity', '0');
         await expect(iconos).toHaveCSS('pointer-events', 'none');
         await expect(page.locator('#plBarraFijaVolver')).toBeVisible();
@@ -5890,4 +5890,93 @@ test.describe('pantalla de coche', () => {
         await expect(page.locator('.sidebar')).toBeVisible();
         await expect(page.locator('.bottom-nav')).toBeHidden();
     });
+});
+
+// ============================================================
+// Animaciones (plan 40)
+// ============================================================
+
+for (const [donde, tamano] of [['móvil', { width: 390, height: 844 }], ['escritorio', { width: 1280, height: 800 }]]) {
+    test(`206 · en el ${donde} el avance pasa por los números de en medio y acaba en el visto`, async ({ page }) => {
+        await page.setViewportSize(tamano);
+        await abrirApp(page);
+        await page.evaluate(() => {
+            window.__visto = { numeros: [], cerrada: false, textos: new Set() };
+            const panel = document.getElementById('queuePanel');
+            panel.addEventListener('marcha', (e) => window.__visto.numeros.push(e.detail), true);
+            new MutationObserver(() => {
+                if (panel.querySelector('[data-cerrada]')) window.__visto.cerrada = true;
+                window.__visto.textos.add(panel.querySelector('.dl-island-estado, .dl-banner-estado')?.textContent);
+            }).observe(panel, { subtree: true, attributes: true, childList: true, characterData: true });
+        });
+        await pedir(page, 'https://www.youtube.com/watch?v=aaaaaaaaaaa');
+        await expect.poll(() => page.evaluate(() => window.__visto.cerrada), { timeout: 25_000 }).toBe(true);
+        const { numeros, textos } = await page.evaluate(() => ({ numeros: window.__visto.numeros, textos: [...window.__visto.textos] }));
+        expect(numeros.at(-1)).toBe(100);
+        expect(numeros.every((n, i) => !i || n > numeros[i - 1]), `volvió atrás: ${numeros}`).toBe(true);
+        expect(Math.max(...numeros.slice(1).map((n, i) => n - numeros[i])), `saltó: ${numeros}`).toBeLessThan(25);
+        expect(numeros.length).toBeGreaterThan(20);
+        expect(textos).toContain('Descargada');
+    });
+}
+
+test('209 · al abrir una lista, la vista entra una sola vez', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await conMusica(page);
+    await page.evaluate(() => document.activeElement?.blur());
+    await irA(page, 'playlistsView');
+    await page.evaluate(() => {
+        window.entradas = [];
+        document.addEventListener('animationstart', (e) => { if (e.target.id === 'playlistDetailView') window.entradas.push(e.animationName); }, true);
+    });
+    await page.locator('#playlistsGrid .playlist-card:visible').first().click({ timeout: 6000 });
+    await expect(page.locator('#playlistDetailView')).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-navegacion', /./, { timeout: 5000 });
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => window.entradas)).toEqual([]);
+});
+
+test('208 · dos a la vez en el móvil, una bien y otra mal: el aviso acaba diciendo la que falló', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await abrirApp(page);
+    await pedir(page, 'https://www.youtube.com/watch?v=aaaaaaaaaaa');
+    await pedir(page, 'https://www.youtube.com/watch?v=fallafalla1');
+    const isla = page.locator('.dl-island');
+    await expect(isla).toHaveAttribute('data-state', 'error', { timeout: 20_000 });
+    await expect(isla.locator('.dl-island-estado')).toHaveText('No se pudo descargar');
+    await expect(isla.locator('.dl-visto')).toHaveCSS('opacity', '0');
+});
+
+test('207 · el tamaño se ve en todas las pantallas aunque el autor sea largo o no se sepa la duración', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await conMusica(page);
+    await conOtraBiblioteca(page, (s, i) => (i < 3 ? {
+        ...s, nube: true, src: `nube://${s.videoId}`, duration: i ? 220 : 0, artist: 'Quevedo, Bizarrap, Duki, Nicki Nicole, Khea y Tiago PZK',
+    } : s));
+    const mirar = async (cual) => {
+        const mal = await page.locator('#libraryList .library-item-nube').evaluateAll((filas) => filas.flatMap((f) => {
+            const caja = (s) => f.querySelector(s).getBoundingClientRect();
+            const seTocan = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+            const peso = caja('.nube-peso'), autor = caja('.nube-artista'), fila = f.getBoundingClientRect();
+            return [
+                !/^~\d+ MB$/.test(f.querySelector('.nube-peso').textContent) && 'sin tamaño',
+                (peso.width < 20 || peso.right > fila.right || peso.bottom > fila.bottom) && 'el tamaño se sale',
+                autor.width < 90 && `autor de ${Math.round(autor.width)} px`,
+                seTocan(peso, autor) && 'el tamaño pisa al autor',
+                seTocan(caja('.nube-guardar'), autor) && 'la nube pisa al autor',
+                [...f.querySelectorAll('.library-item-actions button svg')].some((b) => seTocan(b.getBoundingClientRect(), peso)) && 'el tamaño pisa un botón',
+            ].filter(Boolean);
+        }));
+        expect(mal, cual).toEqual([]);
+    };
+    await irA(page, 'libraryView');
+    await expect(page.locator('#libraryList .library-item-nube')).toHaveCount(3);
+    await mirar('móvil');
+    await page.setViewportSize({ width: 820, height: 1100 });
+    await mirar('tableta');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await mirar('ordenador');
+    await page.setViewportSize({ width: 800, height: 480 });
+    await page.evaluate(() => { document.documentElement.dataset.coche = ''; });
+    await mirar('coche');
 });

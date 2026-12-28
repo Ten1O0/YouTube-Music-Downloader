@@ -50,13 +50,15 @@ class Lotes:
       terminar. Se ejecuta en `executor`.
     - cancelar(download_id): cancela una descarga suelta en marcha.
     - estado_de(download_id): el `status` de su progreso, o None si ya no existe.
+    - avance_de(download_id): de 0 a 1, lo que lleva bajado, o None si no se sabe.
     """
 
     def __init__(self, descargar, cancelar, estado_de, executor, *,
-                 a_la_vez=A_LA_VEZ, reloj=time.time):
+                 a_la_vez=A_LA_VEZ, reloj=time.time, avance_de=lambda _id: None):
         self._descargar = descargar
         self._cancelar = cancelar
         self._estado_de = estado_de
+        self._avance_de = avance_de
         self._executor = executor
         self._a_la_vez = a_la_vez
         self._reloj = reloj
@@ -157,6 +159,10 @@ class Lotes:
             'titulo': c.get('titulo') or '',
             'estado': self._estado_cancion(lote, c),
         } for c in lote['canciones']]
+        for c in canciones:
+            avance = self._avance_de(c['downloadId']) if c['estado'] == DESCARGANDO else None
+            if avance is not None:
+                c['avance'] = avance
         cuenta = collections.Counter(c['estado'] for c in canciones)
         return {
             'loteId': lote_id,

@@ -523,9 +523,8 @@
 .rec-escuchar.playing .music-icon { display: none; }
 .rec-escuchar.playing .pause-icon { display: block; }
 /* Mientras baja a la caché de la radio para escucharla */
-.rec-escuchar--cargando svg { animation: rec-latir 1s ease-in-out infinite; }
+.rec-escuchar--cargando svg { animation: latido 0.8s ease-in-out infinite alternate; }
 
-@keyframes rec-latir { 50% { opacity: 0.35; } }
 .rec-boton:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
 .rec-boton:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: -2px; }
 .rec-boton.playing { color: var(--accent-sage); }

@@ -54,7 +54,7 @@ describe('cada superficie con su grosor (anexo B)', () => {
         assert.ok(contenidos.every(c => c.includes('glass-thick')), 'hay un modal sin cristal grueso');
         assert.match(HTML, /class="pq-panel glass-thick"/);
         assert.match(HTML, /class="custom-options glass-thick"/);
-        assert.match(leer('frontend/src/ui/downloads-hud.js'), /'dl-banner glass-thick'/);
+        assert.match(leer('frontend/src/ui/descargas/banners.js'), /'dl-banner glass-thick'/);
     });
 
     test('lo que flota es normal: mini reproductor y pestañas', () => {
@@ -64,7 +64,7 @@ describe('cada superficie con su grosor (anexo B)', () => {
     });
 
     test('la isla no es de cristal: es negra, como la de verdad', () => {
-        assert.ok(!/dl-island[^'"]*glass-/.test(leer('frontend/src/ui/downloads-hud.js')));
+        assert.ok(!/dl-island[^'"]*glass-/.test(leer('frontend/src/ui/descargas/isla.js')));
     });
 });
 

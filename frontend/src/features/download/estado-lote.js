@@ -21,8 +21,9 @@ export function estadoDelLote(resumen, recogidas = []) {
     const fallidas = canciones.filter((c) => FALLIDAS.has(c.estado) && !ya.has(c.downloadId)).length;
     const enCurso = canciones.filter((c) => c.estado === 'descargando').length;
     const total = canciones.length;
-    // Las que están bajándose cuentan medio: el anillo se mueve entre una y otra
-    const percent = total ? Math.min(100, ((hechas + fallidas + enCurso * 0.5) / total) * 100) : 0;
+    // Las que se están bajando cuentan lo que lleven, y las que esperan a guardarse, casi todo
+    const aMedias = canciones.reduce((n, c) => n + (c.estado === 'descargando' ? 0.9 * (c.avance ?? 0) : 0), 0) + porRecoger.length * 0.9;
+    const percent = total ? Math.min(100, ((hechas + fallidas + aMedias) / total) * 100) : 0;
     return {
         total, hechas, fallidas, enCurso, porRecoger, percent,
         terminado: Boolean(resumen?.terminado) && porRecoger.length === 0,

@@ -705,7 +705,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--spring-snappy-duration) var(--spring-snappy);
     color: var(--text-secondary);
 }
 
@@ -737,7 +737,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     opacity: 0;
     transform: translateY(-8px);
     pointer-events: none;
-    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity var(--fade-fast) linear, transform var(--spring-snappy-duration) var(--spring-snappy);
 }
 
 .custom-select-wrapper.open .custom-options {
@@ -838,8 +838,12 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     height: 100%;
     background-color: var(--accent-sage);
     border-radius: var(--radius-full);
-    transition: width 0.1s linear;
+    transition: width 500ms ease-out;
 }
+
+/* Aún no se sabe cuánto falta: una luz recorre la barra */
+.progress-fill[style*="width: 0%"] { width: 100% !important; background: linear-gradient(90deg, transparent, var(--accent-gold), transparent) 0 0 / 34% 100% no-repeat; animation: luzDeBarra 1.55s linear infinite; transition: none; }
+@keyframes luzDeBarra { from { background-position: -55% 0; } to { background-position: 155% 0; } }
 
 .progress-text {
     font-size: 0.725rem;
@@ -937,7 +941,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 
 .history-content {
     margin-top: 0.65rem;
-    animation: slideDownFade 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: slideDownFade var(--spring-snappy-duration) var(--spring-snappy);
 }
 
 @keyframes slideDownFade {
@@ -1115,8 +1119,9 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 }
 
 /* Bajando a la caché porque YouTube no deja incrustarla (plan 24): el icono late */
-.preview-btn.cargando svg { animation: escuchaLatir 1s ease-in-out infinite; }
-@keyframes escuchaLatir { 50% { opacity: 0.35; } }
+.preview-btn.cargando svg { animation: latido 0.8s ease-in-out infinite alternate; }
+/* La única espera de los botones, en toda la app */
+@keyframes latido { to { opacity: 0.4; scale: 0.92; } }
 
 .result-item .preview-btn:hover {
     color: var(--accent-sage);
@@ -1373,7 +1378,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     max-width: 880px;
     margin: 0 auto;
     width: 100%;
-    animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: fadeIn var(--spring-smooth-duration) var(--spring-smooth);
 }
 
 @keyframes fadeIn {
@@ -2025,7 +2030,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     justify-content: space-between;
     padding: 0 1.5rem;
     z-index: 90;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--spring-smooth-duration) var(--spring-smooth);
     padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -2134,7 +2139,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     object-fit: cover;
     border: 1px solid rgba(223, 205, 172, 0.12);
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--spring-snappy-duration) var(--spring-snappy);
 }
 
 .player-info:hover .player-thumb {
@@ -2316,21 +2321,6 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 
 .player-ctrl-btn.favorite-btn.active {
     color: var(--accent-error) !important;
-    animation: heartBeat 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes heartBeat {
-    0% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.22);
-    }
-
-    100% {
-        transform: scale(1);
-    }
 }
 
 .player-ctrl-btn svg {
@@ -4018,9 +4008,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 
     /* Animaciones con fotogramas clave: las que escalan se quitan y las que
        se desplazan al entrar se quedan solo con el fundido */
-    .player-ctrl-btn.favorite-btn.active {
-        animation: none !important;
-    }
+    .progress-fill { animation: none !important; }
 
     .app-view,
     .history-content {
@@ -4169,7 +4157,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 }
 
 /* --- T13 · Avisos de descarga: isla en el móvil, banners en el escritorio ---
-   La vista la monta src/ui/downloads-hud.js dentro de #queuePanel. */
+   Las vistas, en src/ui/descargas/, se montan dentro de #queuePanel. */
 
 .sr-only {
     position: absolute;
@@ -4195,429 +4183,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     pointer-events: auto;
 }
 
-/* Anillo de progreso, compartido por la isla y los banners */
-.dl-anillo {
-    width: 30px;
-    height: 30px;
-    flex: none;
-}
-
-.dl-anillo circle {
-    fill: none;
-    stroke-width: 3;
-}
-
-.dl-anillo-fondo {
-    stroke: rgba(255, 255, 255, 0.15);
-    transition: opacity var(--fade) ease;
-}
-
-.dl-anillo-prog {
-    stroke: var(--accent-sage);
-    stroke-linecap: round;
-    transform: rotate(-90deg);
-    transform-origin: 50% 50%;
-    transition:
-        stroke-dashoffset var(--spring-smooth-duration) var(--spring-smooth),
-        stroke var(--fade) ease,
-        opacity var(--fade) ease;
-}
-
-.dl-anillo-check,
-.dl-anillo-error {
-    fill: none;
-    stroke-width: 2.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0;
-}
-
-.dl-anillo-check {
-    stroke: var(--accent-sage);
-    stroke-dasharray: 22;
-    stroke-dashoffset: 22;
-}
-
-.dl-anillo-error {
-    stroke: var(--accent-error);
-}
-
-/* Terminada: el anillo se convierte en un check que se dibuja */
-[data-state="hecha"] .dl-anillo-prog,
-[data-state="hecha"] .dl-anillo-fondo,
-[data-state="complete"] .dl-anillo-prog,
-[data-state="complete"] .dl-anillo-fondo {
-    opacity: 0;
-}
-
-[data-state="hecha"] .dl-anillo-check,
-[data-state="complete"] .dl-anillo-check {
-    opacity: 1;
-    stroke-dashoffset: 0;
-    transition:
-        stroke-dashoffset 360ms var(--spring-smooth) 120ms,
-        opacity 100ms linear 120ms;
-}
-
-/* Error: el anillo pasa a arcilla con una exclamación */
-[data-state="error"] .dl-anillo-prog {
-    stroke: var(--accent-error);
-}
-
-[data-state="error"] .dl-anillo-error {
-    opacity: 1;
-}
-
-.dl-cancelar {
-    flex: none;
-    width: 30px;
-    height: 30px;
-    border: 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: var(--transition-ui);
-}
-
-.dl-cancelar:hover {
-    background: rgba(255, 255, 255, 0.14);
-    color: var(--text-primary);
-}
-
-.dl-cancelar svg {
-    width: 14px;
-    height: 14px;
-}
-
-/* Isla: cápsula negra arriba del todo. Su tamaño lo llevan dos muelles. */
-.dl-island {
-    position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 8px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: 96px;
-    height: 30px;
-    border-radius: var(--radius-md);
-    background: #000;
-    color: var(--text-primary);
-    overflow: hidden;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-    transition: opacity var(--fade) ease, scale var(--spring-smooth-duration) var(--spring-smooth);
-}
-
-.dl-island[data-fase="saliendo"] {
-    opacity: 0;
-    scale: 0.8;
-}
-
-@starting-style {
-    .dl-island:not([hidden]) {
-        opacity: 0;
-        scale: 0.8;
-    }
-}
-
-.dl-island-resumen {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    height: 64px;
-    padding: 0 12px 0 11px;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    min-width: 240px;
-    transition: opacity var(--fade-fast) linear;
-}
-
-.dl-island[data-compacta] .dl-island-resumen,
-.dl-island[data-compacta] .dl-island-lista {
-    opacity: 0;
-}
-
-.dl-island-artes {
-    display: flex;
-    flex: none;
-}
-
-.dl-island-artes img {
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-sm);
-    object-fit: cover;
-    border: 2px solid #000;
-    background: var(--bg-raised);
-}
-
-.dl-island-artes img + img {
-    margin-left: -22px;
-}
-
-.dl-island-texto {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.dl-island-titulo {
-    font-size: 0.82rem;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.dl-island-estado {
-    font-size: 0.7rem;
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-}
-
-.dl-island-lista {
-    list-style: none;
-    margin: 0;
-    padding: 0 10px 8px;
-    transition: opacity var(--fade-fast) linear;
-}
-
-.dl-island-lista li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: 52px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.dl-island-lista img {
-    width: 34px;
-    height: 34px;
-    border-radius: var(--radius-sm);
-    object-fit: cover;
-    flex: none;
-}
-
-.dl-fila-texto {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    font-size: 0.75rem;
-}
-
-.dl-fila-texto b {
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.dl-fila-texto span {
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-}
-
-/* Un lote (plan 20): debajo, lo que se está bajando o lo que falló, y sus acciones */
-.dl-island-lista li.dl-fila-sub,
-.dl-island-lista li.dl-fila-acciones {
-    height: 32px;
-    padding-left: 44px;
-    border-top: 0;
-}
-
-.dl-fila-sub .dl-fila-texto span {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.dl-fila-fallida .dl-fila-texto span {
-    color: var(--accent-error);
-}
-
-.dl-island-lista li.dl-fila-acciones {
-    gap: 8px;
-}
-
-.dl-accion {
-    flex: none;
-    padding: 4px 12px;
-    border: 1px solid var(--border-hover);
-    border-radius: var(--radius-full);
-    background: rgba(224, 206, 173, 0.08);
-    color: var(--accent-gold);
-    font-size: 0.72rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: var(--transition-ui);
-}
-
-.dl-accion:hover {
-    background: rgba(224, 206, 173, 0.16);
-    color: var(--text-primary);
-}
-
-.dl-accion-suave {
-    border-color: var(--border-subtle);
-    background: transparent;
-    color: var(--text-secondary);
-}
-
-.dl-accion[hidden],
-.dl-cancelar[hidden] {
-    display: none;
-}
-
-/* Banners: esquina superior derecha, apilados del más nuevo al más antiguo */
-.dl-banners {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    width: 320px;
-}
-
-.dl-banner {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 11px 12px;
-    border-radius: var(--radius-md);
-    border: 1px solid rgba(224, 206, 173, 0.12);
-    background: rgba(18, 22, 18, 0.72);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 36px rgba(0, 0, 0, 0.45);
-    transition: opacity var(--fade) ease;
-}
-
-.dl-banner.dl-oculto {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.dl-banner-arte {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-xs);
-    object-fit: cover;
-    flex: none;
-    background: var(--bg-raised);
-}
-
-.dl-banner-texto {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.dl-banner-titulo {
-    font-size: 0.8rem;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.dl-banner-estado {
-    font-size: 0.68rem;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-variant-numeric: tabular-nums;
-}
-
-.dl-banner-barra {
-    height: 3px;
-    border-radius: var(--radius-full);
-    margin-top: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    overflow: hidden;
-    transition: opacity var(--fade) ease;
-}
-
-.dl-banner-barra i {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: var(--text-primary);
-    transition: width var(--spring-smooth-duration) var(--spring-smooth);
-}
-
-.dl-banner[data-state="complete"] .dl-banner-barra,
-.dl-banner[data-state="error"] .dl-banner-barra {
-    opacity: 0;
-}
-
-.dl-banner-icono {
-    flex: none;
-    display: grid;
-    place-items: center;
-}
-
-/* La X aparece al pasar el ratón; con el teclado, al enfocarla */
-.dl-banner .dl-cancelar {
-    position: absolute;
-    top: -8px;
-    left: -8px;
-    width: 22px;
-    height: 22px;
-    background: rgba(40, 46, 40, 0.95);
-    border: 1px solid rgba(224, 206, 173, 0.18);
-    opacity: 0;
-}
-
-.dl-banner:hover .dl-cancelar,
-.dl-banner .dl-cancelar:focus-visible {
-    opacity: 1;
-}
-
-.dl-banner[data-state="complete"] .dl-cancelar,
-.dl-banner[data-state="error"] .dl-cancelar {
-    display: none;
-}
-
-/* Un lote con fallos se queda hasta que se cierra (plan 20): su X sí se ve */
-.dl-banner[data-lote][data-state="error"] .dl-cancelar {
-    display: grid;
-}
-
-.dl-banner .dl-reintentar {
-    align-self: center;
-}
-
-/* Con «Reintentar» a la vista, el texto ya dice lo que pasó: sin el icono, y
-   en dos líneas si hace falta, para que no se corte */
-.dl-banner[data-lote][data-state="error"] .dl-banner-icono {
-    display: none;
-}
-
-.dl-banner[data-lote][data-state="error"] .dl-banner-estado {
-    white-space: normal;
-}
-
-.dl-banners-mas {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 4px 10px;
-    border-radius: var(--radius-full);
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    background: rgba(18, 22, 18, 0.85);
-    border: 1px solid rgba(224, 206, 173, 0.12);
-}
+/* El aspecto de los avisos, en ui/descargas/descargas.css: se carga con la primera descarga */
 
 /* --- T14 · Filas: aparición escalonada la primera vez que se ve una lista --- */
 .entrada-escalonada {
@@ -4880,7 +4446,8 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     view-transition-name: contenido;
 }
 
-:root[data-navegacion] .app-view {
+:root[data-navegacion] .app-view,
+.app-view[data-llegada] {
     animation: none;
 }
 
@@ -6222,6 +5789,15 @@ html.is-native .android-app-btn-el {
         -webkit-mask: var(--nube-svg) center / contain no-repeat;
         mask: var(--nube-svg) center / contain no-repeat;
     }
+}
+
+/* Mientras se descarga, la nube se llena desde abajo con lo que va llegando (plan 40) */
+@property --llena { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
+.library-item[data-bajando] { transition: --llena 500ms ease-out; }
+.library-item[data-bajando] .nube-guardar { border-color: rgba(224, 206, 173, 0.35); background: linear-gradient(to right, rgba(224, 206, 173, 0.32) var(--llena), transparent 0); }
+@media (max-width: 767px) {
+    .library-item[data-bajando] .nube-guardar { background: none; }
+    .library-item[data-bajando] .nube-guardar::before { background: linear-gradient(to top, #FBF3E2 var(--llena), rgba(224, 206, 173, 0.3) 0); }
 }
 
 /* Lo que ocupará (plan 38): se ve si se busca, sin llamar la atención */

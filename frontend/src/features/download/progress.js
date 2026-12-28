@@ -7,6 +7,7 @@ import { queueManager } from './queue.js';
 import { updateFavoriteItem } from '../favorites/panel.js';
 import { updateHistoryItem } from '../history.js';
 import { i18n } from '../../i18n/language-manager.js';
+import { TRAMOS, metaDe, tramoDe } from '../../ui/motion/marcha.js';
 import { updateProgress } from '../../ui/status.js';
 
 // ========================================
@@ -35,16 +36,10 @@ function updateBatchETA(data, total, etaState) {
 }
 
 function updateQueueUI(downloadId, data, total) {
-    let qPercent = 0;
-    if (data.status === 'complete') qPercent = 100;
-    else if (total > 0) qPercent = (data.current / total) * 100;
-
-    if (data.status === 'downloading') {
-        if (total === 1 && data.current === 0) qPercent = 50;
-        queueManager.update(downloadId, qPercent, resolveProgressText(data) || i18n.t('downloading'), data);
-    } else if (data.status === 'complete') {
-        queueManager.complete(downloadId);
-    }
+    // Hecha en la nube no es hecha aquí: falta traerla (la da por terminada download.js)
+    if (!['starting', 'downloading', 'complete'].includes(data.status)) return;
+    const tramo = tramoDe(data, total);
+    queueManager.update(downloadId, metaDe(tramo), resolveProgressText(data) || i18n.t('downloading'), { ...data, tramo });
 }
 
 /**
@@ -82,15 +77,12 @@ function handlePollStatus(data, total, downloadId, pollInterval) {
 
     switch (data.status) {
         case 'downloading': {
-            const percent = total > 0
-                ? Math.min(10 + (data.current / total) * 80, 90)
-                : 50;
-            updateProgress(percent, resolveProgressText(data));
+            updateProgress(metaDe(tramoDe(data, total)), resolveProgressText(data));
             return null;
         }
         case 'complete':
             detenerSondeo();
-            updateProgress(95, resolveProgressText(data));
+            updateProgress(TRAMOS.recoger[0], resolveProgressText(data));
             if (data.video_id && (data.title || data.thumbnail)) {
                 updateHistoryItem(data.video_id, { title: data.title, thumbnail: data.thumbnail });
                 updateFavoriteItem(data.video_id, { title: data.title, thumbnail: data.thumbnail });
@@ -105,7 +97,7 @@ function handlePollStatus(data, total, downloadId, pollInterval) {
             queueManager.remove(downloadId);
             return { resolved: true, value: { cancelled: true } };
         case 'starting':
-            updateProgress(5, resolveProgressText(data));
+            updateProgress(0, resolveProgressText(data));
             return null;
         default:
             return null;

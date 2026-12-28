@@ -4,7 +4,8 @@
 
 import { apiBase } from '../../config/env.js';
 import { i18n } from '../../i18n/language-manager.js';
-import { createBannerView, createIslandView } from '../../ui/downloads-hud.js';
+import { metaDe } from '../../ui/motion/marcha.js';
+import { PRIORIDAD, tarea } from '../../ui/tareas.js';
 
 // ========================================
 // Queue Manager (Visual Panel)
@@ -14,23 +15,39 @@ const queuePanel = document.getElementById('queuePanel');
 /**
  * Estado de las descargas en curso (plan 09, T13).
  *
- * Aquí vive solo el estado; lo pinta una vista de src/ui/downloads-hud.js:
- * la isla en el móvil y los banners en el escritorio. Si cambia el ancho de
+ * Aquí vive solo el estado; lo pinta una vista de src/ui/descargas/, que se
+ * carga con la primera descarga: la isla en el móvil y los avisos en el escritorio. Si cambia el ancho de
  * la ventana, se cambia de vista en vivo con las mismas descargas.
  */
+/** La fila de la canción también enseña cuánto lleva (ui/descargas/gestos.js). `null`: ya no se descarga. */
+function avanceDeFila(info, valor, hecha = false) {
+    const videoId = info?.videoId || info?.id;
+    if (videoId) document.dispatchEvent(new CustomEvent('descarga-avance', { detail: { videoId, valor, hecha } }));
+}
+
 class QueueManager {
     constructor() {
-        this.items = new Map(); // id -> { id, info, status, percent, message }
+        this.items = new Map(); // id -> { id, info, status, percent, message, tramo }
         this.vista = null;
+        this.vistas = null;
         this.anunciador = document.getElementById('dlAnuncios');
         this.movil = globalThis.matchMedia?.('(max-width: 767px)');
-        this.montarVista();
-        this.movil?.addEventListener?.('change', () => this.montarVista());
+        // De fondo, para que la primera descarga ya salga volando de su canción
+        if (queuePanel) tarea(() => this.prepararVista(), { prioridad: PRIORIDAD.baja }).catch(() => {});
+        this.movil?.addEventListener?.('change', () => { if (this.vistas) this.montarVista(); });
+    }
+
+    /** Las vistas y sus muelles no van en el arranque: se piden con la primera descarga. */
+    async prepararVista() {
+        if (this.vistas || !queuePanel) return;
+        this.cargando ??= import('../../ui/descargas/vistas.js').then((m) => m.vistasDescargas).catch((e) => { this.cargando = null; throw e; });
+        this.vistas = await this.cargando;
+        if (!this.vista) this.montarVista();
     }
 
     montarVista() {
         this.vista?.destroy();
-        if (!queuePanel) return;
+        const { createIslandView, createBannerView } = this.vistas;
         const opciones = {
             root: queuePanel,
             t: (clave, params) => i18n.t(clave, params),
@@ -50,6 +67,12 @@ class QueueManager {
         setTimeout(() => { this.anunciador.textContent = texto; }, 50);
     }
 
+    /** Sin vista todavía, al montarla se añaden todas las que haya. */
+    mostrar(item) {
+        if (this.vista) this.vista.add(item);
+        else this.prepararVista().catch((e) => console.warn('[Descargas] Sin avisos:', e));
+    }
+
     /**
      * `alCancelar`: para tareas que no son descargas del servidor (importar
      * audios del móvil). Cancelarlas es cosa de quien las lanzó.
@@ -57,7 +80,7 @@ class QueueManager {
     add(id, videoInfo, { alCancelar } = {}) {
         const item = { id, info: { ...videoInfo }, status: 'starting', percent: 0, message: '', alCancelar };
         this.items.set(id, item);
-        this.vista?.add(item);
+        this.mostrar(item);
         this.anunciar(i18n.t('hud_announce_start', { title: videoInfo?.title || '' }));
     }
 
@@ -84,10 +107,18 @@ class QueueManager {
         if (!item || item.status === 'cancelling') return;
         item.percent = percent;
         item.status = 'downloading';
+        item.tramo = extras?.tramo;
+        avanceDeFila(item.info, percent);
         item.message = message || i18n.t('downloading');
         if (extras?.title) item.info.title = extras.title;
         if (extras?.thumbnail) item.info.thumbnail = extras.thumbnail;
         this.vista?.update(item);
+    }
+
+    /** Lo que va llegando a este dispositivo del fichero ya hecho, de 0 a 1 (null si no se sabe). */
+    guardando(id, parte) {
+        const tramo = { fase: 'recoger', parte };
+        this.update(id, metaDe(tramo), '', { tramo });
     }
 
     // ─── Lotes (plan 20): un solo aviso para muchas canciones ───
@@ -99,7 +130,7 @@ class QueueManager {
             lote: { total: info.total ?? 0, hechas: 0, fallidas: 0, enCurso: [] },
         };
         this.items.set(id, item);
-        this.vista?.add(item);
+        this.mostrar(item);
         this.anunciar(i18n.t('hud_announce_start', { title: info?.title || '' }));
     }
 
@@ -116,6 +147,11 @@ class QueueManager {
             enCurso: (resumen?.canciones ?? []).filter((c) => c.estado === 'descargando')
                 .map((c) => ({ titulo: c.titulo, videoId: c.videoId })),
         };
+        const faltan = new Set(estado.porRecoger?.map((c) => c.downloadId));
+        for (const c of resumen?.canciones ?? []) {
+            if (c.estado === 'descargando') avanceDeFila(c, 90 * (c.avance ?? 0));
+            else if (c.estado !== 'en_cola') avanceDeFila(c, faltan.has(c.downloadId) ? 90 : null, c.estado === 'hecha');
+        }
         this.vista?.update(item);
     }
 
@@ -154,6 +190,7 @@ class QueueManager {
         if (textoHecho) item.info.textoHecho = textoHecho;
         item.status = 'complete';
         item.percent = 100;
+        avanceDeFila(item.info, null, true);
         this.vista?.complete(item);
         this.anunciar(i18n.t('hud_announce_done', { title: item.info?.title || '' }));
         this.retirarTras(id, this.vista?.dwell.complete ?? 1500);
@@ -163,6 +200,7 @@ class QueueManager {
         const item = this.items.get(id);
         if (!item) return;
         item.status = 'error';
+        avanceDeFila(item.info, null);
         this.vista?.fail(item);
         this.retirarTras(id, this.vista?.dwell.error ?? 2000);
     }
@@ -201,7 +239,9 @@ class QueueManager {
     }
 
     remove(id) {
-        if (!this.items.has(id)) return;
+        const item = this.items.get(id);
+        if (!item) return;
+        avanceDeFila(item.info, null);
         this.items.delete(id);
         this.vista?.remove(id);
     }

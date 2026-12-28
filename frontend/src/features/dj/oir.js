@@ -53,12 +53,30 @@ function medidor(ctx, flujo) {
     };
 }
 
+/** Cinco bandas de la voz, de graves a agudos, en Hz. */
+const BANDAS = [[110, 320], [320, 640], [640, 1200], [1200, 2200], [2200, 4000]];
+
+/** Lo que suena ahora en cada banda, de 0 a 1: es para dibujarlo, no decide nada. */
+function espectro(ctx, flujo) {
+    const analizador = new AnalyserNode(ctx, { fftSize: 1024, smoothingTimeConstant: 0.55 });
+    ctx.createMediaStreamSource(flujo).connect(analizador);
+    const datos = new Uint8Array(analizador.frequencyBinCount), hz = ctx.sampleRate / analizador.fftSize;
+    return () => {
+        analizador.getByteFrequencyData(datos);
+        return BANDAS.map(([a, b]) => {
+            const trozo = datos.subarray(Math.floor(a / hz), Math.ceil(b / hz));
+            const media = trozo.reduce((s, v) => s + v, 0) / trozo.length / 255;
+            return Math.min(1, Math.max(0, (media - 0.3) / 0.42)) ** 1.2;
+        });
+    };
+}
+
 /**
- * Empieza a grabar. `alAbrir` avisa de que ya se escucha, y `alNivel` recibe de 0
- * a 1 lo fuerte que se habla. Devuelve { hecho, listo(), cancelar() }: `hecho`
+ * Empieza a grabar. `alAbrir` avisa de que ya se escucha y recibe una función
+ * con las bandas de la voz en ese momento. Devuelve { hecho, listo(), cancelar() }: `hecho`
  * es { audio, texto }, con el texto si ya se sabe entero, o null si se cancela.
  */
-export function grabar({ alAbrir = () => {}, alNivel = () => {} } = {}) {
+export function grabar({ alAbrir = () => {} } = {}) {
     // Antes de cualquier espera: Safari solo deja sonar lo que se abre en el propio toque
     const ctx = new AudioContext();
     let flujo = null;
@@ -91,7 +109,7 @@ export function grabar({ alAbrir = () => {}, alNivel = () => {} } = {}) {
         await ctx.resume().catch(() => {});
         pitido(ctx, 660, 880);
         grabadora.start();
-        alAbrir();
+        alAbrir(espectro(ctx, flujo));
 
         const nivel = medidor(ctx, flujo);
         const silencio = nuevoSilencio();
@@ -143,7 +161,6 @@ export function grabar({ alAbrir = () => {}, alNivel = () => {} } = {}) {
         reloj = setInterval(() => {
             const ahora = performance.now();
             const n = nivel();
-            alNivel(Math.min(1, n * 9));
             const que = silencio.mirar(n, ahora - antes);
             antes = ahora;
             if (que === 'sigue') return;

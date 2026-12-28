@@ -9,7 +9,6 @@ import { downloadFromUrl, urlInput } from '../download/download.js';
 import { descargarLote } from '../download/lotes.js';
 import { FavoritesModule } from './store.js';
 import { i18n } from '../../i18n/language-manager.js';
-import { showSuccessAnimation } from '../../ui/celebration.js';
 import { showStatus } from '../../ui/status.js';
 
 // Favorites Elements
@@ -183,7 +182,6 @@ export async function downloadSelectedFavorites() {
         showStatus(i18n.t('batch_partial', { count: r.fallidas.length }), 'warning');
     } else {
         showStatus(i18n.t('dl_complete_n', { count: r.hechas }), 'success');
-        showSuccessAnimation();
     }
 }
 

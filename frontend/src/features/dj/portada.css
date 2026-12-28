@@ -104,9 +104,8 @@
 .djp-botones svg { flex: none; width: 27px; height: 27px; }
 .djp-poner { background-color: var(--text-primary); color: var(--bg-void); }
 .djp-hablar { background-color: var(--accent-gold); color: var(--bg-void); }
-.djp[aria-busy] .djp-poner svg { animation: djpEspera 0.8s ease-in-out infinite alternate; }
+.djp[aria-busy] .djp-poner svg { animation: latido 0.8s ease-in-out infinite alternate; }
 
-@keyframes djpEspera { to { opacity: 0.35; } }
 
 .djp-pedir { flex: none; width: 100%; margin-top: 4px; }
 

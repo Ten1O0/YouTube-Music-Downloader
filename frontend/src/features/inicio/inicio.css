@@ -174,9 +174,8 @@
 }
 
 .ini-dj-poner svg { width: 30px; height: 30px; margin-left: 2px; }
-.ini-dj-poner--espera { animation: iniLatido 0.9s ease-in-out infinite alternate; }
+.ini-dj-poner--espera { animation: latido 0.8s ease-in-out infinite alternate; }
 
-@keyframes iniLatido { to { opacity: 0.5; } }
 
 .ini-dj-chips,
 .ini-carrusel {
@@ -412,7 +411,7 @@
 }
 
 .ini-mas:disabled { color: var(--accent-sage); }
-.ini-mas--bajando { animation: iniLatido 0.7s ease-in-out infinite alternate; }
+.ini-mas--bajando { animation: latido 0.8s ease-in-out infinite alternate; }
 
 .ini-vacio {
     display: flex;

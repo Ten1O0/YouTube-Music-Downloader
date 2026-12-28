@@ -1,5 +1,4 @@
-/* «Te escucho» (plan 32, fase 3): un disco que crece con la voz, para verlo de
-   reojo. Mismo oro que el resto de botones que hacen algo. */
+/* «Te escucho» (planes 32 y 40): la voz en barras de oro, para verla de reojo. */
 .dj-oido {
     position: absolute;
     inset: 0;
@@ -14,36 +13,37 @@
     color: var(--text-primary);
     text-align: center;
     cursor: pointer;
-    --nivel: 0;
+    transition: opacity 180ms ease;
 }
 
 .dj-oido.hidden { display: none; }
 
-.dj-oido-disco {
+.dj-oido-disco { display: grid; place-items: center; height: var(--lado); --lado: 132px; }
+
+/* La pieza donde se ve la voz: el tamaño y la luz los mueve voz.js */
+.dj-voz {
     position: relative;
-    flex: none;
     display: grid;
     place-items: center;
-    width: clamp(112px, 24dvh, 168px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background-color: var(--accent-gold);
-    color: var(--bg-void);
+    background-color: #000;
+    color: var(--accent-gold);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
 }
 
-.dj-oido-disco::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 50%;
-    background-color: var(--accent-gold);
-    opacity: 0.28;
-    transform: scale(calc(1.08 + var(--nivel) * 0.75));
-    transition: transform 90ms linear;
+.dj-voz canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.dj-voz-visto {
+    width: 46%;
+    fill: none;
+    stroke: #FBF3E2;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.dj-oido-disco svg { width: 44%; height: 44%; }
+.dj-voz-visto path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.dj-voz[data-cerrada] .dj-voz-visto path { stroke-dashoffset: 0; transition: stroke-dashoffset 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.dj-voz:not([data-cerrada]) .dj-voz-visto { opacity: 0; }
 
 .dj-oido-textos h2 {
     margin: 0;
@@ -103,12 +103,10 @@
 
 .dj-oido-cerrar svg { width: 28px; height: 28px; }
 
-/* Aún no escucha, o ya no: el disco se apaga, sin dudas de cuándo hablar */
-.dj-oido:not([data-fase="oyendo"]) .dj-oido-disco { background-color: rgba(255, 255, 255, 0.14); color: var(--text-primary); }
-.dj-oido:not([data-fase="oyendo"]) .dj-oido-disco::before { background-color: #fff; opacity: 0.1; animation: djOidoEspera 0.9s ease-in-out infinite alternate; }
-.dj-oido:not([data-fase="oyendo"]) .dj-oido-listo { visibility: hidden; }
-
-@keyframes djOidoEspera { from { transform: scale(1.05); } to { transform: scale(1.3); } }
+.dj-oido:not([data-fase="oyendo"]) .dj-oido-listo { opacity: 0; pointer-events: none; }
+.dj-oido-listo { transition: opacity 160ms linear, scale var(--spring-snappy-duration) var(--spring-snappy); }
+.dj-oido-listo:active { scale: 0.96; }
+@starting-style { .dj-oido:not(.hidden) { opacity: 0; } }
 
 @media (min-width: 768px) {
     .dj-oido { left: 240px; }
@@ -127,11 +125,8 @@
     text-align: left;
 }
 
-:root[data-coche] .dj-oido-disco { grid-row: 1 / 3; width: min(42dvh, 230px); }
-:root[data-coche] .dj-oido-textos { align-self: end; max-width: 42vw; }
+:root[data-coche] .dj-oido-disco { grid-row: 1 / 3; width: calc(var(--lado) * 2.05); --lado: 150px; }
+:root[data-coche] .dj-oido-textos { align-self: end; width: 42vw; }
 :root[data-coche] .dj-oido-listo { align-self: start; min-height: calc(var(--c) + 8px); }
 :root[data-coche] .dj-oido-cerrar { width: calc(var(--c) + 4px); height: calc(var(--c) + 4px); }
 
-@media (prefers-reduced-motion: reduce) {
-    .dj-oido:not([data-fase="oyendo"]) .dj-oido-disco::before { animation: none; }
-}

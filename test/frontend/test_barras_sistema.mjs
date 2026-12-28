@@ -83,6 +83,7 @@ describe('comportamiento de app', () => {
 
 describe('zonas seguras (cámara y barra de estado)', () => {
     const CSS = leer('frontend/src/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const AVISOS = leer('frontend/src/ui/descargas/descargas.css');
 
     test('la página se dibuja bajo la barra de estado, así que tiene que dejarle sitio', () => {
         assert.match(leer('frontend/index.html'), /viewport-fit=cover/);
@@ -93,12 +94,12 @@ describe('zonas seguras (cámara y barra de estado)', () => {
         // El globo del título, centrado con la cápsula también bajo la cámara
         assert.match(CSS, /\.mobile-header-titulo\s*\{[^}]*top:\s*calc\(33px \+ env\(safe-area-inset-top, 0px\)\)/);
         assert.match(CSS, /\.main-content\s*\{\s*padding-top:\s*calc\(2\.55rem \+ 33px \+ env\(safe-area-inset-top, 0px\)\)/);
-        assert.match(CSS, /\.dl-island\s*\{[^}]*top:\s*calc\(env\(safe-area-inset-top, 0px\) \+ 8px\)/);
+        assert.match(AVISOS, /\.dl-island\s*\{[^}]*top:\s*calc\(env\(safe-area-inset-top, 0px\) \+ 8px\)/);
         assert.match(CSS, /padding-top:\s*calc\(0\.85rem \+ env\(safe-area-inset-top\)\)/);
     });
 
     test('los títulos de la isla se recortan con puntos suspensivos, no por la cámara', () => {
-        assert.match(CSS, /\.dl-island-titulo\s*\{[^}]*white-space:\s*nowrap[^}]*text-overflow:\s*ellipsis/);
+        assert.match(AVISOS, /\.dl-island-titulo\s*\{[^}]*white-space:\s*nowrap[^}]*text-overflow:\s*ellipsis/);
     });
 
     test('abajo, la barra de pestañas respeta el indicador de inicio', () => {

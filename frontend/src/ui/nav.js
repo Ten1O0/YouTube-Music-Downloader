@@ -41,6 +41,7 @@ export function createTabPill(nav, { margen = 0 } = {}) {
             return;
         }
         const g = geometriaPildora(boton, margen);
+        const desde = pildora.offsetWidth && colocada ? new DOMMatrix(getComputedStyle(pildora).transform) : null;
         // La primera vez, o al cambiar de tamaño, aparece ya en su sitio
         if (!animar || !colocada) pildora.style.transition = 'none';
         pildora.style.width = `${g.ancho}px`;
@@ -52,6 +53,15 @@ export function createTabPill(nav, { margen = 0 } = {}) {
             pildora.style.transition = '';
         }
         colocada = true;
+        if (animar && desde) estirar(g.x - desde.e, g.y - desde.f);
+    }
+
+    /** Como una gota: se alarga hacia donde va y se recoge al llegar. */
+    function estirar(dx, dy) {
+        const largo = Math.min(0.32, Math.hypot(dx, dy) / 500);
+        if (largo < 0.02 || prefersReducedMotion() || !pildora.animate) return;
+        const [a, b] = [1 + largo, 1 - largo * 0.45];
+        pildora.animate([{ scale: '1 1' }, { scale: Math.abs(dx) > Math.abs(dy) ? `${a} ${b}` : `${b} ${a}`, offset: 0.28 }, { scale: '1 1' }], { duration: 420, easing: 'ease-out' });
     }
 
     // Cambios de tamaño (y la barra lateral, que en el móvil no se ve)
@@ -91,14 +101,23 @@ export function transicionDeVista(direccion, aplicar) {
     const raiz = document.documentElement;
     if (!direccion || !document.startViewTransition || prefersReducedMotion()) {
         aplicar();
+        soltarLlegadas();
         return null;
     }
     raiz.dataset.navegacion = direccion;
-    const transicion = document.startViewTransition(aplicar);
+    const transicion = document.startViewTransition(() => { aplicar(); soltarLlegadas(); });
     transicion.finished.finally(() => {
-        if (raiz.dataset.navegacion === direccion) delete raiz.dataset.navegacion;
+        if (raiz.dataset.navegacion !== direccion) return;
+        // La vista ya ha entrado: sin esta marca repetiría su entrada al quitar la otra
+        document.querySelector('.app-view:not(.hidden)')?.setAttribute('data-llegada', '');
+        delete raiz.dataset.navegacion;
     });
     return transicion;
+}
+
+/** Las que ya no se ven vuelven a tener entrada la próxima vez. */
+function soltarLlegadas() {
+    document.querySelectorAll('.app-view.hidden[data-llegada]').forEach((v) => v.removeAttribute('data-llegada'));
 }
 
 /**

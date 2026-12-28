@@ -12,6 +12,7 @@ import { extFromResponse, sanitizeFilename } from '../../core/utils.js';
 import { i18n } from '../../i18n/language-manager.js';
 import { downloadOfflineThumbnail, writeBlobToNativeFilesystem } from '../../native/filesystem.js';
 import { showStatus, updateProgress } from '../../ui/status.js';
+import { queueManager } from './queue.js';
 
 export async function saveDownloadToApp(download_id, videoInfo, downloadUrl, finalProgressData) {
     let streamUrl = `${apiBase()}/api/stream/${download_id}`;
@@ -19,7 +20,7 @@ export async function saveDownloadToApp(download_id, videoInfo, downloadUrl, fin
     let miniatura = null; // { thumbnail, localThumbnailPath } en la APK (plan 19, T2)
 
     if (globalThis.Capacitor?.isNative && globalThis.Capacitor?.Plugins?.Filesystem) {
-        updateProgress(100, i18n.t('progress_saving'));
+        updateProgress(90, i18n.t('progress_saving'));
         try {
             const res = await saveToNativeCapacitor(download_id, videoInfo, downloadUrl, finalProgressData);
             streamUrl = res.streamUrl;
@@ -45,12 +46,23 @@ export async function saveDownloadToApp(download_id, videoInfo, downloadUrl, fin
 /**
  * Baja del servidor el audio de una descarga terminada: el blob y su extensión
  * real (mp3, o m4a si la conversión falló, que es lo que dice el servidor, no
- * lo que se pidió). Lo usan la biblioteca y la radio (plan 16).
+ * lo que se pidió). Lo usan la biblioteca y la radio (plan 16). `alAvance`
+ * recibe de 0 a 1 lo que ha llegado, si se sabe cuánto ocupa.
  */
-export async function bajarAudio(downloadUrl) {
+export async function bajarAudio(downloadUrl, alAvance) {
     const respuesta = await fetch(downloadUrl);
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-    return { blob: await respuesta.blob(), extension: extFromResponse(respuesta) };
+    const extension = extFromResponse(respuesta);
+    const total = Number(respuesta.headers.get('Content-Length'));
+    if (!alAvance || !(total > 0) || !respuesta.body?.getReader) return { blob: await respuesta.blob(), extension };
+    const lector = respuesta.body.getReader(), trozos = [];
+    let llegado = 0;
+    for (let r = await lector.read(); !r.done; r = await lector.read()) {
+        trozos.push(r.value);
+        llegado += r.value.length;
+        alAvance(llegado / total);
+    }
+    return { blob: new Blob(trozos, { type: respuesta.headers.get('Content-Type') ?? '' }), extension };
 }
 
 /**
@@ -67,7 +79,7 @@ async function saveDownloadToBrowser(download_id, videoInfo, downloadUrl) {
     let blob;
     let extension = '.m4a';
     try {
-        ({ blob, extension } = await bajarAudio(downloadUrl));
+        ({ blob, extension } = await bajarAudio(downloadUrl, (parte) => queueManager.guardando(download_id, parte)));
     } catch (err) {
         console.error('[Descarga] No se pudo recuperar el fichero:', err);
         // Respaldo: el navegador lo descarga por su cuenta
@@ -114,7 +126,7 @@ async function saveToNativeCapacitor(download_id, videoInfo, downloadUrl, finalP
 
     // La extensión real la dice el servidor (mp3, o m4a si la conversión
     // falló), así que primero se descarga y después se nombra el fichero
-    const { blob, extension } = await bajarAudio(downloadUrl);
+    const { blob, extension } = await bajarAudio(downloadUrl, (parte) => queueManager.guardando(download_id, parte));
     const fileName = `${sanitizedTitle}${extension}`;
     const folderName = 'YTMusic';
     const publicDocsPath = `${folderName}/${fileName}`;

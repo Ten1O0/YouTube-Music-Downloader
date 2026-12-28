@@ -239,8 +239,9 @@ export class Spring {
 
     _step(now) {
         // Con la pestaña en segundo plano el hueco entre fotogramas puede ser
-        // de segundos: se limita para que el muelle no dé un salto.
-        let dt = Math.min(((now ?? scheduler.now()) - this._last) / 1000, 1 / 30) / scheduler.slow;
+        // de segundos: se limita para que el muelle no dé un salto. Hasta 100 ms
+        // se recuperan: en un móvil lento la animación pierde fotogramas, no se alarga.
+        let dt = Math.min(((now ?? scheduler.now()) - this._last) / 1000, 0.1) / scheduler.slow;
         this._last = now ?? scheduler.now();
         const { stiffness: k, damping: c } = physics(this._preset);
         const h = 1 / 600;

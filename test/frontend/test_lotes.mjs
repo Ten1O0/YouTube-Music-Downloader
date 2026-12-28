@@ -18,9 +18,14 @@ test('lo terminado en el servidor y aún no guardado aquí, por recoger', () => 
     assert.equal(e.total, 4);
 });
 
-test('el avance cuenta lo guardado, lo fallido y medio de lo que se está bajando', () => {
-    const e = estadoDelLote(resumen(['hecha', 'fallida', 'descargando', 'en_cola']), ['d0']);
-    assert.equal(e.percent, ((1 + 1 + 0.5) / 4) * 100);
+test('el avance cuenta lo guardado, lo fallido y lo que llevan las que se están bajando', () => {
+    const r = resumen(['hecha', 'fallida', 'descargando', 'en_cola']);
+    const e = estadoDelLote(r, ['d0']);
+    assert.equal(e.percent, 50);
+    r.canciones[2].avance = 0.5;
+    assert.equal(estadoDelLote(r, ['d0']).percent, ((1 + 1 + 0.45) / 4) * 100);
+    // Hecha en la nube y sin guardar aquí todavía no es una entera
+    assert.equal(estadoDelLote(r, []).percent, ((0.9 + 1 + 0.45) / 4) * 100);
     assert.equal(e.fallidas, 1);
 });
 

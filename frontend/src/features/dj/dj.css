@@ -202,9 +202,8 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
 
 @keyframes djGira { to { transform: rotate(180deg); } }
 
-.dj-vista[data-esperando] .dj-mando[data-dj="siguiente"] svg { animation: djLate 0.9s ease-in-out infinite alternate; }
+.dj-vista[data-esperando] .dj-mando[data-dj="siguiente"] svg { animation: latido 0.8s ease-in-out infinite alternate; }
 
-@keyframes djLate { to { opacity: 0.3; } }
 
 /* Descargar lo que está sonando es de lo que va la app: siempre en su sitio y del tamaño de lo importante */
 .dj-bajar {
@@ -240,7 +239,7 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
 }
 
 .dj-bajar[data-estado="tuya"] svg { color: var(--accent-sage); }
-.dj-bajar[data-estado="bajando"] .dj-ico-bajar { animation: djLate 0.7s ease-in-out infinite alternate; }
+.dj-bajar[data-estado="bajando"] .dj-ico-bajar { animation: latido 0.8s ease-in-out infinite alternate; }
 
 /* Cuando el DJ lo recuerda, se enciende para que se sepa de qué habla */
 .dj-bajar[data-aviso] { background-color: var(--accent-gold); color: var(--bg-void); }

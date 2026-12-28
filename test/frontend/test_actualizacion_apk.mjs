@@ -231,8 +231,8 @@ describe('importar audios (en la APK y, desde el plan 20, también en la web)', 
     });
 
     test('la isla dice «Importando» y «6 importadas», no «Descargando» ni «Descargada»', () => {
+        assert.match(leer('frontend/src/ui/descargas/isla.js'), /unica\?\.info\?\.verbo/);
         const hud = leer('frontend/src/ui/downloads-hud.js');
-        assert.match(hud, /unica\?\.info\?\.verbo/);
         assert.match(hud, /item\?\.info\?\.textoHecho \|\| t\('hud_done'\)/);
     });
 });

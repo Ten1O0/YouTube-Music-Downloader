@@ -11,7 +11,6 @@ import { FavoritesModule } from './favorites/store.js';
 import { precargarVistaPrevia, togglePreview } from './preview.js';
 import { i18n, traducirCon } from '../i18n/language-manager.js';
 import { mensajeDelServidor } from './download/progress.js';
-import { showSuccessAnimation } from '../ui/celebration.js';
 import { hideProgress, setLoading, showProgress, showStatus, updateProgress } from '../ui/status.js';
 
 // Playlist Selector Elements
@@ -188,7 +187,6 @@ function avisarFinal(r, { zip = false } = {}) {
         showStatus(i18n.t('batch_partial', { count: r.fallidas.length }), 'warning');
     } else {
         showStatus(zip ? i18n.t('zip_complete', { n: r.hechas }) : i18n.t('dl_complete_n', { count: r.hechas }), 'success');
-        showSuccessAnimation();
     }
 }
 

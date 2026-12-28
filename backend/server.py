@@ -2262,10 +2262,20 @@ def _descargar_cancion_de_lote(download_id, cancion):
     run_download_task(download_id, cancion['tipo'], cancion['objetivo'], 1, cancion['formato'], leida_por, movil)
 
 
+def _avance_de_descarga(download_id):
+    """De 0 a 1, lo que lleva bajado una descarga, o None si YouTube aún no ha contestado."""
+    porcentaje = (download_progress.get(download_id) or {}).get('percent')
+    try:
+        return round(min(1.0, max(0.0, float(str(porcentaje).strip().rstrip('%')) / 100)), 3)
+    except ValueError:
+        return None
+
+
 gestor_lotes = lotes_mod.Lotes(
     descargar=_descargar_cancion_de_lote,
     cancelar=cancelar_descarga_suelta,
     estado_de=lambda download_id: (download_progress.get(download_id) or {}).get('status'),
+    avance_de=_avance_de_descarga,
     executor=executor,
 )
 
