@@ -1,7 +1,7 @@
 # 41 · Las descargas de la app salen por el móvil
 
 **Origen:** petición del usuario (2026-12-27) · **Prioridad:** 🔴 Crítico
-**Estado:** hecho en local, **sin publicar** y apagado en el servidor · sigue al plan 34, opción 0
+**Estado:** publicado (2.9.0) el 2026-12-28, **apagado en el servidor** · sigue al plan 34, opción 0
 
 YouTube bloquea las conexiones por las que salen todas las descargas. En la app de Android,
 cada móvil presta la suya para sus propias descargas: **móvil → VPS → casa**. El navegador no
@@ -34,12 +34,16 @@ En Ajustes → Descargas se elige: solo con Wi-Fi (de fábrica), también con da
 
 ## Para desplegarlo (con permiso expreso)
 
-1. Reconstruir la imagen de la app: hay una dependencia nueva, `websockets`.
+1. ~~Reconstruir la imagen de la app~~: hecho con la 2.9.0 (`music-app:1.0.7`).
 2. Darle `SALIDA_MOVIL_PUERTO` (por ejemplo, 5001). Sin esa variable, la función no existe.
 3. En el nginx del contenedor web, una `location = /api/salida/enlace` hacia ese puerto con las
    cabeceras `Upgrade` y `Connection "upgrade"`. El puerto no se publica fuera de la red interna.
 4. Comprobar que Cloudflare deja pasar WebSocket en ese dominio.
-5. Publicar la APK: la 2.8.0 no lleva el enlace y sigue como hasta ahora.
+5. ~~Publicar la APK~~: hecho. La 2.8.0 no lleva el enlace y sigue como hasta ahora; en la 2.9.0 el
+   ajuste aparece solo al encenderlo (`GET /api/salida`).
+
+En producción manda el `websockets` que trae yt-dlp (17.4 el 2026-12-28), no el de
+`requirements.txt`: las pruebas pasan con los dos.
 
 **Marcha atrás:** quitar la variable y reiniciar la app.
 

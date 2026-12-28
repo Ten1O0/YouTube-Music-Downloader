@@ -1,7 +1,7 @@
 # 38 · Cuánto ocupa lo que falta y escuchar un trozo
 
 **Origen:** petición del usuario (2026-12-27) · **Prioridad:** 🟡 Medio
-**Estado:** hecho en local, **pendiente de que el usuario lo vea** · sin desplegar
+**Estado:** hecho · desplegado (2.9.0) el 2026-12-28 · falta oír la escucha previa en un móvil real
 
 ## Cuánto ocupa
 

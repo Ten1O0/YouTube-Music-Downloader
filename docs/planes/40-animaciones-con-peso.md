@@ -1,7 +1,7 @@
 # 40 · Animaciones con peso, empezando por las descargas
 
 **Origen:** petición del usuario (2026-12-27) · **Prioridad:** 🟠 Alto
-**Estado:** hecho en local, **sin publicar** · falta el visto bueno sobre la maqueta
+**Estado:** hecho · desplegado (2.9.0) el 2026-12-28, con el visto bueno sobre la maqueta
 
 El usuario quiere en toda la app la forma de moverse de su aplicación de dictado: una sola
 pieza que cambia de forma, muelles en lugar de tiempos fijos y luz para lo que está en marcha.

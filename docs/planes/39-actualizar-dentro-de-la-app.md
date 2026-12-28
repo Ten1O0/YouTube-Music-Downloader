@@ -1,7 +1,7 @@
 # 39 · Actualizar la app sin pasar por la web
 
 **Origen:** petición del usuario (2026-12-27) · **Prioridad:** 🟠 Alto
-**Estado:** hecho en local, **sin publicar** · se nota a partir de la versión siguiente a la que lo lleve
+**Estado:** hecho · desplegado (2.9.0) el 2026-12-28 · se nota a partir de la versión siguiente
 
 Antes, «Descargar» abría la página de descarga en el navegador, que volvía a preguntar y
 dejaba la APK en Descargas. Ahora la app la baja en la misma ventana del aviso, con una barra,
