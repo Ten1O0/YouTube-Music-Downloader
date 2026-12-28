@@ -249,6 +249,37 @@ describe('leerCsv', () => {
     });
 });
 
+/** Exportify escribe las cabeceras en el idioma del navegador y une los artistas con «, ». */
+const COLUMNAS_EXPORTIFY = {
+    es: ['URI de la canción', 'Nombre de la canción', 'URI(s) del artista', 'Nombre(s) del artista', 'URI del álbum', 'Nombre del álbum', 'URI(s) del artista del álbum', 'Nombre(s) del artista del álbum', 'Número de disco', 'Duración de la canción (ms)', 'Popularidad', 'ISRC'],
+    de: ['Track-URI', 'Track-Name', 'Künstler-URI(s)', 'Künstlername(n)', 'Album-URI', 'Album-Name', 'Album-Künstler-URI(s)', 'Album-Künstlername(n)', 'Disc-Nummer', 'Track-Dauer (ms)', 'Popularität', 'ISRC'],
+    ja: ['トラックURI', 'トラック名', 'アーティストURI', 'アーティスト名', 'アルバムURI', 'アルバム名', 'アルバムアーティストURI', 'アルバムアーティスト名', 'ディスク番号', 'トラックの長さ（ミリ秒）', '人気度', 'ISRC'],
+    en: ['Track URI', 'Track Name', 'Artist URI(s)', 'Artist Name(s)', 'Album URI', 'Album Name', 'Album Artist URI(s)', 'Album Artist Name(s)', 'Disc Number', 'Track Duration (ms)', 'Popularity', 'ISRC'],
+};
+const exportify = (idioma) => [
+    COLUMNAS_EXPORTIFY[idioma].map((c) => `"${c}"`).join(','),
+    '"spotify:track:1","Ojitos Lindos","spotify:artist:a, spotify:artist:b","Bad Bunny, Bomba Estéreo","spotify:album:x","Un Verano Sin Ti","spotify:artist:a","Bad Bunny","1","258298","82","QM6MZ2214888"',
+    String.raw`"spotify:track:2","See You Again","spotify:artist:c, spotify:artist:d","Tyler\, The Creator, Kali Uchis","spotify:album:y","Flower Boy","spotify:artist:c","Tyler\, The Creator","1","180386","90","USQX91701268"`,
+    '"spotify:local:3","Una mía","","","","","","","1","61000","0",""',
+].join('\n');
+
+describe('leerCsv: Exportify en el idioma de cada uno', () => {
+    for (const idioma of Object.keys(COLUMNAS_EXPORTIFY)) {
+        test(`cabeceras en «${idioma}»`, () => {
+            const [ojitos, otra, local, ...resto] = leerCsv(exportify(idioma));
+            assert.deepEqual(ojitos, { titulo: 'Ojitos Lindos', artista: 'Bad Bunny', artistas: ['Bad Bunny', 'Bomba Estéreo'], duracionMs: 258298, isrc: 'QM6MZ2214888', album: 'Un Verano Sin Ti' });
+            assert.deepEqual(otra.artistas, ['Tyler, The Creator', 'Kali Uchis'], 'la coma escapada es del nombre');
+            assert.equal(local.titulo, 'Una mía');
+            assert.deepEqual(local.artistas, []);
+            assert.equal(resto.length, 0);
+        });
+    }
+
+    test('sin URIs de Spotify y con cabeceras desconocidas, sigue avisando', () => {
+        assert.throws(() => leerCsv('Uno,Dos\nHola,Shakira'), (e) => e instanceof ErrorImportacion && e.codigo === 'sin_titulo');
+    });
+});
+
 describe('leerTexto', () => {
     test('«Artista - Canción» con guion, semirraya o raya', () => {
         const c = leerTexto('Queen - Bohemian Rhapsody\nRosalía – Malamente\nKase.O — Mazas');
@@ -321,7 +352,8 @@ describe('recortarImportacion', () => {
 describe('nombreDesdeFichero', () => {
     test('sin extensión ni guiones bajos', () => {
         assert.equal(nombreDesdeFichero('Mis_favoritas_2026.csv'), 'Mis favoritas 2026');
-        assert.equal(nombreDesdeFichero('lista.de.verano.csv'), 'lista.de.verano');
+        assert.equal(nombreDesdeFichero('lista.de.verano.csv'), 'Lista.de.verano');
+        assert.equal(nombreDesdeFichero('para_el_coche.csv'), 'Para el coche', 'Exportify lo escribe todo en minúsculas');
     });
 
     test('recortado a un nombre de lista razonable', () => {

@@ -2746,7 +2746,7 @@ async function abrirImportar(page) {
     await expect(page.locator('#importSheet')).not.toHaveClass(/hidden/);
 }
 
-test('60 · importar un CSV: la dudosa sale primero, al cambiarla deja de repetirse y la lista se crea con las 3 descargadas', async ({ page }) => {
+test('60 · importar un CSV: la dudosa sale primero, al cambiarla deja de repetirse y la playlist se guarda con las 3 en la nube, sin descargar', async ({ page }) => {
     test.setTimeout(120_000);
     await abrirApp(page);
 
@@ -2780,14 +2780,26 @@ test('60 · importar un CSV: la dudosa sale primero, al cambiarla deja de repeti
     await expect(filas.first()).toHaveClass(/is-manual/);
     await expect(page.locator('#importCreateBtn')).toContainText('3');
 
+    let descargas = 0;
+    page.on('request', (r) => { if (r.method() === 'POST' && /\/api\/(start-download|download)/.test(r.url())) descargas++; });
     await page.click('#importCreateBtn');
     await expect(page.locator('#importSheet')).toHaveClass(/hidden/);
 
-    // La lista está desde el principio y sus canciones dejan la nube al descargarse
-    await page.locator('.playlist-card', { hasText: 'Mis favoritas' }).click();
+    // Se abre la playlist, con todo en la nube y nada descargándose
+    await expect(page.locator('#playlistDetailView')).toBeVisible();
     await expect(page.locator('#playlistDetailName')).toHaveText('Mis favoritas');
     await expect(page.locator('#playlistDetailList .library-item')).toHaveCount(3);
-    await expect(page.locator('#playlistDetailList .library-item-nube')).toHaveCount(0, { timeout: ESPERA_DESCARGA });
+    await expect(page.locator('#playlistDetailList .library-item-nube')).toHaveCount(3);
+    // En el orden del fichero: la dudosa, que en la revisión iba la primera, es la última
+    await expect(page.locator('#playlistDetailList .library-item').last()).toHaveAttribute('data-src', 'nube://ccccccccccc');
+    await page.waitForTimeout(1500);
+    expect(descargas).toBe(0);
+    // «Atrás» vuelve a las playlists, y la nueva está con las demás, también al recargar
+    await page.reload();
+    await irA(page, 'playlistsView');
+    await expect(page.locator('.playlist-card', { hasText: 'Mis favoritas' })).toBeVisible();
+    await page.locator('.playlist-card', { hasText: 'Mis favoritas' }).click();
+    await expect(page.locator('#playlistDetailList .library-item-nube')).toHaveCount(3);
 
     // Y están en la biblioteca, cada una una vez
     await irA(page, 'libraryView');
@@ -2799,7 +2811,7 @@ test('60 · importar un CSV: la dudosa sale primero, al cambiarla deja de repeti
     }
 });
 
-test('61 · importar texto pegado: quitar una canción la deja fuera de la lista, y lo que ya estaba no se descarga otra vez', async ({ page }) => {
+test('61 · importar texto pegado: quitar una canción la deja fuera de la playlist, y lo que ya estaba descargado sigue estándolo', async ({ page }) => {
     test.setTimeout(120_000);
     await abrirApp(page);
 
@@ -2828,12 +2840,13 @@ test('61 · importar texto pegado: quitar una canción la deja fuera de la lista
 
     await page.fill('#importListName', 'Pegada');
     await page.click('#importCreateBtn');
-    await page.locator('.playlist-card', { hasText: 'Pegada' }).click();
+    await expect(page.locator('#playlistDetailName')).toHaveText('Pegada');
     await expect(page.locator('#playlistDetailList .library-item')).toHaveCount(2);
     await expect(page.locator('#playlistDetailList')).not.toContainText('Tema Oficial');
-    await expect(page.locator('#playlistDetailList .library-item-nube')).toHaveCount(0, { timeout: ESPERA_DESCARGA });
+    // La que ya estaba descargada entra tal cual; la otra, en la nube
+    await expect(page.locator('#playlistDetailList .library-item-nube')).toHaveCount(1);
 
-    // Solo se ha descargado la que faltaba: en la biblioteca hay dos, no tres
+    // En la biblioteca hay dos, no tres
     await irA(page, 'libraryView');
     await esperarBiblioteca(page, 2);
 });
@@ -6461,4 +6474,22 @@ test('222 · la app se reparte a lo ancho: de una tableta a un monitor ultrapano
         const [barra, repro] = await page.evaluate(() => ['.sidebar', '.player-bar'].map((q) => document.querySelector(q).getBoundingClientRect()).map((c) => [c.left, c.right]));
         expect(Math.abs(barra[1] - repro[0]), `el reproductor a ${ancho}`).toBeLessThanOrEqual(1);
     }
+});
+
+test('223 · un CSV de Exportify con las cabeceras en español se lee, con cada artista por separado', async ({ page }) => {
+    await abrirApp(page);
+    await abrirImportar(page);
+    await page.setInputFiles('#importFile', {
+        name: 'para_el_verano.csv', mimeType: 'text/csv',
+        buffer: Buffer.from([
+            '"URI de la canción","Nombre de la canción","URI(s) del artista","Nombre(s) del artista","URI del álbum","Nombre del álbum","Número de disco","Duración de la canción (ms)","ISRC"',
+            '"spotify:track:1","Ojitos Lindos","spotify:artist:a, spotify:artist:b","Bad Bunny, Bomba Estéreo","spotify:album:x","Un Verano Sin Ti","1","258298","QM6MZ2214888"',
+            '"spotify:track:2","Yonaguni","spotify:artist:a","Bad Bunny","spotify:album:y","Yonaguni","1","206710","QM6P42169803"',
+        ].join('\n')),
+    });
+    await expect(page.locator('#importPreview')).toContainText('2');
+    await expect(page.locator('#importSearchBtn')).toBeEnabled();
+    const pedido = page.waitForRequest(/import/);
+    await page.locator('#importSearchBtn').click();
+    expect((await pedido).postDataJSON().canciones[0]).toMatchObject({ titulo: 'Ojitos Lindos', artista: 'Bad Bunny', duracionMs: 258298, isrc: 'QM6MZ2214888' });
 });

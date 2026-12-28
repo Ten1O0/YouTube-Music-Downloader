@@ -2,16 +2,17 @@
  * Importar una lista de otro servicio (plan 15, T4): la hoja y la revisión.
  *
  *     Importar ──► fichero CSV o texto ──► vista previa (N canciones)
- *        ──► buscar en YouTube, con progreso ──► revisar ──► «Crear lista y descargar»
+ *        ──► buscar en YouTube, con progreso ──► revisar ──► «Guardar playlist»
  *
- * - **Nada se descarga hasta pulsar «Crear lista y descargar».**
+ * - **Importar no descarga nada.** Se guarda la playlist, con el nombre del fichero
+ *   o el que se escriba, y sus canciones en la nube. Descargarlas, todas o de una
+ *   en una, es cosa de la propia playlist.
  * - En la revisión, las dudosas y las que no se encontraron salen primero.
  *   Cada fila se puede cambiar por otra candidata o quitar.
- * - La lista se crea al momento. Lo que ya está en la biblioteca entra tal cual
- *   y lo demás entra «en la nube», que es como el plan 14 crea las listas que
- *   se siguen. Después se descarga con `descargarLote` (plan 20): una petición,
- *   un solo aviso «N de M» y «Reintentar». Si una descarga falla, esa canción
- *   se queda en la lista, en la nube, y basta con tocarla para bajarla.
+ * - Lo que ya está en la biblioteca entra tal cual y lo demás, «en la nube», que
+ *   es como el plan 14 crea las listas que se siguen.
+ * - `crearListaImportada` también puede descargar (con `descargarLote`, plan 20):
+ *   lo usa el selector de YouTube, donde se eligen vídeos para bajarlos.
  *
  * El fichero no sale del dispositivo: se lee aquí y al servidor solo van
  * título, artista, duración e ISRC (plan 15, §3).
@@ -22,7 +23,6 @@ import { html } from '../../core/html.js';
 import { formatDuration } from '../../core/utils.js';
 import { contarCanciones, i18n } from '../../i18n/language-manager.js';
 import { NavigationModule } from '../../ui/navigation.js';
-import { avisar } from '../../ui/toast.js';
 import { auth } from '../auth.js';
 import { descargarLote } from '../download/lotes.js';
 import { LibraryModule } from '../library/library.js';
@@ -393,13 +393,19 @@ async function crear() {
     const boton = $('importCreateBtn');
     if (boton) boton.disabled = true;
     try {
-        const r = await crearListaImportada(estado.filas, $('importListName')?.value, { porDefecto: estado.nombre || t('import_default_name') });
+        // En el orden de la lista original, no en el de la revisión (las dudosas, primero)
+        const filas = [...estado.filas].sort((a, b) => a.posicion - b.posicion);
+        const r = await crearListaImportada(filas, $('importListName')?.value, { porDefecto: estado.nombre || t('import_default_name'), descargar: false });
         if (!r) return;
         estado.filas = [];
+        // Cerrar es un «atrás» del historial: la playlist se abre después, o se la llevaría
+        const cerrada = new Promise((ok) => {
+            globalThis.addEventListener('popstate', () => setTimeout(ok), { once: true });
+            setTimeout(ok, 500);
+        });
         cerrar();
-        avisar(r.pendientes
-            ? t('import_created_downloading', { name: r.lista.name, n: r.pendientes })
-            : t('import_created', { name: r.lista.name }));
+        await cerrada;
+        await PlaylistModule.openPlaylistDetail(r.lista.id);
     } catch (e) {
         console.error('[Importar] No se pudo crear la lista:', e);
         avisoEnHoja(t('import_err_create'));

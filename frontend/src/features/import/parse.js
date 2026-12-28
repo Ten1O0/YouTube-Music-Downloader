@@ -86,14 +86,18 @@ export function leerDuracion(valor, { enMs = false } = {}) {
 
 /**
  * Separa varios artistas. `;` separa siempre. La coma solo separa si no la sigue
- * un espacio: así se parten las listas de Exportify («Bad Bunny,Drake») sin
- * romper nombres que llevan coma («Tyler, The Creator», «Earth, Wind & Fire»).
+ * un espacio, para no romper nombres que la llevan («Tyler, The Creator»).
+ *
+ * Exportify los une con «, » y escapa la coma de los nombres («Tyler\, The
+ * Creator, Kali Uchis»). Como al lado escribe la URI de cada uno, `cuantos` dice
+ * si partir por todas las comas da los que son.
  */
-export function separarArtistas(valor) {
-    return limpiarCampo(valor)
-        .split(/\s*;\s*|,(?!\s)/)
-        .map((a) => a.trim())
-        .filter(Boolean);
+export function separarArtistas(valor, cuantos = 0) {
+    const ESCAPADA = '\u0001';
+    const texto = limpiarCampo(valor).replaceAll('\\,', ESCAPADA);
+    const partir = (por) => texto.split(por).map((a) => a.replaceAll(ESCAPADA, ',').trim()).filter(Boolean);
+    const porComas = partir(',');
+    return porComas.length === cuantos ? porComas : partir(/\s*;\s*|,(?!\s)/);
 }
 
 /** Una canción con todos sus campos limpios, o null si no tiene título. */
@@ -181,11 +185,11 @@ export function partirCsv(texto, separador = detectarSeparador(texto)) {
     return filas;
 }
 
-/** Nombre de columna comparable: sin mayúsculas, sin tildes y solo letras y números. */
+/** Nombre de columna comparable: sin mayúsculas, sin tildes y solo letras y números (de cualquier alfabeto). */
 const normalizarColumna = (nombre) => String(nombre ?? '')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
+    .replace(/[^\p{L}\p{N}]/gu, '');
 
 /**
  * Columnas que se reconocen, por orden de preferencia. La comparación es
@@ -193,9 +197,12 @@ const normalizarColumna = (nombre) => String(nombre ?? '')
  * tomarse por el artista, ni «Artist URI(s)» tampoco.
  */
 const COLUMNAS = {
-    titulo: ['trackname', 'tracktitle', 'songname', 'title', 'name', 'song', 'track', 'cancion', 'titulo', 'nombre'],
-    artista: ['artistnames', 'artistname', 'artists', 'artist', 'artistas', 'artista', 'interprete'],
-    duracion: ['trackdurationms', 'durationms', 'duration', 'time', 'length', 'duracion', 'tiempo'],
+    titulo: ['trackname', 'tracktitle', 'songname', 'title', 'name', 'song', 'track', 'cancion', 'titulo', 'nombre',
+        'titre', 'chanson', 'titel', 'lied', 'faixa', 'musica', '歌名', '歌曲', '标题'],
+    artista: ['artistnames', 'artistname', 'artists', 'artist', 'artistas', 'artista', 'interprete',
+        'artiste', 'artistes', 'kunstler', 'interpret', '歌手', '艺人', '艺术家'],
+    duracion: ['trackdurationms', 'durationms', 'duration', 'time', 'length', 'duracion', 'tiempo',
+        'duree', 'dauer', 'duracao', '时长'],
     isrc: ['isrc'],
     album: ['albumname', 'album'],
 };
@@ -216,6 +223,33 @@ export function reconocerColumnas(cabecera) {
     return indices;
 }
 
+/**
+ * Las columnas de Exportify, por lo que llevan dentro. Escribe las cabeceras en
+ * el idioma del navegador (15 hasta hoy: «Nombre de la canción», «トラック名»…),
+ * pero en todos pone la URI de Spotify justo antes de cada nombre. La duración es
+ * la única columna de números de cinco a siete cifras: va en milisegundos.
+ * Solo rellena lo que no se haya reconocido por su nombre.
+ */
+function completarPorContenido(col, filas) {
+    const columnas = filas[0].map((_, i) => i);
+    const alguna = (i, forma) => filas.some((f) => forma.test(f[i] ?? ''));
+    const uri = (tipo) => columnas.findIndex((i) => alguna(i, new RegExp(`^spotify:${tipo}:`)));
+    const pista = uri('track');
+    if (pista === -1) return { ...col, uriArtistas: -1 };
+
+    const uriArtistas = uri('artist');
+    const trasUri = (i) => (i === -1 ? -1 : i + 1);
+    const res = { ...col, uriArtistas };
+    if (res.titulo === -1) res.titulo = trasUri(pista);
+    if (res.artista === -1) res.artista = trasUri(uriArtistas);
+    if (res.album === -1) res.album = trasUri(uri('album'));
+    if (res.duracion === -1) {
+        res.duracion = columnas.findIndex((i) => filas.every((f) => /^\d{5,7}$/.test(f[i] ?? '')));
+        res.duracionEnMs = true;
+    }
+    return res;
+}
+
 /** Quita la marca BOM que añaden Excel y algunas exportaciones al principio. */
 const sinBom = (texto) => (texto.charCodeAt(0) === 0xfeff ? texto.slice(1) : texto);
 
@@ -234,14 +268,17 @@ export function leerCsv(texto) {
     const filas = partirCsv(sinBom(texto));
     if (!filas.length) throw new ErrorImportacion('vacio');
 
-    const col = reconocerColumnas(filas[0]);
+    const datos = filas.slice(1);
+    const nombradas = reconocerColumnas(filas[0]);
+    const col = datos.length ? completarPorContenido(nombradas, datos) : nombradas;
     if (col.titulo === -1) throw new ErrorImportacion('sin_titulo');
 
     const campo = (fila, i) => (i >= 0 && i < fila.length ? fila[i] : '');
-    return filas.slice(1)
+    const cuantos = (fila) => campo(fila, col.uriArtistas).split('spotify:artist:').length - 1;
+    return datos
         .map((fila) => cancion({
             titulo: campo(fila, col.titulo),
-            artistas: separarArtistas(campo(fila, col.artista)),
+            artistas: separarArtistas(campo(fila, col.artista), cuantos(fila)),
             duracionMs: leerDuracion(campo(fila, col.duracion), { enMs: col.duracionEnMs }),
             isrc: campo(fila, col.isrc),
             album: campo(fila, col.album),
@@ -291,8 +328,12 @@ export function recortarImportacion(canciones, maximo = MAX_CANCIONES) {
     return { canciones: lista.slice(0, maximo), sobran: Math.max(0, lista.length - maximo) };
 }
 
-/** Nombre para la lista a partir del fichero: sin extensión y sin guiones bajos. */
+/**
+ * Nombre para la lista a partir del fichero: sin extensión y sin guiones bajos.
+ * Exportify pasa el nombre a minúsculas: la primera letra se recupera.
+ */
 export function nombreDesdeFichero(nombre) {
     const base = String(nombre ?? '').replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
-    return limpiarCampo(base, 80);
+    const limpio = limpiarCampo(base, 80);
+    return limpio.charAt(0).toUpperCase() + limpio.slice(1);
 }

@@ -49,7 +49,7 @@ export function prepararRevision(resultado, leidas = []) {
  *
  * `elegidas` cuenta **vídeos distintos**, no filas: si dos canciones de la
  * lista acabaron en el mismo vídeo, la lista lo tendrá una vez, y el botón
- * «Crear lista y descargar N» tiene que decir lo que de verdad va a pasar.
+ * «Guardar playlist (N)» tiene que decir lo que de verdad va a pasar.
  */
 export function contarRevision(filas) {
     const cuenta = { total: filas.length, ninguna: 0, dudosa: 0, probable: 0, segura: 0, quitadas: 0, elegidas: 0, repetidas: 0 };

@@ -6475,6 +6475,18 @@ html.is-native .android-app-btn-el {
     font-size: 0.85rem;
 }
 
+/* A la vista aunque haya 300 canciones que revisar */
+.import-pie {
+    position: sticky;
+    --bajo: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(-1 * var(--bajo));
+    margin: 0 -1.5rem calc(-1 * var(--bajo));
+    padding: 0.7rem 1.5rem var(--bajo);
+    background: var(--bg-raised);
+}
+
+.import-pie > .primary { flex: 1; }
+
 .import-name input {
     padding: 0.6rem 0.75rem;
     border: 1px solid var(--border-subtle);

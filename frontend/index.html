@@ -1933,15 +1933,16 @@
 
                 <!-- 3 · Revisar -->
                 <div id="importReviewView" class="import-step hidden">
-                    <p id="importReviewSummary" class="import-preview"></p>
-                    <ul id="importReviewList" class="import-review"></ul>
                     <label class="import-name">
-                        <span data-i18n="import_list_name">Nombre de la lista</span>
+                        <span data-i18n="import_list_name">Nombre de la playlist</span>
                         <input id="importListName" type="text" maxlength="40" autocomplete="off">
                     </label>
-                    <div class="datos-botones">
+                    <p class="ajuste-ayuda" data-i18n="import_cloud_hint">Se guarda con sus canciones en la nube. Descárgalas cuando quieras.</p>
+                    <p id="importReviewSummary" class="import-preview"></p>
+                    <ul id="importReviewList" class="import-review"></ul>
+                    <div class="datos-botones import-pie">
                         <button id="importBackBtn" type="button" class="pl-action-btn" data-i18n="import_back">Volver</button>
-                        <button id="importCreateBtn" type="button" class="pl-action-btn primary">Crear lista y descargar</button>
+                        <button id="importCreateBtn" type="button" class="pl-action-btn primary">Guardar playlist</button>
                     </div>
                 </div>
             </div>
