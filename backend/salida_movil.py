@@ -33,14 +33,20 @@ import time
 
 ABRIR, ABIERTA, DATOS, CERRAR, CREDITO = 1, 2, 3, 4, 5
 VENTANA = 512 * 1024
+# Lo que de verdad se deja tener de camino desde el móvil: con más, en una subida
+# lenta la respuesta a los latidos esperaba detrás de los datos y se daba por muerto
+EN_CAMINO = 128 * 1024
 TROZO = 32 * 1024
 MAX_MENSAJE = 64 * 1024
 CADUCIDAD_FICHA = 60
 MAX_FICHAS = 500
 MAX_ENLACES = 60
 MAX_CONEXIONES = 24
-ESPERA_ABRIR = 15
+ESPERA_ABRIR = 30
 OCIO = 180
+LATIDO = 20
+# Sin que llegue nada con algo a medias, el móvil se ha ido
+CALLADO = 60
 RUTA = '/api/salida/enlace'
 
 _CABECERA = struct.Struct('!BI')
@@ -59,10 +65,11 @@ class ErrorDeEnlace(Exception):
 
 
 class _Conexion:
-    def __init__(self):
+    def __init__(self, ventana=VENTANA):
         self.abierta = asyncio.get_running_loop().create_future()
         self.llegado = asyncio.Queue()
         self.sin_gastar = 0          # lo recibido del móvil que aún no se ha entregado
+        self.retenido = max(0, ventana - EN_CAMINO)   # crédito que no se le devuelve: su ventana encoge hasta EN_CAMINO
         self.credito = VENTANA       # lo que aún se le puede mandar
         self.hay_credito = asyncio.Event()
         self.hay_credito.set()
@@ -73,10 +80,14 @@ class _Enlace:
 
     def __init__(self, ws):
         self.ws = ws
+        # Con cuánto crédito empieza la app: las de antes de la 2.9.1 no lo dicen
+        dicho = ws.request.headers.get('X-Ventana', '')
+        self.ventana = min(VENTANA, int(dicho)) if dicho.isascii() and dicho.isdigit() and len(dicho) < 8 else VENTANA
         self.clave = secrets.token_urlsafe(24)
         self.conexiones = {}
         self.ultima = 0
-        self.usado = time.monotonic()
+        self.usado = self.oido = self.desde = time.monotonic()
+        self.bytes = 0
 
     async def mandar(self, tipo, numero, contenido=b''):
         await self.ws.send(_CABECERA.pack(tipo, numero) + contenido)
@@ -85,6 +96,8 @@ class _Enlace:
         """Reparte un mensaje del móvil. Los de conexiones ya cerradas se ignoran: llegan tarde."""
         if not isinstance(mensaje, bytes) or len(mensaje) < _CABECERA.size:
             raise ErrorDeEnlace('mensaje mal formado')
+        self.oido = time.monotonic()
+        self.bytes += len(mensaje)
         tipo, numero = _CABECERA.unpack_from(mensaje)
         contenido = mensaje[_CABECERA.size:]
         c = self.conexiones.get(numero)
@@ -159,6 +172,7 @@ class SalidasMovil:
     # ─── El enlace con cada móvil ───
 
     async def _atender_movil(self, ws):
+        from websockets.exceptions import ConnectionClosed
         ficha = (ws.request.headers.get('Authorization') or '').removeprefix('Bearer ')
         if ws.request.path != RUTA or not self._gastar(ficha):
             await ws.close(4401, 'ficha no válida')
@@ -182,10 +196,14 @@ class SalidasMovil:
         except ErrorDeEnlace as e:
             _log.warning('Enlace con un móvil cortado: %s', e)
             await ws.close(4400, 'no se entiende')
-        except OSError:
+        except (ConnectionClosed, OSError):
             pass
         finally:
             ocio.cancel()
+            # Cuánto y por qué, sin decir de quién: sin esto no se sabía por qué fallaba una descarga
+            _log.warning('Enlace con un móvil cerrado (%s%s): %d KB en %d s, %d conexiones, %d a medias',
+                         ws.close_code, f' {ws.close_reason}' if ws.close_reason else '', enlace.bytes // 1024,
+                         time.monotonic() - enlace.desde, enlace.ultima, len(enlace.conexiones))
             with self._lock:
                 self._enlaces.pop(ficha, None)
                 self._por_clave.pop(enlace.clave, None)
@@ -193,9 +211,13 @@ class SalidasMovil:
 
     async def _cerrar_ociosa(self, enlace):
         while True:
-            await asyncio.sleep(OCIO / 4)
-            if not enlace.conexiones and time.monotonic() - enlace.usado > OCIO:
+            await asyncio.sleep(min(OCIO, CALLADO) / 4)
+            ahora = time.monotonic()
+            if not enlace.conexiones and ahora - enlace.usado > OCIO:
                 await enlace.ws.close(1000, 'sin uso')
+                return
+            if enlace.conexiones and ahora - max(enlace.oido, enlace.usado) > CALLADO:
+                await enlace.ws.close(1001, 'no contesta')
                 return
 
     # ─── La puerta por la que entra yt-dlp ───
@@ -237,8 +259,9 @@ class SalidasMovil:
 
     async def _unir(self, enlace, host, lector, escritor):
         enlace.ultima += 1
-        numero, c = enlace.ultima, _Conexion()
+        numero, c = enlace.ultima, _Conexion(enlace.ventana)
         enlace.conexiones[numero] = c
+        enlace.usado = time.monotonic()
         try:
             await enlace.mandar(ABRIR, numero, host.encode())
             try:
@@ -278,7 +301,10 @@ class SalidasMovil:
             escritor.write(trozo)
             await escritor.drain()
             c.sin_gastar -= len(trozo)
-            await enlace.mandar(CREDITO, numero, struct.pack('!I', len(trozo)))
+            devuelto = max(0, len(trozo) - c.retenido)
+            c.retenido -= len(trozo) - devuelto
+            if devuelto:
+                await enlace.mandar(CREDITO, numero, struct.pack('!I', devuelto))
 
     # ─── Arranque ───
 
@@ -294,7 +320,7 @@ class SalidasMovil:
         try:
             puerta = await asyncio.start_server(self._atender_ytdlp, '127.0.0.1', 0, limit=8192)
             async with serve(self._atender_movil, host, puerto, max_size=MAX_MENSAJE, max_queue=32,
-                             compression=None, ping_interval=20, ping_timeout=20, server_header=None):
+                             compression=None, ping_interval=LATIDO, ping_timeout=None, server_header=None):
                 self._puerta = puerta.sockets[0].getsockname()[1]
                 self.activa = True
                 lista.set()

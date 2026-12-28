@@ -333,11 +333,21 @@ export async function progresoDe(downloadId) {
  * `{ download_id, finalProgressData }` al terminar; lanza si falla (`status`
  * lleva el código HTTP si el servidor la rechazó, 429 por el límite).
  */
-export async function descargarEnSilencio(url, { intervaloMs = 1000, maxMs = 5 * 60_000 } = {}) {
+export async function descargarEnSilencio(url, opciones = {}) {
+    // También por la conexión del móvil (plan 42): escuchar de la nube es otra descarga
+    const movil = isNative() ? await import('./salida-movil.js').catch(() => null) : null;
+    try {
+        return await enSilencioPor(await movil?.pedirSalida(), url, opciones);
+    } finally {
+        movil?.soltarSalida();
+    }
+}
+
+async function enSilencioPor(salida, url, { intervaloMs = 1000, maxMs = 5 * 60_000 }) {
     const res = await fetch(`${apiBase()}/api/start-download`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, format: selectedAudioFormat() }),
+        body: JSON.stringify({ url, format: selectedAudioFormat(), ...salida }),
     });
     const datos = await res.json().catch(() => ({}));
     // Con su código (youtube_limit, server_busy): la radio decide qué decir (plan 21, T7)

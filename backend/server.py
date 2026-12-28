@@ -1651,7 +1651,11 @@ def resolve_download_input(input_text):
 
 # La información que ya leyó prefetch_video_metadata, en la carpeta de la descarga
 FICHA_VIDEO = 'ficha.info.json'
+# Cuando YouTube niega el audio a un móvil suele ser cosa de segundos: se lee el vídeo otra vez tras cada pausa (plan 42)
+PAUSAS_RECHAZO = (2, 5)
 TIMEOUT_FICHA = 15
+# Por un móvil, lo que tarde su conexión en subirlo: cortarla a medias era empezar otra vez
+TIMEOUT_FICHA_MOVIL = 60
 
 
 def prefetch_video_metadata(search_query, download_id, movil=''):
@@ -1677,7 +1681,7 @@ def prefetch_video_metadata(search_query, download_id, movil=''):
                 '--remote-components', 'ejs:github',
                 search_query
             ],
-            capture_output=True, text=True, timeout=TIMEOUT_FICHA,
+            capture_output=True, text=True, timeout=TIMEOUT_FICHA_MOVIL if movil else TIMEOUT_FICHA,
             encoding='utf-8', errors='replace',
             env=os.environ,
             movil=movil,
@@ -1698,8 +1702,13 @@ def prefetch_video_metadata(search_query, download_id, movil=''):
         with open(os.path.join(TEMP_DIR, download_id, FICHA_VIDEO), 'w', encoding='utf-8') as f:
             f.write(meta_result.stdout)
         return por
-    except (subprocess.SubprocessError, OSError, json.JSONDecodeError) as e:
-        app.logger.warning(f"Could not fetch metadata: {e}")
+    except subprocess.TimeoutExpired as e:
+        # Sin la orden: lleva la clave del enlace con el móvil
+        app.logger.warning('Could not fetch metadata: %d s sin respuesta', e.timeout)
+        return None
+    except (subprocess.SubprocessError, OSError, json.JSONDecodeError, KeyError) as e:
+        # KeyError: se canceló mientras se leía
+        app.logger.warning(f"Could not fetch metadata: {type(e).__name__}")
         return None
 
 
@@ -2104,6 +2113,13 @@ def run_download_task(download_id, content_type, search_query, total_count,
             # direcciones de la ficha no le sirven, él mismo vuelve a leerlo
             orden = [*cmd[:-1], '--load-info-json', FICHA_VIDEO] if por == leida_por else cmd
             proc, output_lines = _lanzar_descarga(salida_mod.con_salida(orden, por), download_folder, download_id)
+            for pausa in PAUSAS_RECHAZO if por and por == movil else ():
+                if proc.returncode == 0 or not salida_mod.es_rechazo(output_lines):
+                    break
+                time.sleep(pausa)
+                if is_download_cancelled(download_id):
+                    break
+                proc, output_lines = _lanzar_descarga(salida_mod.con_salida(cmd, por), download_folder, download_id)
             if (proc.returncode == 0 or is_download_cancelled(download_id)
                     or not salida_mod.salidas.anotar(por, output_lines)):
                 break
@@ -2171,7 +2187,8 @@ def start_download():
         format=audio_format,
     )
 
-    leida_por = prefetch_video_metadata(search_query, download_id, movil) if content_type == 'video' else None
+    # Por un móvil puede tardar: se lee ya en segundo plano, sin tener a la app esperando la respuesta
+    leida_por = prefetch_video_metadata(search_query, download_id) if content_type == 'video' and not movil else None
 
     # Registro de uso: TODAS las descargas, con sesión o sin ella.
     # download_history solo recoge las de usuarios autenticados, que son una
@@ -2186,8 +2203,11 @@ def start_download():
         user_id=usuario['id'] if usuario else None,
     )
 
-    executor.submit(run_download_task, download_id, content_type, search_query,
-                    total_count, audio_format, leida_por, movil)
+    if movil:
+        executor.submit(_descargar_por_movil, download_id, content_type, search_query, total_count, audio_format, movil)
+    else:
+        executor.submit(run_download_task, download_id, content_type, search_query,
+                        total_count, audio_format, leida_por)
 
     return jsonify({
         'download_id': download_id,
@@ -2201,6 +2221,12 @@ def start_download():
 # ========================================
 # La salida por el móvil (plan 41)
 # ========================================
+
+def _descargar_por_movil(download_id, content_type, search_query, total_count, audio_format, movil):
+    leida_por = prefetch_video_metadata(search_query, download_id, movil) if content_type == 'video' else None
+    if download_id in download_progress and not is_download_cancelled(download_id):
+        run_download_task(download_id, content_type, search_query, total_count, audio_format, leida_por, movil)
+
 
 @app.route('/api/salida')
 def hay_salida_por_el_movil():

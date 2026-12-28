@@ -96,6 +96,15 @@ function handlePollStatus(data, total, downloadId, pollInterval) {
             detenerSondeo();
             queueManager.remove(downloadId);
             return { resolved: true, value: { cancelled: true } };
+        case 'unknown': {
+            // La nube ya no la tiene: cancelada, o perdida. Seguir preguntando no acababa nunca,
+            // y la canción se quedaba «descargándose» hasta cerrar la app
+            detenerSondeo();
+            const aviso = queueManager.items.get(downloadId);
+            if (!aviso || aviso.status === 'cancelling') return { resolved: true, value: { cancelled: true } };
+            queueManager.fail(downloadId);
+            return { resolved: false, error: new Error(i18n.t('error_download')) };
+        }
         case 'starting':
             updateProgress(0, resolveProgressText(data));
             return null;
@@ -124,6 +133,7 @@ async function pollProgress(downloadId, total) {
                 const data = await response.json();
 
                 const result = handleProgressUpdate(data, total, downloadId, etaState, pollInterval);
+                if (result) clearTimeout(tope);
                 if (result?.resolved) resolve(result.value);
                 else if (result && !result.resolved) reject(result.error);
             } catch (err) {
@@ -132,7 +142,7 @@ async function pollProgress(downloadId, total) {
         }, 1000);
 
         // Timeout after 30 minutes
-        setTimeout(() => {
+        const tope = setTimeout(() => {
             clearInterval(pollInterval);
             reject(new Error('La descarga tardó demasiado'));
         }, 30 * 60 * 1000);

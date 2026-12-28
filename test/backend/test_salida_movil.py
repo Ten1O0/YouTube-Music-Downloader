@@ -35,7 +35,8 @@ def salidas():
 class Movil:
     """Un móvil de mentira: contesta a cada conexión con el eco de lo que recibe."""
 
-    def __init__(self, salidas, ficha, al_abrir=None, ruta=sm.RUTA):
+    def __init__(self, salidas, ficha, al_abrir=None, ruta=sm.RUTA, cabeceras=None):
+        self.cabeceras, self.creditos = cabeceras or {}, 0
         self.pedidos, self.cierre, self.lista = [], None, threading.Event()
         self.al_abrir = al_abrir
         self.url = f'ws://127.0.0.1:{salidas.puerto}{ruta}'
@@ -45,7 +46,7 @@ class Movil:
 
     async def _vivir(self):
         try:
-            async with connect(self.url, additional_headers={'Authorization': f'Bearer {self.ficha}'}) as ws:
+            async with connect(self.url, additional_headers={'Authorization': f'Bearer {self.ficha}', **self.cabeceras}) as ws:
                 self.ws, self.bucle = ws, asyncio.get_running_loop()
                 async for m in ws:
                     tipo, n = CAB.unpack_from(m)
@@ -55,6 +56,8 @@ class Movil:
                         self.pedidos.append(m[5:].decode())
                         for r in (self.al_abrir or (lambda n: [CAB.pack(sm.ABIERTA, n)]))(n):
                             await ws.send(r)
+                    elif tipo == sm.CREDITO:
+                        self.creditos += struct.unpack('!I', m[5:])[0]
                     elif tipo == sm.DATOS:
                         await ws.send(CAB.pack(sm.CREDITO, n) + struct.pack('!I', len(m) - 5))
                         await ws.send(CAB.pack(sm.DATOS, n) + m[5:])
@@ -181,6 +184,43 @@ def test_un_movil_que_manda_de_mas_o_sin_sentido_se_corta(salidas):
             assert movil.cierre == 4400
 
 
+@pytest.mark.parametrize('cabeceras, retenido', [({}, sm.VENTANA - sm.EN_CAMINO), ({'X-Ventana': str(sm.EN_CAMINO)}, 0), ({'X-Ventana': 'mucho'}, sm.VENTANA - sm.EN_CAMINO)])
+def test_la_ventana_del_movil_encoge_para_no_atascar_una_subida_lenta(salidas, cabeceras, retenido):
+    """Con medio mega de camino por conexión, los latidos esperaban detrás y se daba el enlace por muerto (28-12-2026)."""
+    ficha, total = salidas.nueva_ficha(), 450_000
+    movil = Movil(salidas, ficha, cabeceras=cabeceras, al_abrir=lambda n: [CAB.pack(sm.ABIERTA, n), *[CAB.pack(sm.DATOS, n) + b'x' * 50_000] * (total // 50_000)])
+    _, s = pedir(salidas.proxy_de(ficha))
+    leido = 0
+    while leido < total:
+        leido += len(s.recv(65536))
+    for _ in range(100):
+        if movil.creditos == total - retenido:
+            break
+        threading.Event().wait(0.02)
+    assert movil.creditos == total - retenido
+    s.close()
+
+
+def test_un_movil_que_desaparece_se_suelta_y_queda_dicho_sin_su_clave(monkeypatch, caplog):
+    monkeypatch.setattr(sm, 'CALLADO', 0.4)
+    s = sm.SalidasMovil()
+    s.puerto = _puerto()
+    assert s.arrancar(s.puerto, '127.0.0.1')
+    ficha = s.nueva_ficha()
+    movil = Movil(s, ficha)
+    proxy = s.proxy_de(ficha)
+    codigo, c = pedir(proxy)
+    assert codigo == 200
+    assert c.recv(10) == b'', 'callado con algo a medias: se corta'
+    for _ in range(100):
+        if 'cerrado' in caplog.text:
+            break
+        threading.Event().wait(0.02)
+    assert movil.cierre == 1001 and s.proxy_de(ficha) == ''
+    assert 'no contesta' in caplog.text
+    assert ficha not in caplog.text and proxy.partition('@')[0].rpartition(':')[2] not in caplog.text
+
+
 def test_el_movil_va_primero_y_si_falla_no_castiga_a_las_demas():
     s = Salidas('http://vps:3128')
     m = 'http://movil:x@127.0.0.1:1'
@@ -247,6 +287,46 @@ def test_con_ficha_la_descarga_sale_por_el_movil_y_sin_ella_por_donde_siempre(ap
     for otra in ({}, {'salida': 'mala'}, {'salida': 5}):
         assert api.post('/api/start-download', json={'url': VIDEO, **otra}).status_code == 200
     assert set(api.pedidas) == {'http://vps:3128'}
+
+
+@pytest.mark.parametrize('rechazos', [1, 2, 3])
+def test_si_youtube_niega_el_audio_al_movil_se_lee_otra_vez_y_luego_por_las_de_siempre(api, srv, monkeypatch, rechazos):
+    import subprocess
+    bien, ordenes = srv._lanzar_descarga, []
+
+    def lanzar(cmd, carpeta, id_):
+        ordenes.append(cmd)
+        if len(ordenes) <= rechazos:
+            return subprocess.CompletedProcess(cmd, 1), ['ERROR: unable to download video data: HTTP Error 403: Forbidden']
+        return bien(cmd, carpeta, id_)
+
+    monkeypatch.setattr(srv, '_lanzar_descarga', lanzar)
+    id_ = api.post('/api/start-download', json={'url': VIDEO, 'salida': 'buena'}).get_json()['download_id']
+    assert ['--load-info-json' in o for o in ordenes] == [True] + [False] * rechazos, 'la ficha rechazada no se repite'
+    assert [POR_MOVIL in o for o in ordenes] == [True, True, True, False][:rechazos + 1]
+    assert srv.download_progress[id_]['status'] == 'complete'
+
+
+def test_por_el_movil_no_se_hace_esperar_a_la_app_y_su_clave_no_sale_en_el_registro(api, srv, monkeypatch, caplog):
+    import subprocess
+    tiempos, ordenes = [], []
+
+    def tarda(cmd, **o):
+        ordenes.append(cmd)
+        tiempos.append(o['timeout'])
+        raise subprocess.TimeoutExpired(cmd, o['timeout'])
+
+    monkeypatch.setattr(srv.subprocess, 'run', tarda)
+    encolado = []
+    monkeypatch.setattr(srv.executor, 'submit', lambda f, *a: encolado.append((f, a)))
+    r = api.post('/api/start-download', json={'url': VIDEO, 'salida': 'buena'})
+    assert r.status_code == 200 and not tiempos, 'contesta antes de leer el vídeo'
+    monkeypatch.setattr(srv, 'run_download_task', lambda *a: None)
+    f, a = encolado[0]
+    f(*a)
+    assert tiempos == [srv.TIMEOUT_FICHA_MOVIL]
+    assert ordenes[0][ordenes[0].index('--socket-timeout') + 1] == '45'
+    assert 'clave' not in caplog.text
 
 
 def test_con_youtube_parado_se_puede_seguir_por_el_movil(api, srv):

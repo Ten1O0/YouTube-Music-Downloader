@@ -5980,3 +5980,40 @@ test('207 · el tamaño se ve en todas las pantallas aunque el autor sea largo o
     await page.evaluate(() => { document.documentElement.dataset.coche = ''; });
     await mirar('coche');
 });
+
+// ============================================================
+// Descargas y nube en el móvil (plan 42)
+// ============================================================
+
+/** La biblioteca con tres canciones en la nube; la primera, `id`. */
+const conNube = async (page, id) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await conMusica(page);
+    const ids = JSON.stringify([id, 'lentolento1', 'lentolento2']);
+    await conOtraBiblioteca(page, `(s, i) => { const id = ${ids}[i]; return id ? { ...s, nube: true, videoId: id, src: 'nube://' + id } : s; }`);
+    await irA(page, 'libraryView');
+    await expect(page.locator('#libraryList .library-item-nube')).toHaveCount(3);
+};
+
+
+test('212 · cancelar una descarga la termina del todo: se deja de preguntar por ella y se puede volver a pedir', async ({ page }) => {
+    // Sin eventos del servidor, como en el móvil: se pregunta cada segundo
+    await page.addInitScript(() => { delete window.EventSource; });
+    let preguntas = 0;
+    page.on('request', (r) => { if (/api\/progress\//.test(r.url())) preguntas++; });
+    await conNube(page, 'lentolento4');
+    const nube = page.locator('#libraryList .nube-guardar').first();
+    const isla = page.locator('.dl-island');
+    await nube.click();
+    await expect.poll(() => preguntas, { timeout: 15_000 }).toBeGreaterThan(0);
+    await isla.locator('.dl-island-resumen').click();
+    await isla.locator('.dl-cancelar').click();
+    await expect(isla).toBeHidden();
+    await page.waitForTimeout(1500);
+    const antes = preguntas;
+    await page.waitForTimeout(2500);
+    expect(preguntas).toBe(antes);
+    await nube.click();
+    await expect(isla).toHaveAttribute('data-state', 'activa');
+    await expect(isla).toHaveAttribute('data-state', 'hecha', { timeout: 20_000 });
+});

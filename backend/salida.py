@@ -23,6 +23,8 @@ import time
 import pico
 
 DIRECTA = ''
+# Así empiezan las salidas por un móvil (salida_movil.py)
+MOVIL = 'http://movil:'
 DESCANSO_BLOQUEO = pico.ENFRIAMIENTO_SEGUNDOS
 # Un corte del túnel suele durar segundos: se vuelve a probar enseguida
 DESCANSO_CAIDA = 60
@@ -46,12 +48,19 @@ def es_caida(salida):
     return any(linea.lstrip().startswith('ERROR') and _CAIDA.search(linea) for linea in _lineas(salida))
 
 
+def es_rechazo(salida):
+    """¿YouTube dio el vídeo y luego negó su audio? Pasa por un móvil: vale otro intento, leyéndolo otra vez."""
+    return any(linea.lstrip().startswith('ERROR') and 'HTTP Error 403' in linea for linea in _lineas(salida))
+
+
 def con_salida(cmd, por):
     """La orden de yt-dlp, para que salga `por` ahí. La directa la deja igual."""
     if not por:
         return list(cmd)
     i = cmd.index('yt_dlp') + 1
-    return [*cmd[:i], '--proxy', por, *cmd[i:]]
+    # Un móvil con la subida lenta tarda más de los 20 s que espera yt-dlp por defecto
+    paciencia = ['--socket-timeout', '45'] if por.startswith(MOVIL) else []
+    return [*cmd[:i], '--proxy', por, *paciencia, *cmd[i:]]
 
 
 class Salidas:
@@ -85,11 +94,13 @@ class Salidas:
             descanso, motivo = DESCANSO_BLOQUEO, 'YouTube la bloquea'
         elif por and es_caida(salida):
             descanso, motivo = DESCANSO_CAIDA, 'no responde'
+        elif por.startswith(MOVIL) and es_rechazo(salida):
+            descanso, motivo = 0, 'YouTube niega el audio'
         else:
             return False
         if por not in self._hasta:
             # Es la de un móvil: se sigue por las de siempre, y a los demás no les afecta
-            _log.info('La salida por el móvil no ha servido: %s', motivo)
+            _log.warning('La salida por el móvil no ha servido: %s', motivo)
             return True
         with self._lock:
             self._hasta[por] = max(self._hasta[por], self._reloj() + descanso)

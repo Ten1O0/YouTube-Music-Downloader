@@ -40,6 +40,8 @@ class EnlaceSalida extends WebSocketListener {
 
     private static final int ABRIR = 1, ABIERTA = 2, DATOS = 3, CERRAR = 4, CREDITO = 5;
     static final int VENTANA = 512 * 1024;
+    /** Lo que se manda sin que la nube diga que lo ha gastado. Con más, una subida lenta se atasca y todo llega tarde. */
+    static final int SUBIDA = 128 * 1024;
     private static final int TROZO = 32 * 1024;
     private static final int MAX_CONEXIONES = 24;
     private static final byte[] FIN = new byte[0];
@@ -59,13 +61,14 @@ class EnlaceSalida extends WebSocketListener {
             .socketFactory(red.getSocketFactory())
             .dns(host -> Arrays.asList(red.getAllByName(host)))
             .connectTimeout(6, TimeUnit.SECONDS)
-            .pingInterval(20, TimeUnit.SECONDS)
+            .pingInterval(60, TimeUnit.SECONDS)
             .retryOnConnectionFailure(false)
             .build();
     }
 
     void abrir(String url, String ficha) {
-        ws = cliente.newWebSocket(new Request.Builder().url(url).header("Authorization", "Bearer " + ficha).build(), this);
+        ws = cliente.newWebSocket(new Request.Builder().url(url).header("Authorization", "Bearer " + ficha)
+            .header("X-Ventana", String.valueOf(SUBIDA)).build(), this);
     }
 
     void cerrar(String motivo) {
@@ -149,7 +152,7 @@ class EnlaceSalida extends WebSocketListener {
     private class Conexion {
         final int numero;
         private final LinkedBlockingQueue<byte[]> porEscribir = new LinkedBlockingQueue<>();
-        private int credito = VENTANA;
+        private int credito = SUBIDA;
         private int sinGastar;
         private volatile Socket fuera;
         private volatile boolean cerrada;
@@ -223,7 +226,7 @@ class EnlaceSalida extends WebSocketListener {
         }
 
         synchronized void sumarCredito(int n) {
-            credito = (int) Math.min(VENTANA, (long) credito + Math.max(0, n));
+            credito = (int) Math.min(SUBIDA, (long) credito + Math.max(0, n));
             notifyAll();
         }
 
