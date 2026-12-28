@@ -18,6 +18,7 @@ import { LibraryModule } from '../library/library.js';
 import { PlayerModule } from '../player/player.js';
 import { guardarYRepintarLista } from '../playlists/helpers.js';
 import { PlaylistModule } from '../playlists/playlists.js';
+import { deLaLista, textoSueltas } from '../nube/sueltas.js';
 import { reinsertar, separar } from './sitios.js';
 import { caratulaDe } from '../../core/portada-generada.js';
 
@@ -36,6 +37,12 @@ async function guardarListas(playlists) {
     if (abierta) return guardarYRepintarLista(abierta.id, playlists, abierta);
     await PlaylistModule.savePlaylists(playlists);
     await PlaylistModule.renderGrid();
+}
+
+async function guardarBiblioteca(canciones, opciones) {
+    await LibraryModule.saveLibrary(canciones, opciones);
+    await LibraryModule.render({ animar: false });
+    await LibraryModule.updateCount();
 }
 
 /** Quita canciones de una lista, con 3 s para deshacerlo. */
@@ -66,8 +73,9 @@ export async function quitarDeListaConDeshacer(playlistId, srcs) {
  * Borra canciones de la biblioteca y, en cascada, de todas las listas, con 3 s
  * para deshacerlo. El audio del dispositivo se borra al acabar el aviso.
  * `filas`: las de la biblioteca, que se pliegan al momento en vez de repintar.
+ * `soloNube`: en otro dispositivo donde estén descargadas, se quedan (plan 42).
  */
-export async function borrarDeBibliotecaConDeshacer(srcs, { filas = [] } = {}) {
+export async function borrarDeBibliotecaConDeshacer(srcs, { filas = [], soloNube = false } = {}) {
     if (!srcs?.length) return;
     const biblioteca = await LibraryModule.getLibrary();
     const { quedan, quitados } = separar(biblioteca, srcs);
@@ -83,7 +91,7 @@ export async function borrarDeBibliotecaConDeshacer(srcs, { filas = [] } = {}) {
         enListas.push({ id: pl.id, quitados: r.quitados });
     }
 
-    await LibraryModule.saveLibrary(quedan);
+    await LibraryModule.saveLibrary(quedan, { soloNube });
     if (enListas.length) await guardarListas(playlists);
     for (const { item } of quitados) PlayerModule.removeSongFromQueue(item.src);
     if (filas.length) {
@@ -121,23 +129,31 @@ export async function borrarDeBibliotecaConDeshacer(srcs, { filas = [] } = {}) {
 /**
  * Borra una lista entera sin preguntar (plan 24: un paso menos, como en
  * Spotify) y da 5 s para deshacerlo. Quien llama sale antes de su detalle.
+ * Las canciones que solo tenía en la nube salen también de la biblioteca (plan 42).
  */
 export async function borrarListaConDeshacer(pl) {
     const playlists = await PlaylistModule.getPlaylists();
     const indice = playlists.findIndex((p) => p.id === pl.id);
     if (indice < 0) return;
     const lista = playlists[indice];
+    const biblioteca = await LibraryModule.getLibrary();
+    const seVan = await deLaLista(lista, playlists.filter((p) => p.id !== pl.id));
+    const { quedan, quitados } = separar(biblioteca, seVan.map((s) => s.src));
     await PlaylistModule.deletePlaylist(pl.id);
+    if (quitados.length) await guardarBiblioteca(quedan, { soloNube: true });
 
     const conCaratula = lista.songs?.find((s) => s?.thumbnail);
     conDeshacer({
         titulo: lista.name,
-        texto: `${i18n.t('undo_pl_deleted')} · ${contarCanciones(lista.songs?.length ?? 0)}`,
+        texto: quitados.length ? textoSueltas('conLista', quitados.length)
+            : `${i18n.t('undo_pl_deleted')} · ${contarCanciones(lista.songs?.length ?? 0)}`,
         miniatura: conCaratula?.thumbnail || '',
         duracionMs: DURACION_LISTA,
         deshacer: async () => {
             const ahora = await PlaylistModule.getPlaylists();
             if (ahora.some((p) => p.id === lista.id)) return;
+            // Antes que la lista: así la cuenta recibe las canciones a la vez que ella
+            if (quitados.length) await guardarBiblioteca(reinsertar(await LibraryModule.getLibrary(), quitados));
             ahora.splice(Math.min(indice, ahora.length), 0, lista);
             await PlaylistModule.savePlaylists(ahora);
             await PlaylistModule.renderGrid();

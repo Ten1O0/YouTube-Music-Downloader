@@ -115,6 +115,7 @@ export async function pintarBarra() {
     const n = faltan.length;
     barra.hidden = n === 0 && !lotesEnMarcha.size;
     if (!lotesEnMarcha.size) ponerTexto(i18n.t('cloud_download_all', { n }));
+    import('../nube/sueltas.js').then(({ pintarSueltas }) => pintarSueltas(barra)).catch(() => {});
     // Lo que ocuparán las que quedan y si caben (plan 38). Aparte: solo hace falta con canciones en la nube
     if (n) import('../nube/espacio.js').then(({ pintarPeso }) => pintarPeso({
         peso: document.getElementById('libraryCloudPeso'), linea: document.getElementById('libraryCloudEspacio'),

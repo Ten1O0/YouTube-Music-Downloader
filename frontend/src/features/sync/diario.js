@@ -70,9 +70,9 @@ export function apuntar(cambios) {
 }
 
 /** Lo llaman saveLibrary y savePlaylists con lo que había y lo que queda. */
-export function anotarBiblioteca(antes, despues) {
+export function anotarBiblioteca(antes, despues, opciones) {
     if (silencio) return;
-    apuntar(diferenciasBiblioteca(antes, despues));
+    apuntar(diferenciasBiblioteca(antes, despues, opciones));
 }
 
 export function anotarListas(antes, despues) {

@@ -278,6 +278,8 @@
 /* Conduciendo no se rebusca: se toca y suena entera */
 :root[data-coche] .fila-escuchar { display: none; }
 :root[data-coche] .nube-boton { width: 100%; min-height: var(--c); font-size: 1rem; }
+:root[data-coche] .nube-sueltas { font-size: 0.95rem; }
+:root[data-coche] .nube-sueltas button { min-width: var(--c); min-height: var(--c); font-size: 1rem; }
 
 /* ── Playlists: sus portadas, como siempre ── */
 :root[data-coche] #playlistsView > .view-header > div { gap: 8px !important; }

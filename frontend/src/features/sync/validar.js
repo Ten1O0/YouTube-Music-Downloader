@@ -58,7 +58,8 @@ export function validarCancion(c) {
         portada: RE_PORTADA_GENERADA.test(c.portada) ? c.portada : '',
         duration: entero(c.duration, 0, LIMITES.duracion, 0),
         addedAt: fecha(c.addedAt, new Date(0).toISOString()),
-        ...(c.deleted === true ? { deleted: true } : {}),
+        // `soloNube`: se fue con su lista; donde esté descargada, se queda (plan 42)
+        ...(c.deleted === true ? { deleted: true, ...(c.soloNube === true ? { soloNube: true } : {}) } : {}),
     };
 }
 

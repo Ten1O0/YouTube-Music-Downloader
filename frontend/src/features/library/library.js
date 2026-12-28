@@ -173,10 +173,10 @@ export const LibraryModule = (() => {
         try { return await coleccion.get(); } catch { return []; }
     }
 
-    async function saveLibrary(lib) {
+    async function saveLibrary(lib, opciones) {
         // Lo que cambia se apunta para la cuenta (plan 13): antes (de memoria) y después
         const antes = await coleccion.set(lib);
-        anotarBiblioteca(antes, lib);
+        anotarBiblioteca(antes, lib, opciones);
         copiaNativa(lib);
     }
     async function addSongs(songs) {

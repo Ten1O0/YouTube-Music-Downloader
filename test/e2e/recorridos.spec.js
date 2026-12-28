@@ -6056,6 +6056,69 @@ test('212 · cancelar una descarga la termina del todo: se deja de preguntar por
     await expect(isla).toHaveAttribute('data-state', 'hecha', { timeout: 20_000 });
 });
 
+test('213 · al borrar una lista se van sus canciones de la nube, no las descargadas, las favoritas ni las de otra lista; y se deshace', async ({ page }) => {
+    await conMusica(page);
+    // La lista tiene las cinco primeras. En la nube: la 0 (favorita), la 4 (en otra lista), la 7 (en ninguna), la 2 y la 3
+    await page.evaluate(() => new Promise((ok) => {
+        const r = indexedDB.open('YTMusicDB');
+        r.onsuccess = () => {
+            const kv = r.result.transaction('kv_store', 'readwrite').objectStore('kv_store');
+            kv.get('ytdl_library').onsuccess = (e) => {
+                const lib = e.target.result.map((s, i) => ([0, 2, 3, 4, 7].includes(i) ? { ...s, nube: true, src: `nube://${s.videoId}` } : s));
+                kv.put(lib, 'ytdl_library');
+                kv.put([{ id: lib[0].videoId, title: lib[0].title }], 'favorites');
+                kv.put([{ id: '1790000000555', name: 'De YouTube', songs: lib.slice(0, 5), createdAt: new Date().toISOString() },
+                    { id: '1790000000556', name: 'Otra', songs: [lib[4]], createdAt: new Date().toISOString() }], 'ytdl_playlists').onsuccess = ok;
+            };
+        };
+    }));
+    await page.reload();
+    await expect(page.locator('.ini-dj-poner')).toBeVisible({ timeout: 15_000 });
+    const enLaNube = () => leerDeApp(page, 'ytdl_library').then((l) => l.filter((s) => s.nube).map((s) => Number(s.videoId.slice(-3))));
+    const borrar = async () => {
+        await irA(page, 'playlistsView');
+        await page.locator('.playlist-card', { hasText: 'De YouTube' }).click();
+        await menuDeLista(page, '#plActionDelete');
+    };
+    await borrar();
+    const aviso = page.locator('.deshacer');
+    await expect(aviso).toContainText('con 2 canciones de la nube');
+    await expect.poll(enLaNube).toEqual([0, 4, 7]);
+    expect((await leerDeApp(page, 'ytdl_library')).length).toBe(10);
+    await aviso.locator('.deshacer-boton').click();
+    await expect.poll(enLaNube).toEqual([0, 2, 3, 4, 7]);
+    await expect(page.locator('.playlist-card', { hasText: 'De YouTube' })).toBeVisible();
+
+    // Y las que ya estaban sueltas de antes se quitan desde la barra de la nube
+    await borrar();
+    await expect.poll(enLaNube).toEqual([0, 4, 7]);
+    await irA(page, 'libraryView');
+    const sueltas = page.locator('#nubeSueltas');
+    await expect(sueltas).toContainText('1 no está en ninguna playlist');
+    await sueltas.getByRole('button').click();
+    await expect.poll(enLaNube).toEqual([0, 4]);
+    await expect(sueltas).toHaveCount(0);
+});
+
+test('214 · la que se va con su lista en otro dispositivo se queda donde está descargada, y vuelve a la cuenta', async ({ page, request }) => {
+    const email = `con-su-lista-${Date.now()}@e2e.test`;
+    await conMusica(page);
+    const { id: userId } = usuarioDePrueba(email);
+    await iniciarSesionDePrueba(page, email);
+    const vivas = async () => (await cuentaDe(request, email)).biblioteca.filter((c) => !c.deleted).length;
+    await expect.poll(vivas, { timeout: 20_000 }).toBe(12);
+    await expect.poll(() => leerDeApp(page, 'sync_cuenta'), { timeout: 20_000 }).toBe(String(userId));
+    const borrar = (videoId, soloNube) => request.post('/api/sync', { headers: { Authorization: `Bearer ${tokenDe(userId)}` }, data: {
+        dispositivo: 'otro-dispositivo-1', cambios: [{ tipo: 'cancion', accion: 'borrar', datos: { videoId, soloNube } }],
+    } });
+    expect((await borrar('djprueba001', true)).ok()).toBe(true);
+    expect((await borrar('djprueba002', false)).ok()).toBe(true);
+    await page.reload();
+    await expect.poll(async () => (await leerDeApp(page, 'ytdl_library')).length, { timeout: 20_000 }).toBe(11);
+    expect((await leerDeApp(page, 'ytdl_library')).some((s) => s.videoId === 'djprueba001' && !s.nube)).toBe(true);
+    await expect.poll(vivas, { timeout: 20_000 }).toBe(11);
+});
+
 test('215 · la píldora recogida mide lo mismo que el engranaje y va a su altura en cada pantalla, sin tapar el título', async ({ page }) => {
     await page.route('**/api/progress/**', () => { });
     await conNube(page, 'lentolento5');

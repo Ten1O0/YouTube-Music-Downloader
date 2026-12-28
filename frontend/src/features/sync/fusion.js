@@ -81,8 +81,12 @@ export function cancionEnLaNube(remota) {
 
 const igualesEnCuenta = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Qué cambios de canciones hay entre dos bibliotecas. Solo las que pueden viajar. */
-export function diferenciasBiblioteca(antes, despues) {
+/**
+ * Qué cambios de canciones hay entre dos bibliotecas. Solo las que pueden viajar.
+ * `soloNube`: lo que se quita se va con su lista (plan 42), y donde esté
+ * descargado se queda.
+ */
+export function diferenciasBiblioteca(antes, despues, { soloNube = false } = {}) {
     const indice = (lib) => new Map((lib ?? []).map(cancionACuenta).filter(Boolean).map((c) => [c.videoId, c]));
     const a = indice(antes);
     const d = indice(despues);
@@ -91,7 +95,7 @@ export function diferenciasBiblioteca(antes, despues) {
         if (!a.has(id) || !igualesEnCuenta(a.get(id), c)) cambios.push({ tipo: 'cancion', accion: 'poner', datos: c });
     }
     for (const id of a.keys()) {
-        if (!d.has(id)) cambios.push({ tipo: 'cancion', accion: 'borrar', datos: { videoId: id } });
+        if (!d.has(id)) cambios.push({ tipo: 'cancion', accion: 'borrar', datos: { videoId: id, ...(soloNube ? { soloNube } : {}) } });
     }
     return cambios;
 }
@@ -144,12 +148,15 @@ function materializarLista(remota, porId, local) {
  * @param {{ biblioteca: object[], listas: object[] }} remotos  ya validados
  * @param {{ pendientes?: Set<string> }} o  claves ('cancion:<id>', 'lista:<id>')
  *   con un cambio local aún sin enviar: lo local manda sobre lo que llega
- * @returns {{ biblioteca, listas, borradas: object[] }}  borradas: canciones
- *   locales que la cuenta ha borrado (para liberar su audio)
+ * @returns {{ biblioteca, listas, borradas: object[], devueltas: object[] }}
+ *   borradas: canciones locales que la cuenta ha borrado (para liberar su audio).
+ *   devueltas: las que otro dispositivo quitó con su lista y aquí están
+ *   descargadas (plan 42): se quedan y vuelven a la cuenta
  */
 export function aplicarRemotos(local, remotos, { pendientes = new Set() } = {}) {
     let biblioteca = [...(local.biblioteca ?? [])];
     const borradas = [];
+    const devueltas = [];
     const identificadas = new Map(); // src de una descargada sin id → el id que trae la cuenta
 
     for (const r of remotos.biblioteca ?? []) {
@@ -166,7 +173,8 @@ export function aplicarRemotos(local, remotos, { pendientes = new Set() } = {}) 
             }
         }
         if (r.deleted) {
-            if (i >= 0) borradas.push(...biblioteca.splice(i, 1));
+            if (i >= 0 && r.soloNube && !esNube(biblioteca[i])) devueltas.push(biblioteca[i]);
+            else if (i >= 0) borradas.push(...biblioteca.splice(i, 1));
         } else if (i >= 0) {
             biblioteca[i] = { ...biblioteca[i], ...Object.fromEntries(CAMPOS.map((k) => [k, r[k]])) };
         } else {
@@ -197,7 +205,7 @@ export function aplicarRemotos(local, remotos, { pendientes = new Set() } = {}) 
     // Las copias de las listas siguen a la biblioteca: artista, canción y lo demás al día
     listas = listasAlDia(listas, biblioteca).listas;
 
-    return { biblioteca, listas, borradas };
+    return { biblioteca, listas, borradas, devueltas };
 }
 
 /**

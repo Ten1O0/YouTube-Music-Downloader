@@ -131,6 +131,7 @@ async function aplicar(remotos, cuenta, primera) {
         if (remotos.ajustes) await aplicarAjustes(remotos.ajustes);
     });
 
+    conservadas = [...conservadas, ...resultado.devueltas];
     if (conservadas.length) {
         await apuntar(conservadas.map(cancionACuenta).filter(Boolean).map((datos) => ({ tipo: 'cancion', accion: 'poner', datos })));
     }

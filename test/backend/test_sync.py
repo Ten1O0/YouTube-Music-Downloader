@@ -422,7 +422,19 @@ def test_an_old_library_table_gets_the_cover_column(db, tmp_path):
     db.DB_PATH = str(vieja)
     db.init_db()
     con = sqlite3.connect(vieja)
-    assert con.execute("SELECT title, portada FROM library_items").fetchall() == [("Antes", "")]
+    assert con.execute("SELECT title, portada, solo_nube FROM library_items").fetchall() == [("Antes", "", 0)]
+
+
+def test_a_song_that_leaves_with_its_list_says_so_and_forgets_it_when_it_returns(authed_client):
+    """Plan 42: donde esté descargada no se borra; solo lo sabe si el borrado lo dice."""
+    vuelve = lambda: authed_client.get("/api/sync?desde=0").get_json()["biblioteca"][0]  # noqa: E731
+    for solo_nube, esperado in ((True, True), (False, None), ("si", None)):
+        assert enviar(authed_client, [c_poner()]).status_code == 200
+        assert "soloNube" not in vuelve()
+        datos = {"videoId": "dQw4w9WgXcQ", "soloNube": solo_nube}
+        assert enviar(authed_client, [{"tipo": "cancion", "accion": "borrar", "datos": datos}]).status_code == 200
+        assert vuelve()["deleted"] is True
+        assert vuelve().get("soloNube") is esperado
 
 
 def test_a_song_cover_travels_only_if_it_is_a_generated_one(authed_client):

@@ -252,6 +252,8 @@ def init_db():
     _anadir_columna(cursor, 'playlists', 'portada', "TEXT NOT NULL DEFAULT ''")
     # La portada elegida de una canción en «Editar»: gen:0 … gen:7, o '' (la suya)
     _anadir_columna(cursor, 'library_items', 'portada', "TEXT NOT NULL DEFAULT ''")
+    # Borrada solo donde no estuviera descargada: se fue con su lista (plan 42)
+    _anadir_columna(cursor, 'library_items', 'solo_nube', 'INTEGER NOT NULL DEFAULT 0')
 
     conn.commit()
     arregladas = _miniaturas_a_enlace(conn)
@@ -681,14 +683,15 @@ def aplicar_cambios(user_id, cambios):
                            title = excluded.title, channel = excluded.channel, artist = excluded.artist,
                            track = excluded.track, extra = excluded.extra, editado = excluded.editado,
                            portada = COALESCE(?, library_items.portada),
-                           duration = excluded.duration, seq = excluded.seq, deleted = 0, deleted_at = NULL''',
+                           duration = excluded.duration, seq = excluded.seq, deleted = 0, deleted_at = NULL,
+                           solo_nube = 0''',
                     (user_id, d['video_id'], d['title'], d['channel'], d['artist'], d['track'], d['extra'],
                      int(d['editado']), portada, d['duration'], d['added_at'], seq, portada))
             elif tipo == 'cancion':
                 conn.execute(
-                    '''UPDATE library_items SET deleted = 1, deleted_at = ?, seq = ?
+                    '''UPDATE library_items SET deleted = 1, deleted_at = ?, seq = ?, solo_nube = ?
                        WHERE user_id = ? AND video_id = ? AND deleted = 0''',
-                    (ahora, seq, user_id, d['video_id']))
+                    (ahora, seq, int(d.get('solo_nube', False)), user_id, d['video_id']))
             elif tipo == 'lista' and accion == 'poner':
                 conn.execute(
                     '''INSERT INTO playlists (user_id, id, name, description, songs, portada, created_at, seq, deleted, deleted_at)
@@ -731,6 +734,7 @@ def _cancion_de_fila(fila):
         'editado': bool(fila['editado']), 'portada': fila['portada'],
         'duration': fila['duration'], 'addedAt': fila['added_at'],
         'seq': fila['seq'], 'deleted': bool(fila['deleted']),
+        **({'soloNube': True} if fila['deleted'] and fila['solo_nube'] else {}),
     }
 
 

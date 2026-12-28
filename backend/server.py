@@ -3062,7 +3062,8 @@ def validar_cambios_sync(cambios):
         if tipo == 'cancion' and accion == 'poner':
             datos = validar_cancion_sync(datos)
         elif tipo == 'cancion' and accion == 'borrar':
-            datos = {'video_id': _video_id(_objeto(datos, 'datos').get('videoId'))}
+            datos = _objeto(datos, 'datos')
+            datos = {'video_id': _video_id(datos.get('videoId')), 'solo_nube': datos.get('soloNube') is True}
         elif tipo == 'lista' and accion == 'poner':
             datos = validar_lista_sync(datos)
         elif tipo == 'lista' and accion == 'borrar':

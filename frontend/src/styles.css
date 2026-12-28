@@ -5892,6 +5892,26 @@ html.is-native .android-app-btn-el {
     cursor: pointer;
 }
 
+/* Las que se quedaron sin lista (plan 42): una línea, para quitarlas de una vez */
+.nube-sueltas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin: -0.5rem 0 1rem;
+    padding: 0 14px;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.nube-sueltas button {
+    min-height: 40px;
+    color: var(--accent-gold);
+    font-weight: 600;
+    cursor: pointer;
+}
+
 /* Soltar ficheros sobre la Biblioteca para importarlos (plan 20, en el ordenador) */
 #libraryView {
     position: relative;
