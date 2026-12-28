@@ -13,6 +13,8 @@ import { StorageModule } from '../../core/storage.js';
 const CLAVE = 'salida_movil';
 /** wifi: donde no se pagan los datos. siempre: también con datos móviles. no: como en la web. */
 export const MODOS_SALIDA = ['wifi', 'siempre', 'no'];
+/** De fábrica, siempre: es la salida que YouTube no bloquea. Quien ya eligió otra la conserva. */
+const DE_FABRICA = 'siempre';
 const ESPERA_MS = 6000;
 const CERRAR_TRAS_MS = 45_000;
 
@@ -37,11 +39,11 @@ export async function salidaEncendida() {
 
 export async function modoDeSalida() {
     const m = await StorageModule.get(CLAVE).catch(() => null);
-    return MODOS_SALIDA.includes(m) ? m : 'wifi';
+    return MODOS_SALIDA.includes(m) ? m : DE_FABRICA;
 }
 
 export async function cambiarModoDeSalida(modo) {
-    await StorageModule.set(CLAVE, MODOS_SALIDA.includes(modo) ? modo : 'wifi');
+    await StorageModule.set(CLAVE, MODOS_SALIDA.includes(modo) ? modo : DE_FABRICA);
     if (abierta && modo !== 'siempre') cerrar();
 }
 

@@ -62,7 +62,7 @@ export const TEXTOS = {
             ]],
             ['Servicios de otros', [
                 'Google, para iniciar sesión, si decides hacerlo.',
-                'YouTube: las canciones salen de YouTube a través de nuestro servidor. En la app de Android, tus descargas pueden salir a YouTube por la conexión de tu móvil; se elige en Ajustes. Las miniaturas se cargan desde los servidores de YouTube, y la vista previa de una canción usa su reproductor, así que YouTube recibe tu IP y puede usar sus propias cookies. Se aplica su política de privacidad.',
+                'YouTube: las canciones salen de YouTube a través de nuestro servidor. En la app de Android, tus descargas salen a YouTube por la conexión de tu móvil, también con datos, salvo que lo cambies en Ajustes. Las miniaturas se cargan desde los servidores de YouTube, y la vista previa de una canción usa su reproductor, así que YouTube recibe tu IP y puede usar sus propias cookies. Se aplica su política de privacidad.',
                 'LRCLIB, para las letras: al abrirlas, tu dispositivo le pregunta por el artista y el título de la canción.',
                 'Apple Music, para escuchar un trozo de una canción antes de descargarla: tu dispositivo le pregunta por el artista y el título, y el trozo suena desde sus servidores, así que Apple recibe tu IP.',
                 'Si pulsas el enlace para invitarme a un café, sales a Buy Me a Coffee, con su propia política.',
@@ -117,7 +117,7 @@ export const TEXTOS = {
             ]],
             ['Other services', [
                 'Google, to sign in, if you choose to.',
-                'YouTube: songs come from YouTube through our server. In the Android app, your downloads may reach YouTube through your phone’s connection; you can change this in Settings. Thumbnails load from YouTube servers, and a song preview uses its player, so YouTube receives your IP address and may use its own cookies. Its privacy policy applies.',
+                'YouTube: songs come from YouTube through our server. In the Android app, your downloads reach YouTube through your phone’s connection, mobile data included, unless you change this in Settings. Thumbnails load from YouTube servers, and a song preview uses its player, so YouTube receives your IP address and may use its own cookies. Its privacy policy applies.',
                 'LRCLIB, for lyrics: when you open them, your device asks it for the song artist and title.',
                 'Apple Music, to hear a sample of a song before downloading it: your device asks it for the artist and title, and the sample plays from its servers, so Apple receives your IP address.',
                 'If you tap the link to buy me a coffee, you go to Buy Me a Coffee, which has its own policy.',

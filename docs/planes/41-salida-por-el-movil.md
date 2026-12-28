@@ -14,7 +14,8 @@ puede hacerlo y sigue con VPS → casa.
 3. El enlace se cierra solo 45 segundos después de la última descarga. Si falla, se usa la
    salida de siempre.
 
-En Ajustes → Descargas se elige: solo con Wi-Fi (de fábrica), también con datos, o nunca.
+En Ajustes → Descargas se elige: siempre (de fábrica desde la 2.9.1, a petición del usuario; también con
+datos móviles), solo con Wi-Fi o nunca. Quien ya había elegido conserva lo suyo.
 
 ## Seguridad
 
