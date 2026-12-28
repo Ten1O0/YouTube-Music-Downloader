@@ -24,6 +24,7 @@ import { confirmar } from '../../ui/confirm.js';
 import { FavoritesModule } from '../favorites/store.js';
 import { LibraryModule } from '../library/library.js';
 import { getPlaylists } from '../playlists/store.js';
+import { pintarPeso } from './espacio.js';
 import { cupo } from './limite.js';
 import { suenaDesdeLaNube } from './modelo.js';
 import { guardarDesdeLaNube } from './puente.js';
@@ -164,12 +165,13 @@ export async function pintarEnAjustes() {
             <span class="ajuste-nombre" id="ajustesRecuento">${textoRecuento(r)}</span>
             <span class="ajuste-ayuda">${textoTuyo('tuyasAyuda')}</span>
             <span class="ajuste-ayuda" id="ajustesLimite">${textoTuyo('limiteAjustes', { quedan, n: tope })}</span>
-            ${n ? html`<div class="datos-botones"><button id="ajustesFaltanBtn" type="button" class="pl-action-btn primary">${n === 1 ? i18n.t('pl_download_missing_one') : i18n.t('pl_download_missing', { n })}</button></div>` : ''}
+            ${n ? html`<div class="datos-botones"><button id="ajustesFaltanBtn" type="button" class="pl-action-btn primary">${n === 1 ? i18n.t('pl_download_missing_one') : i18n.t('pl_download_missing', { n })} <span class="nube-peso"></span></button></div><span class="ajuste-ayuda nube-espacio" hidden></span>` : ''}
             <details class="ajustes-historial" id="ajustesPorQue">
                 <summary>${textoTuyo('porQue')}</summary>
                 <p class="ajuste-ayuda">${textoTuyo('tuyaTexto')}</p>
             </details>
         </section>`;
+    if (n) pintarPeso({ peso: caja.querySelector('.nube-peso'), linea: caja.querySelector('.nube-espacio') }, faltan);
     caja.hidden = false;
 }
 

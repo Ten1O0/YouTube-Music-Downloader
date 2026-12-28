@@ -241,7 +241,7 @@
                 <button id="downloadSelectedBtn" class="download-btn download-selected-btn" type="button">
                     <span class="btn-text"><span data-i18n="download_selected_prefix">Descargar seleccionadas
                             (</span><span id="selectedCount">0</span><span
-                            data-i18n="download_selected_suffix">)</span></span>
+                            data-i18n="download_selected_suffix">)</span> <span id="selectedPeso" class="nube-peso"></span></span>
                     <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="7,10 12,15 17,10" />
@@ -396,7 +396,10 @@
         <!-- Canciones de la cuenta que no están en este dispositivo (plan 13) -->
         <div id="libraryCloudBar" class="nube-barra" hidden>
             <span class="material-symbols-outlined" aria-hidden="true">cloud</span>
-            <button id="libraryCloudBtn" type="button" class="nube-boton">Descargar las que faltan</button>
+            <button id="libraryCloudBtn" type="button" class="nube-boton">
+                <span id="libraryCloudTexto">Descargar las que faltan</span> <span id="libraryCloudPeso" class="nube-peso"></span>
+                <span id="libraryCloudEspacio" class="nube-espacio" hidden></span>
+            </button>
         </div>
         <div class="segmentado" id="libraryModo" role="tablist">
             <button type="button" role="tab" data-modo="canciones" aria-selected="true" data-i18n="lib_mode_songs">Canciones</button>
@@ -885,7 +888,9 @@
                 <button id="plDescargarFaltan" type="button" class="lista-faltan" hidden>
                     <span class="material-symbols-outlined" aria-hidden="true">download</span>
                     <span id="plDescargarFaltanTexto"></span>
+                    <span id="plDescargarFaltanPeso" class="nube-peso"></span>
                 </button>
+                <p id="plEspacio" class="nube-espacio" hidden></p>
             </div>
         </header>
 

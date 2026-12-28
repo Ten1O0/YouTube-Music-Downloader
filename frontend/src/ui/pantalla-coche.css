@@ -275,6 +275,8 @@
 :root[data-coche] #artistDetailView > .library-list { margin-top: 0 !important; }
 :root[data-coche] #artistDetailView .pl-action-btn { min-width: var(--c); height: var(--c); padding: 0 18px; border-radius: var(--radius-full); font-size: 0.98rem; }
 :root[data-coche] #artistDetailView .pl-action-btn svg { width: 22px; height: 22px; }
+/* Conduciendo no se rebusca: se toca y suena entera */
+:root[data-coche] .fila-escuchar { display: none; }
 :root[data-coche] .nube-boton { width: 100%; min-height: var(--c); font-size: 1rem; }
 
 /* ── Playlists: sus portadas, como siempre ── */
@@ -343,6 +345,23 @@
     gap: 6px;
     margin: 0 0 14px calc(var(--c) + var(--portada) + 16px);
 }
+
+/* Lo que falta por descargar, en la fila de los botones: debajo del nombre lo tapaba el de reproducir */
+:root[data-coche] .lista-en-la-nube { display: none; }
+:root[data-coche] .lista-textos { position: relative; min-height: var(--portada); }
+:root[data-coche] .lista-faltan:not([hidden]) {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--c) * 3 + 24px);
+    z-index: 2;
+    height: var(--c);
+    margin: 0;
+    padding: 0 16px;
+    font-size: 1rem;
+}
+:root[data-coche] #plDescargarFaltanTexto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root[data-coche] .lista-faltan .material-symbols-outlined { font-size: 26px; }
+@media (max-width: 780px) { :root[data-coche] .lista-faltan:not([hidden]) { display: none; } }
 
 :root[data-coche] .lista-play { width: calc(var(--c) + 4px); height: calc(var(--c) + 4px); }
 :root[data-coche] .lista-play svg { width: 30px; height: 30px; }
@@ -566,3 +585,31 @@
     :root[data-coche] .full-player-title { font-size: 1.35rem !important; -webkit-line-clamp: 1; line-clamp: 1; }
     :root[data-coche] .full-player-footer { margin-top: 0; }
 }
+
+/* La nube, su dibujo y no su nombre: con el tamaño de los botones del coche tapaba el autor */
+:root[data-coche] .library-item-btn.nube-guardar {
+    display: block;
+    flex: none;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    margin: -10px 4px -10px -6px;
+    padding: 10px 6px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0;
+}
+
+:root[data-coche] .library-item-btn.nube-guardar::before {
+    content: '';
+    display: block;
+    width: 22px;
+    height: 22px;
+    background-color: currentColor;
+    -webkit-mask: var(--nube-svg) center / contain no-repeat;
+    mask: var(--nube-svg) center / contain no-repeat;
+}
+
+:root[data-coche] .library-item[data-bajando] .nube-guardar::before { background: linear-gradient(to top, #FBF3E2 var(--llena), rgba(224, 206, 173, 0.3) 0); }

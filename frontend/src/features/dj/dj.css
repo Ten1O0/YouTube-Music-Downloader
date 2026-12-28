@@ -226,6 +226,8 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
 }
 
 .dj-bajar svg { flex: none; width: 23px; height: 23px; color: var(--accent-gold); }
+.dj-bajar-peso { font-weight: 500; font-size: 0.85em; opacity: 0.7; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dj-bajar-peso:empty { display: none; }
 .dj-bajar:not([data-estado="tuya"]) .dj-ico-tuya,
 .dj-bajar[data-estado="tuya"] .dj-ico-bajar { display: none; }
 

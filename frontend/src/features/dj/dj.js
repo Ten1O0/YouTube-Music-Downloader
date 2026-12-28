@@ -11,10 +11,12 @@
 
 import { caratulaDe } from '../../core/portada-generada.js';
 import { html, seguro } from '../../core/html.js';
+import { pesoDeCancion, textoPeso } from '../../core/peso.js';
 import { nombreDe } from '../../core/titles.js';
 import { i18n } from '../../i18n/language-manager.js';
 import { NavigationModule } from '../../ui/navigation.js';
 import { avisar } from '../../ui/toast.js';
+import { selectedAudioFormat } from '../download/download.js';
 import { FavoritesModule } from '../favorites/store.js';
 import { suenaDesdeLaNube } from '../nube/modelo.js';
 import { guardarDesdeLaNube } from '../nube/puente.js';
@@ -82,7 +84,7 @@ function montar() {
                     <button type="button" class="dj-icono dj-mando" data-dj="siguiente">${SVG.luego}</button>
                     <button type="button" class="dj-otro" data-dj="otro"><span class="material-symbols-outlined" aria-hidden="true">shuffle</span><span class="dj-otro-texto"></span></button>
                 </div>
-                <button type="button" class="dj-bajar" data-dj="guardar">${SVG.guardar}<span class="dj-bajar-texto"></span></button>
+                <button type="button" class="dj-bajar" data-dj="guardar">${SVG.guardar}<span class="dj-bajar-texto"></span><span class="dj-bajar-peso"></span></button>
             </div>
         </div>
         <footer class="dj-pie">
@@ -183,6 +185,7 @@ function pintarGuardar(song, aviso) {
     boton.dataset.estado = estado;
     boton.disabled = estado !== 'falta';
     boton.toggleAttribute('data-aviso', aviso && estado === 'falta');
+    $('.dj-bajar-peso').textContent = estado === 'falta' ? textoPeso(pesoDeCancion(song, selectedAudioFormat())) : '';
     $('.dj-bajar-texto').textContent = textoDj({ falta: 'guardar', bajando: 'guardando', tuya: 'yaTuya' }[estado]);
 }
 

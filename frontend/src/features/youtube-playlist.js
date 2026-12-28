@@ -4,7 +4,8 @@
 
 import { html, seguro } from '../core/html.js';
 import { apiBase, isNative } from '../config/env.js';
-import { downloadFromUrl, urlInput } from './download/download.js';
+import { pesoDeVarias, textoPeso } from '../core/peso.js';
+import { downloadFromUrl, selectedAudioFormat, urlInput } from './download/download.js';
 import { descargarLote } from './download/lotes.js';
 import { FavoritesModule } from './favorites/store.js';
 import { precargarVistaPrevia, togglePreview } from './preview.js';
@@ -214,7 +215,10 @@ async function renderPlaylistSelector(videos) {
 }
 
 function updateSelectedCount() {
-    const count = selector?.seleccionadas().length ?? 0;
+    const elegidas = selector?.seleccionadas() ?? [];
+    const count = elegidas.length;
+    document.getElementById('selectedPeso').textContent = textoPeso(pesoDeVarias(
+        elegidas.map((clave) => currentPlaylistVideos[Number(clave)]), selectedAudioFormat()));
     selectedCount.textContent = count;
     downloadSelectedBtn.disabled = count === 0;
     const zipBtn = document.getElementById('downloadZipBtn');

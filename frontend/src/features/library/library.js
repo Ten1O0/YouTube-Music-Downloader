@@ -15,7 +15,7 @@ import { anotarBiblioteca } from '../sync/diario.js';
 import { descargadasPrimero, esNube, listasAlDia } from '../sync/fusion.js';
 import { esVideoId } from '../sync/validar.js';
 import { avisar } from '../../ui/toast.js';
-import { downloadFromUrl } from '../download/download.js';
+import { downloadFromUrl, selectedAudioFormat } from '../download/download.js';
 import { FavoritesModule } from '../favorites/store.js';
 import { guardarDesdeLaNube } from '../nube/puente.js';
 import { PlayerModule } from '../player/player.js';
@@ -24,6 +24,8 @@ import { contarCanciones, i18n } from '../../i18n/language-manager.js';
 import { anclarScroll, animateListChange, collapseAndRemove, measure } from '../../ui/motion/list.js';
 import { showStatus } from '../../ui/status.js';
 import { caratulaDe } from '../../core/portada-generada.js';
+import { pesoDeCancion, textoPeso } from '../../core/peso.js';
+import { botonDeEscucha, escucharFila } from '../preview.js';
 
 /**
  * Unifies the rendering of a song item across Library, Playlist and Search views.
@@ -115,10 +117,10 @@ export function renderLibraryItem(song, index, options = {}) {
                 </div>
             </div>
             <div class="library-item-content">
-                <img class="library-item-thumb" src="${caratulaDe(song)}" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.src='favicon.png'">
+                <img class="library-item-thumb" src="${caratulaDe(song)}" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.src='favicon.png'">${esNube(song) ? botonDeEscucha(song) : ''}
                 <div class="library-item-info">
                     <div class="library-item-title">${nombreDe(song).titulo}${nombreDe(song).extra ? html` <span class="library-item-extra">${nombreDe(song).extra}</span>` : ''}</div>
-                    <div class="library-item-meta">${esNube(song) ? html`<button type="button" class="library-item-btn nube-guardar" title="${i18n.t('radio_save')}">${i18n.t('cloud_badge')}</button>` : ''}${nombreDe(song).artista || 'Desconocido'}</div>
+                    <div class="library-item-meta">${esNube(song) ? html`<button type="button" class="library-item-btn nube-guardar" title="${i18n.t('radio_save')}">${i18n.t('cloud_badge')}</button><span class="nube-artista">${nombreDe(song).artista || 'Desconocido'}</span><span class="nube-peso">${textoPeso(pesoDeCancion(song, selectedAudioFormat()))}</span>` : nombreDe(song).artista || 'Desconocido'}</div>
                 </div>
                 <div class="library-item-actions">
                     ${actionsHtml}
@@ -380,6 +382,8 @@ export const LibraryModule = (() => {
                 PlaylistModule.showAddToPlaylist(song);
             } else if (boton.classList.contains('lib-fav-btn')) {
                 await FavoritesModule.toggleFavorite(song, boton);
+            } else if (boton.classList.contains('fila-escuchar')) {
+                escucharFila(song, boton);
             } else if (boton.classList.contains('nube-guardar')) {
                 // La marca «Desde la nube» la guarda, sin reproducirla (plan 29)
                 await guardarDesdeLaNube(song);

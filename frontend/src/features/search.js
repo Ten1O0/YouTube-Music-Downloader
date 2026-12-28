@@ -7,10 +7,11 @@ import { estadoVacio } from '../ui/empty-states.js';
 import { html } from '../core/html.js';
 import { apiBase } from '../config/env.js';
 import { extractVideoId, formatDuration } from '../core/utils.js';
-import { downloadFromUrl, urlInput } from './download/download.js';
+import { downloadFromUrl, selectedAudioFormat, urlInput } from './download/download.js';
 import { FavoritesModule } from './favorites/store.js';
 import { precargarVistaPrevia, stopPreview, togglePreview } from './preview.js';
 import { i18n } from '../i18n/language-manager.js';
+import { pesoDeCancion, textoPeso } from '../core/peso.js';
 import { mensajeDelServidor } from './download/progress.js';
 import { hideProgress, setLoading, showProgress, showStatus, updateProgress } from '../ui/status.js';
 
@@ -126,7 +127,7 @@ function showNextPage() {
                 <div class="result-title">${video.title}</div>
                 <div class="result-meta">
                     <span class="result-channel">${video.channel}</span>
-                    ${video.duration ? html`<span class="result-duration">${formatDuration(video.duration)}</span>` : ''}
+                    ${video.duration ? html`<span class="result-duration">${formatDuration(video.duration)}</span><span class="nube-peso">${textoPeso(pesoDeCancion(video, selectedAudioFormat()))}</span>` : ''}
                 </div>
             </div>
         `;

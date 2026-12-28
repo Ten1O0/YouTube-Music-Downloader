@@ -15,6 +15,7 @@ export const TEXTOS_ESCUCHAR = {
         soloWifi: 'Con datos móviles no se escucha desde la nube: puedes cambiarlo en Ajustes',
         desdeLaNube: 'Desde la nube',
         guardar: 'Guardar',
+        sinPrevia: 'Esta no se puede escuchar antes. Tócala para oírla entera',
         enLaNube: { one: '1 canción suena desde la nube', other: '{n} canciones suenan desde la nube' },
     },
     en: {
@@ -23,6 +24,7 @@ export const TEXTOS_ESCUCHAR = {
         soloWifi: "On mobile data, songs don't play from the cloud: you can change this in Settings",
         desdeLaNube: 'From the cloud',
         guardar: 'Save',
+        sinPrevia: 'This one has no preview. Tap it to hear it all',
         enLaNube: { one: '1 song plays from the cloud', other: '{n} songs play from the cloud' },
     },
     fr: {
@@ -31,6 +33,7 @@ export const TEXTOS_ESCUCHAR = {
         soloWifi: 'Avec les données mobiles, rien ne se lit depuis le cloud : tu peux le changer dans Réglages',
         desdeLaNube: 'Depuis le cloud',
         guardar: 'Enregistrer',
+        sinPrevia: "Pas d'extrait pour ce titre. Touche-le pour l'écouter en entier",
         enLaNube: { one: '1 titre se lit depuis le cloud', other: '{n} titres se lisent depuis le cloud' },
     },
     de: {
@@ -39,6 +42,7 @@ export const TEXTOS_ESCUCHAR = {
         soloWifi: 'Mit mobilen Daten wird nichts aus der Cloud abgespielt: Du kannst das in den Einstellungen ändern',
         desdeLaNube: 'Aus der Cloud',
         guardar: 'Speichern',
+        sinPrevia: 'Dieser Titel hat keine Hörprobe. Tippe ihn an, um ihn ganz zu hören',
         enLaNube: { one: '1 Titel wird aus der Cloud abgespielt', other: '{n} Titel werden aus der Cloud abgespielt' },
     },
     pt: {
@@ -47,6 +51,7 @@ export const TEXTOS_ESCUCHAR = {
         soloWifi: 'Com dados móveis não se ouve a partir da nuvem: podes mudar isto nas Definições',
         desdeLaNube: 'Da nuvem',
         guardar: 'Guardar',
+        sinPrevia: 'Esta não tem pré-escuta. Toca nela para a ouvires inteira',
         enLaNube: { one: '1 música toca a partir da nuvem', other: '{n} músicas tocam a partir da nuvem' },
     },
     zh: {
@@ -55,6 +60,7 @@ export const TEXTOS_ESCUCHAR = {
         soloWifi: '使用移动数据时不会从云端播放：可在“设置”中更改',
         desdeLaNube: '来自云端',
         guardar: '保存',
+        sinPrevia: '这首歌无法试听，点按可播放完整歌曲',
         enLaNube: { one: '1 首歌曲从云端播放', other: '{n} 首歌曲从云端播放' },
     },
 };

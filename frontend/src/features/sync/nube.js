@@ -90,7 +90,9 @@ function prepararLote(ms) {
     return espera;
 }
 
-async function descargarLasQueFaltan(boton) {
+const ponerTexto = (texto) => { document.getElementById('libraryCloudTexto').textContent = texto; };
+
+async function descargarLasQueFaltan() {
     // Pulsarlo con un lote en marcha lo para
     if (lotesEnMarcha.size) {
         await Promise.all([...lotesEnMarcha].map((id) => cancelarLote(id)));
@@ -98,25 +100,28 @@ async function descargarLasQueFaltan(boton) {
     }
     const faltan = (await LibraryModule.getLibrary()).filter(esNube);
     if (!faltan.length) return;
-    boton.textContent = i18n.t('cloud_downloading', { i: 0, n: faltan.length });
+    ponerTexto(i18n.t('cloud_downloading', { i: 0, n: faltan.length }));
     await descargarVarias(faltan, {
         inmediato: true,
-        alProgreso: (e) => { boton.textContent = i18n.t('cloud_downloading', { i: e.hechas, n: e.total }); },
+        alProgreso: (e) => ponerTexto(i18n.t('cloud_downloading', { i: e.hechas, n: e.total })),
     });
 }
 
 /** La barra de arriba de la biblioteca: solo si hay canciones en la nube. */
 export async function pintarBarra() {
     const barra = document.getElementById('libraryCloudBar');
-    const boton = document.getElementById('libraryCloudBtn');
-    if (!barra || !boton) return;
-    const n = (await LibraryModule.getLibrary()).filter(esNube).length;
+    if (!barra) return;
+    const faltan = (await LibraryModule.getLibrary()).filter(esNube);
+    const n = faltan.length;
     barra.hidden = n === 0 && !lotesEnMarcha.size;
-    if (!lotesEnMarcha.size) boton.textContent = i18n.t('cloud_download_all', { n });
+    if (!lotesEnMarcha.size) ponerTexto(i18n.t('cloud_download_all', { n }));
+    // Lo que ocuparán las que quedan y si caben (plan 38). Aparte: solo hace falta con canciones en la nube
+    if (n) import('../nube/espacio.js').then(({ pintarPeso }) => pintarPeso({
+        peso: document.getElementById('libraryCloudPeso'), linea: document.getElementById('libraryCloudEspacio'),
+    }, faltan)).catch(() => {});
 }
 
 export function initNube() {
-    const boton = document.getElementById('libraryCloudBtn');
-    boton?.addEventListener('click', () => descargarLasQueFaltan(boton));
+    document.getElementById('libraryCloudBtn')?.addEventListener('click', descargarLasQueFaltan);
     document.addEventListener('biblioteca-pintada', () => { pintarBarra(); });
 }

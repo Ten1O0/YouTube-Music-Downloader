@@ -6171,6 +6171,8 @@ html.is-native .android-app-btn-el {
 }
 
 /* «Desde la nube» en una fila (plan 29, T7): la marca es el botón de guardarla */
+:root { --nube-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.99 5.99 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z'/%3E%3C/svg%3E"); }
+
 .library-item-btn.nube-guardar {
     display: inline;
     width: auto;
@@ -6202,9 +6204,78 @@ html.is-native .android-app-btn-el {
         width: 17px;
         height: 17px;
         background-color: currentColor;
-        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.99 5.99 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z'/%3E%3C/svg%3E") center / contain no-repeat;
+        /* Con prefijo: los móviles con el navegador interno anterior al 120 pintaban un cuadrado */
+        -webkit-mask: var(--nube-svg) center / contain no-repeat;
+        mask: var(--nube-svg) center / contain no-repeat;
     }
 }
+
+/* Lo que ocupará (plan 38): se ve si se busca, sin llamar la atención */
+.library-item-nube .library-item-meta {
+    display: flex;
+    align-items: center;
+}
+
+.nube-artista {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nube-peso {
+    flex-shrink: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    opacity: 0.65;
+}
+
+.nube-artista + .nube-peso { opacity: 0.85; }
+.nube-artista + .nube-peso::before { content: '·'; margin: 0 0.35em; }
+.result-meta .nube-peso { opacity: 0.8; }
+
+/* En el móvil, debajo de los botones: al lado del autor le quitaba la mitad del sitio */
+@media (max-width: 767px) {
+    .library-item-nube .nube-peso {
+        position: absolute;
+        right: 1rem;
+        bottom: 4px;
+        font-size: 0.62rem;
+        line-height: 1;
+        opacity: 1;
+        pointer-events: none;
+    }
+
+    .library-item-nube .nube-peso::before { content: none; }
+}
+
+.nube-espacio {
+    display: block;
+    margin: 0.2rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+.nube-espacio[hidden] { display: none; }
+.nube-espacio.no-cabe { color: var(--accent-error); }
+
+/* Escuchar un trozo (plan 38): encima de la carátula, para no quitarle sitio al título */
+.library-item-btn.fila-escuchar {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    translate: 0 -50%;
+    color: var(--text-primary);
+    background: rgba(8, 11, 8, 0.45);
+}
+
+.fila-escuchar svg { width: 18px; height: 18px; }
+.fila-escuchar .pause-icon { display: none; }
+.fila-escuchar.playing { color: var(--accent-gold); }
+.fila-escuchar.playing .music-icon { display: none; }
+.fila-escuchar.playing .pause-icon { display: block; }
 
 .nube-barra {
     display: flex;

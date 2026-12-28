@@ -5641,6 +5641,48 @@ test('191 · «Playlists para ti»: se abre una de YouTube, se escucha y se aña
     await expect(page.locator('.aviso-flotante').filter({ hasText: '15 canciones' })).toContainText('cuenta de Google', { timeout: 10_000 });
 });
 
+test('204 · lo que ocuparán las de la nube, y escuchar un trozo sin bajar nada: si YouTube no deja, se dice', async ({ page }) => {
+    // Un YouTube falso: deja escuchar todas menos una, que da el error 150 (el dueño no quiere)
+    await page.route('https://www.youtube.com/iframe_api', (r) => r.fulfill({
+        contentType: 'text/javascript',
+        body: `window.YT = { Player: class {
+                constructor(id, o) { this.o = o; setTimeout(() => o.events.onReady({ target: this }), 20); }
+                loadVideoById(v) { const e = this.o.events; window.__pedido = v; setTimeout(() => (v === window.__prohibido ? e.onError({ data: 150 }) : e.onStateChange({ data: 1 })), 60); }
+                unMute() {} setVolume() {} playVideo() {} stopVideo() { window.__parado = true; }
+            } };
+            window.onYouTubeIframeAPIReady();`,
+    }));
+    const descargas = [];
+    page.on('request', (r) => { if (/start-download|api\/lotes/.test(r.url())) descargas.push(r.url()); });
+    await conMusica(page);
+    await conOtraBiblioteca(page, (s, i) => (i < 3 ? { ...s, nube: true, src: `nube://${s.videoId}`, duration: 220 } : s));
+    await irA(page, 'libraryView');
+
+    // Cada fila de la nube, su tamaño; las tuyas no. Y el total, junto a «Descargar las que faltan»
+    const nube = page.locator('#libraryList .library-item-nube');
+    await expect(nube).toHaveCount(3);
+    await expect(nube.first().locator('.nube-peso')).toHaveText('~5 MB');
+    await expect(page.locator('#libraryList .library-item:not(.library-item-nube) :is(.nube-peso, .fila-escuchar)')).toHaveCount(0);
+    await expect(page.locator('#libraryCloudPeso')).toHaveText('~14 MB');
+
+    const boton = nube.first().locator('.fila-escuchar');
+    await boton.click();
+    await expect(boton).toHaveClass(/playing/);
+    await expect(page.locator('#playerBar')).toBeHidden();     // no es la canción entera
+    // Al salir de la biblioteca se calla
+    await irA(page, 'playlistsView');
+    await expect.poll(() => page.evaluate(() => window.__parado === true)).toBe(true);
+    await irA(page, 'libraryView');
+    await expect(boton).not.toHaveClass(/playing|cargando/);
+
+    const otro = nube.nth(1).locator('.fila-escuchar');
+    await page.evaluate((id) => { window.__prohibido = id; }, await otro.getAttribute('data-id'));
+    await otro.click();
+    await expect(page.locator('.aviso-flotante').filter({ hasText: 'no se puede escuchar antes' })).toBeVisible();
+    await expect(otro).not.toHaveClass(/playing|cargando/);
+    expect(descargas, 'escuchar un trozo no baja nada').toHaveLength(0);
+});
+
 test('177 · «Tus datos» desde la biblioteca abre su panel, y atrás vuelve a la biblioteca', async ({ page }) => {
     await abrirApp(page);
     await irA(page, 'libraryView');

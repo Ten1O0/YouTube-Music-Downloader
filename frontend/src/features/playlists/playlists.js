@@ -13,6 +13,7 @@ import { showStatus } from '../../ui/status.js';
 import { FavoritesModule } from '../favorites/store.js';
 import { LibraryModule, renderLibraryItem } from '../library/library.js';
 import { guardarDesdeLaNube } from '../nube/puente.js';
+import { escucharFila } from '../preview.js';
 import { PlayerModule } from '../player/player.js';
 import { esAutomatica } from './auto.js';
 import { cargarListasAutomaticas, guardarYRepintarLista, handlePlaylistDeletionUI, resolvePlaylistDetails, syncPlaylistDetailHeader, syncPlaylistPlayerStates } from './helpers.js';
@@ -244,6 +245,9 @@ export const PlaylistModule = (() => {
             } else if (corazon) {
                 e.stopPropagation();
                 FavoritesModule.toggleFavorite(song, corazon);
+            } else if (e.target.closest('.fila-escuchar')) {
+                e.stopPropagation();
+                escucharFila(song, e.target.closest('.fila-escuchar'));
             } else if (e.target.closest('.nube-guardar')) {
                 // La marca «Desde la nube» la guarda, sin reproducirla (plan 29)
                 e.stopPropagation();

@@ -32,6 +32,7 @@ Search for a song or paste a YouTube link, download it as M4A or MP3 and listen 
 - Single songs, Shorts or whole YouTube playlists (up to 100 songs per batch, three at a time, with a single notification at the end).
 - **M4A** by default: YouTube's own AAC track (~128 kbps), not re-encoded, so it's fast and loses no extra quality. **MP3** (VBR, ~190 kbps, converted with `ffmpeg`) for older players. Both keep the cover art and tags.
 - Listen before downloading: songs play through YouTube's embedded player, and when a video can't be embedded they're fetched quietly into a cache instead. Keeping a song you already previewed doesn't download it again.
+- Songs you haven't downloaded show roughly how much space they'll take, and the app warns you when they won't fit.
 - Import playlists from other services as a CSV (Exportify, TuneMyMusic, Soundiiz…) or as plain text, one song per line. The app finds each song on YouTube and you pick which ones to download.
 
 **Listen**

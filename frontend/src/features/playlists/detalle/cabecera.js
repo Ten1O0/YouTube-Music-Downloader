@@ -22,6 +22,7 @@ import { avisar } from '../../../ui/toast.js';
 import { portadaDeLista } from '../crear.js';
 import { caratulaElegida } from '../portada.js';
 import { cargarPortadas, portadaDeListaGenerada, varianteDe } from '../../../core/portada-generada.js';
+import { pintarPeso } from '../../nube/espacio.js';
 import { descargarCanciones, quePuedenBajarse } from './descargar.js';
 import * as vista from './vista.js';
 
@@ -87,8 +88,10 @@ function pintarFaltan(pl, refrescar) {
     const texto = $('plDescargarFaltanTexto');
     if (!boton || !texto) return;
     pintarEnLaNube(pl, boton);
-    const n = quePuedenBajarse(pl.songs).length;
+    const faltan = quePuedenBajarse(pl.songs);
+    const n = faltan.length;
     boton.hidden = n === 0;
+    pintarPeso({ peso: $('plDescargarFaltanPeso'), linea: $('plEspacio') }, faltan);
     boton.disabled = bajando?.id === pl.id;
     texto.textContent = bajando?.id === pl.id ? bajando.texto
         : n === 1 ? i18n.t('pl_download_missing_one') : i18n.t('pl_download_missing', { n });
