@@ -5791,6 +5791,10 @@ html.is-native .android-app-btn-el {
     }
 }
 
+/* Descargar una canción de una lista sin ponerla a sonar (plan 42) */
+.library-item-btn.nube-bajar { color: var(--accent-gold); }
+.library-item[data-bajando] .nube-bajar { opacity: 0.35; pointer-events: none; }
+
 /* Mientras se descarga, la nube se llena desde abajo con lo que va llegando (plan 40) */
 @property --llena { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
 .library-item[data-bajando] { transition: --llena 500ms ease-out; }

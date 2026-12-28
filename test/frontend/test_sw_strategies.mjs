@@ -87,6 +87,9 @@ describe('recursos que no se cachean', () => {
     test('las banderas y los scripts de Google no se cachean', () => {
         assert.equal(estrategiaDe('https://flagcdn.com/24x18/es.png'), 'ninguna');
         assert.equal(estrategiaDe('https://accounts.google.com/gsi/client'), 'ninguna');
+        // Las muestras de Apple Music (plan 42)
+        assert.equal(estrategiaDe('https://itunes.apple.com/search?term=x'), 'ninguna');
+        assert.equal(estrategiaDe('https://audio-ssl.itunes.apple.com/x.m4a'), 'ninguna');
     });
 
     test('solo se atienden peticiones GET', () => {

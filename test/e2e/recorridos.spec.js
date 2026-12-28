@@ -24,6 +24,9 @@ import { iniciarSesionDePrueba, tokenDe, usuarioDePrueba } from './sesion.js';
 
 const ESPERA_DESCARGA = 60_000;
 
+// Las muestras de Apple Music (plan 42), sin red: cada recorrido que las quiera pone las suyas
+test.beforeEach(({ context }) => context.route('https://itunes.apple.com/**', (r) => r.abort()));
+
 /** Abre la aplicación con el almacenamiento limpio. */
 async function abrirApp(page) {
     await page.goto('/');
@@ -6165,6 +6168,57 @@ test('215 · la píldora recogida mide lo mismo que el engranaje y va a su altur
     await expect(isla.locator('img')).toHaveCount(1);
     await expect.poll(async () => (await isla.boundingBox()).height).toBe(64);
     await foto('abierta');
+});
+
+test('216 · en una lista, una canción de la nube se escucha un trozo sin YouTube y se descarga sin ponerla a sonar', async ({ page }) => {
+    const pedidas = [];
+    page.on('request', (r) => { if (/youtube\.com|start-download|api\/lotes/.test(r.url())) pedidas.push(r.url()); });
+    const cabeceras = { 'Access-Control-Allow-Origin': '*' };
+    // En el contexto: tras recargar, las peticiones pasan por el service worker
+    await page.context().route('https://itunes.apple.com/**', (r) => {
+        const artista = new URL(r.request().url()).searchParams.get('term').split(' ')[0];
+        const una = (trackName, n) => ({ trackName, artistName: artista, trackTimeMillis: 60_000, previewUrl: `https://audio-ssl.itunes.apple.com/${n}.mp3` });
+        return r.fulfill({ headers: cabeceras, json: { results: [una('Tema 0 (Live)', 'directo'), una('Tema 0', 'buena')] } });
+    });
+    const muestras = [];
+    await page.context().route('https://audio-ssl.itunes.apple.com/**', (r) => {
+        muestras.push(r.request().url());
+        return r.fulfill({ headers: cabeceras, contentType: 'audio/mpeg', body: fs.readFileSync('test/e2e/ficheros/sin-enlace.mp3') });
+    });
+    await conNube(page, 'lentolento6');
+    await page.evaluate(() => new Promise((ok) => {
+        const r = indexedDB.open('YTMusicDB');
+        r.onsuccess = () => {
+            const kv = r.result.transaction('kv_store', 'readwrite').objectStore('kv_store');
+            kv.get('ytdl_library').onsuccess = (e) => {
+                const songs = [...e.target.result.filter((s) => s.nube), ...e.target.result.filter((s) => !s.nube).slice(0, 2)];
+                kv.put([{ id: '1790000000777', name: 'De la nube', songs, createdAt: new Date().toISOString() }], 'ytdl_playlists').onsuccess = ok;
+            };
+        };
+    }));
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.reload();
+    await irA(page, 'playlistsView');
+    await page.locator('.playlist-card', { hasText: 'De la nube' }).click();
+    const filas = page.locator('#playlistDetailList .library-item');
+    await expect(filas).toHaveCount(5);
+    await expect(filas.locator('.nube-bajar')).toHaveCount(3);     // las que ya tienes, no
+
+    const primera = filas.filter({ hasText: 'Tema 0' });
+    const nota = primera.locator('.fila-escuchar');
+    await nota.click();
+    await expect.poll(() => muestras).toEqual(['https://audio-ssl.itunes.apple.com/buena.mp3']);
+    await expect(nota).toHaveClass(/playing/);
+    await nota.click();
+    await expect(nota).not.toHaveClass(/playing/);
+    expect(pedidas, 'escuchar un trozo no pide nada a YouTube').toEqual([]);
+    if (process.env.FOTOS) { await filas.first().scrollIntoViewIfNeeded(); await page.screenshot({ path: `${process.env.FOTOS}/lista-nube.png` }); }
+
+    await primera.locator('.nube-bajar').click();
+    await expect.poll(() => pedidas.filter((u) => u.includes('start-download')).length).toBe(1);
+    await expect(primera.locator('.nube-bajar')).toHaveCount(0, { timeout: 20_000 });
+    await expect(filas.locator('.nube-bajar')).toHaveCount(2);
+    await expect(page.locator('#playerBar'), 'no se pone a sonar').toBeHidden();
 });
 
 test('217 · la píldora de la barra de abajo se mueve igual hacia un lado que hacia el otro, y sin salirse', async ({ page }) => {

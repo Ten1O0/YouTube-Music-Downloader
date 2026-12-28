@@ -1,8 +1,9 @@
 /**
  * Escuchar antes una canción (búsqueda, selección de YouTube, recomendadas).
  *
- * Primero, con el reproductor incrustado de YouTube: suena al instante y no
- * gasta descargas. Si YouTube no deja incrustarlo (errores 101 y 150, casi todos
+ * Primero, los 30 segundos de muestra de Apple Music (nube/fragmento.js, plan
+ * 42): suenan al momento y no le piden nada a YouTube. Si no hay una segura, el
+ * reproductor incrustado de YouTube, que tampoco gasta descargas. Si YouTube no deja incrustarlo (errores 101 y 150, casi todos
  * los vídeos oficiales) o su API no carga, se baja en silencio a la caché de la
  * radio y suena desde ahí (escucha-cache.js, plan 24): tarda unos segundos, pero
  * después añadirla es instantáneo.
@@ -11,8 +12,7 @@
  * precarga en reposo al aparecer resultados y, si se toca antes de que esté,
  * la vista previa empieza sola en cuanto lo está.
  *
- * En las filas de la nube (biblioteca y listas, plan 38) solo suena si YouTube
- * deja incrustarla: ahí no se baja nada para escuchar un trozo, que cada bajada
+ * En las filas de la nube (biblioteca y listas, plan 38) se queda en esas dos: ahí no se baja nada para escuchar un trozo, que cada bajada
  * es una petición más a YouTube y una de las del día.
  *
  * Quien pinta botones que se repintan se apunta con `alCambiarEscucha` y marca
@@ -33,7 +33,7 @@ let ytPlayer = null;
 
 let ytPlayerReady = false;
 
-/** La que se escucha: { videoId, boton, cancion, via: 'youtube' | 'cache', audio, estado } */
+/** La que se escucha: { videoId, boton, cancion, via: 'muestra' | 'youtube' | 'cache', audio, estado } */
 let actual = null;
 
 /** Lo que se espera a que YouTube empiece a sonar en una fila. */
@@ -138,6 +138,31 @@ function pausarReproductor() {
     if (principal && !principal.paused) PlayerModule.pause();
 }
 
+/** La muestra de Apple Music; si no hay, o no llega a sonar, YouTube. */
+async function porLaMuestra() {
+    const yo = actual;
+    try {
+        const { fragmentoDe } = await import('./nube/fragmento.js');
+        const src = await fragmentoDe(yo.cancion, i18n.currentLang);
+        if (actual !== yo) return;
+        if (src) {
+            pausarReproductor();
+            yo.audio = new Audio(src);
+            yo.audio.onended = () => { if (actual === yo) stopPreview(); };
+            await yo.audio.play();
+            if (actual !== yo) { yo.audio.pause(); return; }
+            ponerEstado('sonando');
+            return;
+        }
+    } catch (e) {
+        console.warn('[Escuchar antes] Sin muestra:', e);
+    }
+    if (actual !== yo) return;
+    yo.audio = null;
+    yo.via = 'youtube';
+    porYoutube();
+}
+
 function porYoutube() {
     if (!ytPlayerReady || !ytPlayer?.loadVideoById) {
         prepararVistaPrevia().catch(() => (actual?.soloYoutube ? sinPrevia() : porLaCache()));
@@ -202,9 +227,9 @@ export function togglePreview(videoId, boton, cancion = {}, { soloYoutube = fals
         return;
     }
     stopPreview();
-    actual = { videoId, boton, cancion: { ...cancion, videoId }, via: 'youtube', audio: null, estado: null, soloYoutube };
+    actual = { videoId, boton, cancion: { ...cancion, videoId }, via: 'muestra', audio: null, estado: null, soloYoutube };
     ponerEstado('cargando');
-    porYoutube();
+    porLaMuestra();
 }
 
 /** Lo mismo, con la canción: { videoId, title, channel, thumbnail, duration }. */

@@ -150,7 +150,7 @@ describe('sin coste de arranque', () => {
         const BIBLIOTECA = leer('frontend/src/features/library/library.js');
         assert.match(BIBLIOTECA, /class="library-item-btn nube-guardar"/);
         assert.match(BIBLIOTECA, /else if \(boton\.classList\.contains\('nube-guardar'\)\) \{[^}]*await guardarDesdeLaNube\(song\);/);
-        assert.match(leer('frontend/src/features/playlists/playlists.js'), /else if \(e\.target\.closest\('\.nube-guardar'\)\) \{[^}]*e\.stopPropagation\(\);\s*guardarDesdeLaNube\(song\);/);
+        assert.match(leer('frontend/src/features/playlists/playlists.js'), /else if \(e\.target\.closest\('\.nube-guardar, \.nube-bajar'\)\) \{[^}]*e\.stopPropagation\(\);\s*guardarDesdeLaNube\(song\);/);
         assert.doesNotMatch(leer('frontend/src/features/nube/tuyo.js'), /\.nube-guardar/, 'se guardaría dos veces');
     });
 });

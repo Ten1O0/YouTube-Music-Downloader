@@ -248,8 +248,8 @@ export const PlaylistModule = (() => {
             } else if (e.target.closest('.fila-escuchar')) {
                 e.stopPropagation();
                 escucharFila(song, e.target.closest('.fila-escuchar'));
-            } else if (e.target.closest('.nube-guardar')) {
-                // La marca «Desde la nube» la guarda, sin reproducirla (plan 29)
+            } else if (e.target.closest('.nube-guardar, .nube-bajar')) {
+                // La marca de la nube (plan 29) y el botón de descargar (plan 42) la guardan, sin reproducirla
                 e.stopPropagation();
                 guardarDesdeLaNube(song);
             } else if (!isEditMode && !e.target.closest('.library-item-btn') && !e.target.closest('.pl-drag-handle')) {

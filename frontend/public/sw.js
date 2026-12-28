@@ -139,6 +139,8 @@ function elegirEstrategia(request, url) {
     if (url.pathname.startsWith('/api/')) return 'ninguna';
     if (url.pathname.startsWith('/download')) return 'ninguna';
     if (NEVER_CACHE_HOSTS.includes(url.hostname)) return 'ninguna';
+    // Las muestras de Apple Music (plan 42): 1 MB cada una, para oírlas una vez
+    if (/(^|\.)itunes\.apple\.com$/.test(url.hostname)) return 'ninguna';
     if (FONT_HOSTS.includes(url.hostname)) return 'fuentes';
     if (request.destination === 'document') return 'red-primero';
     if (IMMUTABLE_ASSET.test(url.pathname)) return 'cache-primero';

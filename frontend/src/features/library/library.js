@@ -66,6 +66,7 @@ export function renderLibraryItem(song, index, options = {}) {
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                 </svg>
             </button>
+            ${esNube(song) ? html`<button type="button" class="library-item-btn nube-bajar" title="${i18n.t('update_download')}" aria-label="${i18n.t('update_download')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></button>` : ''}
             ${options.soloLectura ? '' : html`<button class="library-item-btn pl-remove-btn" data-src="${song.src}" title="${i18n.t('t_remove')}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
