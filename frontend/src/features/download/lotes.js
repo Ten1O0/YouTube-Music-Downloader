@@ -10,7 +10,7 @@
  * recoge lo que haya terminado.
  */
 
-import { apiBase } from '../../config/env.js';
+import { apiBase, isNative } from '../../config/env.js';
 import { i18n } from '../../i18n/language-manager.js';
 import { avisarSistema, avisoDeLote } from '../../native/notifications.js';
 import { avisar } from '../../ui/toast.js';
@@ -78,12 +78,15 @@ export async function descargarLote(lista, { nombre = '', zip = false, alProgres
     }
 
     let datos;
+    const movil = isNative() ? await import('./salida-movil.js').catch(() => null) : null;
     try {
+        const salida = await movil?.pedirSalida();
         const res = await fetch(`${apiBase()}/api/lotes`, {
             method: 'POST',
             headers: cabeceras(),
             body: JSON.stringify({
                 nombre,
+                ...salida,
                 formato: selectedAudioFormat(),
                 canciones: canciones.map((c) => ({
                     url: c.url, title: c.videoInfo.title, channel: c.videoInfo.channel, duration: c.videoInfo.duration,
@@ -93,6 +96,7 @@ export async function descargarLote(lista, { nombre = '', zip = false, alProgres
         datos = await res.json().catch(() => ({}));
         if (!res.ok) throw Object.assign(new Error(mensajeDelServidor(datos)), { status: res.status, code: datos.code });
     } catch (e) {
+        movil?.soltarSalida();
         if (!silencioso) avisar(e.message || i18n.t('error_download'));
         return { hechas: 0, fallidas: lista, total: canciones.length, cancelado: false, error: true, status: e.status, code: e.code };
     }
@@ -106,7 +110,11 @@ export async function descargarLote(lista, { nombre = '', zip = false, alProgres
     // Lo de la radio no se recoge al volver: es de paso, y la radio pide lo que necesite
     if (!silencioso) await apuntarPendiente({ downloadId: datos.loteId, tipo: 'lote', info, total: datos.total });
     alEmpezar?.(datos.loteId);
-    return seguirLote(datos.loteId, info, { alProgreso, silencioso, recoger });
+    try {
+        return await seguirLote(datos.loteId, info, { alProgreso, silencioso, recoger });
+    } finally {
+        movil?.soltarSalida();
+    }
 }
 
 /** Sigue un lote hasta el final, recogiendo cada canción al terminar. */

@@ -62,6 +62,20 @@ repetir `docker compose up -d`. Todo vuelve a salir por casa.
 No hay ninguna solución definitiva: YouTube cambia a menudo. **El usuario prefiere
 evitar pagar otro VPS** en lo posible, así que el orden para probarlas es este:
 
+### 0. Que cada móvil salga por su conexión (probado el 2026-12-27: funciona)
+
+En la APK, el móvil haría de salida para sus propias descargas: yt-dlp sigue en el servidor y
+su conexión con YouTube pasa por el móvil. Si falla, el VPS y luego la casa. Desde el navegador
+no se puede: seguiría como ahora.
+
+- **A favor:** gratis, reparte las peticiones y no hay que publicar una APK cuando cambia YouTube.
+- **En contra:** unos 12 MB de datos por canción en lugar de 4 (por eso, solo con Wi-Fi salvo que
+  se active), y YouTube podría limitar también la conexión del usuario, que tiene que saberlo.
+- **Probado** con un móvil por USB y sus datos móviles: 10 de 10 canciones, entre 19 y 57
+  segundos cada una (el Mac hacía de servidor). Es una sola tarde y una sola operadora: no
+  prueba que YouTube no limite más adelante a quien descargue mucho.
+- **Construido en local**, sin publicar: [plan 41](41-salida-por-el-movil.md).
+
 ### 1. Solo la casa, pidiendo menos
 
 Gratis. Ya se lee cada vídeo una vez en lugar de dos, y con las descargas saliendo por

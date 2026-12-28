@@ -63,12 +63,15 @@ class Salidas:
         self._hasta = dict.fromkeys(self._orden, 0.0)
         self._lock = threading.Lock()
 
-    def candidatas(self):
-        """Las que se pueden usar ahora, por orden. Si descansan todas, la que antes vuelve: nunca vacía."""
+    def candidatas(self, movil=DIRECTA):
+        """
+        Las que se pueden usar ahora, por orden. Si descansan todas, la que antes vuelve: nunca vacía.
+        `movil`: la del móvil que ha pedido la descarga (plan 41), que va la primera.
+        """
         with self._lock:
             ahora = self._reloj()
-            libres = [s for s in self._orden if self._hasta[s] <= ahora]
-            return libres or [min(self._orden, key=self._hasta.get)]
+            libres = [s for s in self._orden if self._hasta[s] <= ahora] or [min(self._orden, key=self._hasta.get)]
+            return [movil, *libres] if movil else libres
 
     def quedan(self):
         """¿Hay alguna que no esté descansando? Con una sola salida manda pico.py: siempre que no."""
@@ -84,6 +87,10 @@ class Salidas:
             descanso, motivo = DESCANSO_CAIDA, 'no responde'
         else:
             return False
+        if por not in self._hasta:
+            # Es la de un móvil: se sigue por las de siempre, y a los demás no les afecta
+            _log.info('La salida por el móvil no ha servido: %s', motivo)
+            return True
         with self._lock:
             self._hasta[por] = max(self._hasta[por], self._reloj() + descanso)
         _log.warning('La salida %s descansa %d s: %s', 'del túnel' if por else 'directa', descanso, motivo)
@@ -93,9 +100,9 @@ class Salidas:
 salidas = Salidas(os.environ.get('YTDLP_SALIDA', '').strip())
 
 
-def ejecutar_por(cmd, **opciones):
+def ejecutar_por(cmd, *, movil=DIRECTA, **opciones):
     """(resultado, salida usada) de una orden de yt-dlp, probando otra salida si la primera está bloqueada o caída."""
-    for por in salidas.candidatas():
+    for por in salidas.candidatas(movil):
         resultado = subprocess.run(con_salida(cmd, por), **opciones)  # noqa: S603, PLW1510 - lista de argumentos, sin shell; quien llama valida la entrada y mira el código
         if resultado.returncode == 0 or not salidas.anotar(por, resultado.stderr):
             break

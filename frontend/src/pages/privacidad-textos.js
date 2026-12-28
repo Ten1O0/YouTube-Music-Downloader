@@ -11,7 +11,7 @@
 
 export const RESPONSABLE = 'Dan Narita';
 export const CORREO = 'remusdannarita@gmail.com';
-export const ACTUALIZADA = '2026-12-24';
+export const ACTUALIZADA = '2026-12-28';
 
 /** Plazos de conservación, en días. */
 export const PLAZOS = { eventos: 90, peticiones: 90, registros: 30, lapidas: 90, papelera: 30 };
@@ -25,7 +25,7 @@ export const TEXTOS = {
     es: {
         titulo_pagina: 'Privacidad — Music Downloader',
         titulo: 'Política de privacidad',
-        actualizada: 'Actualizada el 24 de diciembre de 2026',
+        actualizada: 'Actualizada el 28 de diciembre de 2026',
         volver: 'Volver a la app',
         idioma: 'Idioma',
         resumen: 'En corto: la app funciona sin cuenta y entonces tus cosas se quedan en tu dispositivo. Si inicias sesión con Google, guardamos lo justo para sincronizar tus dispositivos. Sin publicidad, sin analítica y sin vender ni ceder nada a nadie. Puedes borrarlo todo desde la app cuando quieras.',
@@ -62,7 +62,7 @@ export const TEXTOS = {
             ]],
             ['Servicios de otros', [
                 'Google, para iniciar sesión, si decides hacerlo.',
-                'YouTube: las canciones salen de YouTube a través de nuestro servidor. Las miniaturas se cargan desde los servidores de YouTube, y la vista previa de una canción usa su reproductor, así que YouTube recibe tu IP y puede usar sus propias cookies. Se aplica su política de privacidad.',
+                'YouTube: las canciones salen de YouTube a través de nuestro servidor. En la app de Android, tus descargas pueden salir a YouTube por la conexión de tu móvil; se elige en Ajustes. Las miniaturas se cargan desde los servidores de YouTube, y la vista previa de una canción usa su reproductor, así que YouTube recibe tu IP y puede usar sus propias cookies. Se aplica su política de privacidad.',
                 'LRCLIB, para las letras: al abrirlas, tu dispositivo le pregunta por el artista y el título de la canción.',
                 'Si pulsas el enlace para invitarme a un café, sales a Buy Me a Coffee, con su propia política.',
             ]],
@@ -79,7 +79,7 @@ export const TEXTOS = {
     en: {
         titulo_pagina: 'Privacy — Music Downloader',
         titulo: 'Privacy policy',
-        actualizada: 'Updated on 24 December 2026',
+        actualizada: 'Updated on 28 December 2026',
         volver: 'Back to the app',
         idioma: 'Language',
         resumen: 'In short: the app works without an account, and then your things stay on your device. If you sign in with Google, we keep just what is needed to sync your devices. No ads, no analytics, and nothing is sold or handed over to anyone. You can delete it all from the app whenever you want.',
@@ -116,7 +116,7 @@ export const TEXTOS = {
             ]],
             ['Other services', [
                 'Google, to sign in, if you choose to.',
-                'YouTube: songs come from YouTube through our server. Thumbnails load from YouTube servers, and a song preview uses its player, so YouTube receives your IP address and may use its own cookies. Its privacy policy applies.',
+                'YouTube: songs come from YouTube through our server. In the Android app, your downloads may reach YouTube through your phone’s connection; you can change this in Settings. Thumbnails load from YouTube servers, and a song preview uses its player, so YouTube receives your IP address and may use its own cookies. Its privacy policy applies.',
                 'LRCLIB, for lyrics: when you open them, your device asks it for the song artist and title.',
                 'If you tap the link to buy me a coffee, you go to Buy Me a Coffee, which has its own policy.',
             ]],

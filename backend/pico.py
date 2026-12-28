@@ -69,20 +69,23 @@ class Pico:
         with self._lock:
             return self._usadas(self._reloj())
 
-    def comprobar(self, n):
-        """Lanza YoutubeLimita o ServidorOcupado si ahora no caben n canciones más. No apunta nada."""
+    def comprobar(self, n, aunque_limite=False):
+        """
+        Lanza YoutubeLimita o ServidorOcupado si ahora no caben n canciones más. No apunta nada.
+        `aunque_limite`: salen por el móvil de quien las pide (plan 41), así que lo primero no les afecta.
+        """
         with self._lock:
             ahora = self._reloj()
-            if ahora < self._bloqueado_hasta:
+            if ahora < self._bloqueado_hasta and not aunque_limite:
                 raise YoutubeLimita()
             if self._usadas(ahora) + n > self._maximo:
                 raise ServidorOcupado()
 
-    def reservar(self, n):
+    def reservar(self, n, aunque_limite=False):
         """Comprueba y apunta n canciones a la hora en curso."""
         with self._lock:
             ahora = self._reloj()
-            if ahora < self._bloqueado_hasta:
+            if ahora < self._bloqueado_hasta and not aunque_limite:
                 raise YoutubeLimita()
             if self._usadas(ahora) + n > self._maximo:
                 raise ServidorOcupado()

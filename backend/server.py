@@ -53,6 +53,7 @@ import oido as oido_mod
 import pico as pico_mod
 import radio as radio_mod
 import salida as salida_mod
+from salida_movil import salidas_movil
 from listas_youtube import ListaNoDisponible, MAX_CANCIONES_AL_SEGUIR, leer_lista, leer_salida, lista_de
 import voz as voz_mod
 
@@ -1653,7 +1654,7 @@ FICHA_VIDEO = 'ficha.info.json'
 TIMEOUT_FICHA = 15
 
 
-def prefetch_video_metadata(search_query, download_id):
+def prefetch_video_metadata(search_query, download_id, movil=''):
     """
     Título, canal y duración del vídeo antes de descargarlo.
 
@@ -1678,7 +1679,8 @@ def prefetch_video_metadata(search_query, download_id):
             ],
             capture_output=True, text=True, timeout=TIMEOUT_FICHA,
             encoding='utf-8', errors='replace',
-            env=os.environ
+            env=os.environ,
+            movil=movil,
         )
         if meta_result.returncode != 0:
             return None
@@ -2076,11 +2078,12 @@ def _lanzar_descarga(cmd, download_folder, download_id):
 
 
 def run_download_task(download_id, content_type, search_query, total_count,
-                      audio_format=DEFAULT_AUDIO_FORMAT, leida_por=None):
+                      audio_format=DEFAULT_AUDIO_FORMAT, leida_por=None, movil=''):
     """
     Background task: build command, launch yt-dlp, monitor, and finalize.
 
     `leida_por`: la salida por la que prefetch_video_metadata dejó la ficha del vídeo, si la dejó.
+    `movil`: la salida por el móvil de quien la ha pedido, si la hay (plan 41).
     """
     download_folder = os.path.join(TEMP_DIR, download_id)
 
@@ -2096,7 +2099,7 @@ def run_download_task(download_id, content_type, search_query, total_count,
         )
         monitor_thread.start()
 
-        for por in salida_mod.salidas.candidatas():
+        for por in salida_mod.salidas.candidatas(movil):
             # Con la ficha ya leída por esta misma salida, yt-dlp no vuelve a preguntar a YouTube por el vídeo. Si las
             # direcciones de la ficha no le sirven, él mismo vuelve a leerlo
             orden = [*cmd[:-1], '--load-info-json', FICHA_VIDEO] if por == leida_por else cmd
@@ -2152,8 +2155,9 @@ def start_download():
     except InvalidInputError as e:
         return jsonify({'error': str(e)}), 400
 
+    movil = salidas_movil.proxy_de(data.get('salida'))
     try:
-        pico.reservar(total_count)
+        pico.reservar(total_count, aunque_limite=bool(movil))
     except (pico_mod.YoutubeLimita, pico_mod.ServidorOcupado) as e:
         return respuesta_de_pico(e)
 
@@ -2167,7 +2171,7 @@ def start_download():
         format=audio_format,
     )
 
-    leida_por = prefetch_video_metadata(search_query, download_id) if content_type == 'video' else None
+    leida_por = prefetch_video_metadata(search_query, download_id, movil) if content_type == 'video' else None
 
     # Registro de uso: TODAS las descargas, con sesión o sin ella.
     # download_history solo recoge las de usuarios autenticados, que son una
@@ -2183,7 +2187,7 @@ def start_download():
     )
 
     executor.submit(run_download_task, download_id, content_type, search_query,
-                    total_count, audio_format, leida_por)
+                    total_count, audio_format, leida_por, movil)
 
     return jsonify({
         'download_id': download_id,
@@ -2192,6 +2196,28 @@ def start_download():
         'title': download_progress[download_id].get('title'),
         'thumbnail': download_progress[download_id].get('thumbnail')
     })
+
+
+# ========================================
+# La salida por el móvil (plan 41)
+# ========================================
+
+@app.route('/api/salida')
+def hay_salida_por_el_movil():
+    """Si está encendida: la app solo enseña su ajuste cuando sirve de algo."""
+    return jsonify({'activa': salidas_movil.activa})
+
+
+@app.route('/api/salida/ficha', methods=['POST'])
+@limiter.limit("20 per minute;120 per hour")
+def ficha_de_salida():
+    """La app de Android pide permiso para que sus descargas salgan por su conexión."""
+    ficha = salidas_movil.nueva_ficha()
+    return jsonify({'ficha': ficha}) if ficha else (jsonify({'error': 'Ahora no', 'code': 'salida_no'}), 503)
+
+
+if os.environ.get('SALIDA_MOVIL_PUERTO', '').isdigit():
+    salidas_movil.arrancar(int(os.environ['SALIDA_MOVIL_PUERTO']))
 
 
 # ========================================
@@ -2230,8 +2256,10 @@ def _descargar_cancion_de_lote(download_id, cancion):
     if download_id not in download_progress or is_download_cancelled(download_id):
         return
     update_progress(download_id, status='starting', message='Iniciando descarga...', code='starting')
-    leida_por = prefetch_video_metadata(cancion['objetivo'], download_id)
-    run_download_task(download_id, cancion['tipo'], cancion['objetivo'], 1, cancion['formato'], leida_por)
+    # Se mira ahora y no al crear el lote: el móvil puede haberse ido, o haber vuelto
+    movil = salidas_movil.proxy_de(cancion.get('salida'))
+    leida_por = prefetch_video_metadata(cancion['objetivo'], download_id, movil)
+    run_download_task(download_id, cancion['tipo'], cancion['objetivo'], 1, cancion['formato'], leida_por, movil)
 
 
 gestor_lotes = lotes_mod.Lotes(
@@ -2266,8 +2294,9 @@ def crear_lote():
     nombre = _RE_CONTROL.sub('', str(data.get('nombre') or ''))[:MAX_NOMBRE_LOTE]
 
     clave = clave_de_limite()
+    por_movil = bool(salidas_movil.proxy_de(data.get('salida')))
     try:
-        pico.comprobar(len(validas))
+        pico.comprobar(len(validas), aunque_limite=por_movil)
     except (pico_mod.YoutubeLimita, pico_mod.ServidorOcupado) as e:
         return respuesta_de_pico(e)
     try:
@@ -2279,7 +2308,7 @@ def crear_lote():
             'quedan': e.quedan,
         }), 429
     try:
-        pico.reservar(len(validas))
+        pico.reservar(len(validas), aunque_limite=por_movil)
     except (pico_mod.YoutubeLimita, pico_mod.ServidorOcupado) as e:
         return respuesta_de_pico(e)
 
@@ -2287,7 +2316,7 @@ def crear_lote():
     for cancion in validas:
         download_id = uuid.uuid4().hex
         os.makedirs(os.path.join(TEMP_DIR, download_id), exist_ok=True)
-        cancion.update(download_id=download_id, formato=audio_format)
+        cancion.update(download_id=download_id, formato=audio_format, salida=data.get('salida'))
         register_download(
             download_id, 1,
             status='queued', message='En cola', code='queued',

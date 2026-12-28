@@ -4,7 +4,7 @@
  */
 
 import { medidaSonoridad } from '../../core/loudness.js';
-import { apiBase } from '../../config/env.js';
+import { apiBase, isNative } from '../../config/env.js';
 import { StorageModule } from '../../core/storage.js';
 import { esIdYoutube, extractVideoId, getErrorMessage, isPlaylistUrl, isUrl, isValidInput } from '../../core/utils.js';
 import { apuntarPendiente, decidirPendiente, leerPendientes, quitarPendiente, sumarIntento } from './pendientes.js';
@@ -168,6 +168,7 @@ export async function downloadFromUrl(url, videoInfo = null, uiElements = null) 
     }
     enMarcha.add(clave);
     let descargaEnCurso = null;
+    let movil = null;
     setLoading(true);
 
     // El aviso sale ya, en el mismo instante del toque (plan 24): el servidor
@@ -202,10 +203,13 @@ export async function downloadFromUrl(url, videoInfo = null, uiElements = null) 
         }
 
         const format = selectedAudioFormat();
+        // En la app de Android sale a YouTube por la conexión del móvil, si se puede (plan 41)
+        if (isNative()) movil = await import('./salida-movil.js').catch(() => null);
+        const salida = await movil?.pedirSalida();
         const startResponse = await fetch(`${apiBase()}/api/start-download`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url, format }),
+            body: JSON.stringify({ url, format, ...salida }),
             signal: corte.signal,
         });
 
@@ -257,6 +261,7 @@ export async function downloadFromUrl(url, videoInfo = null, uiElements = null) 
         // false: falló (undefined es cancelada; null, ya estaba en la biblioteca)
         return false;
     } finally {
+        movil?.soltarSalida();
         enMarcha.delete(clave);
         setLoading(false);
     }

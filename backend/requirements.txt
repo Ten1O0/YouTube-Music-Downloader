@@ -14,6 +14,8 @@ PyJWT==2.11.0
 google-auth==2.48.0
 requests==2.32.5
 gunicorn==25.0.3
+# El enlace con los móviles que hacen de salida (backend/salida_movil.py)
+websockets==15.0.1
 
 # yt-dlp y su resolutor de desafíos JS van emparejados: yt-dlp-ejs tiene que ser
 # la versión que yt-dlp espera, o la extracción se degrada en silencio.

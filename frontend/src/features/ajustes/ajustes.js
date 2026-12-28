@@ -12,7 +12,7 @@
  * carga aparte (plan 19, T11): se pide al abrir.
  */
 
-import { apiBase } from '../../config/env.js';
+import { apiBase, isNative } from '../../config/env.js';
 import { i18n } from '../../i18n/language-manager.js';
 import { historialDeVersiones, hayVersionNueva } from '../../ui/app-update.js';
 import { confirmar } from '../../ui/confirm.js';
@@ -232,6 +232,7 @@ export function abrirAjustes(panel = 'raiz') {
     pintarCuenta();
     pintarTextos();
     pintarDj();
+    pintarSalida();
     mostrarPanel(panel);
     NavigationModule.switchView(VISTA);
     pintarVersion(cargarApkAjustes).catch((e) => console.warn('[Ajustes] versión:', e));
@@ -243,6 +244,17 @@ async function pintarDj() {
     const { nuevas, voz } = await leerAjustesDj();
     if ($('djVoz')) $('djVoz').checked = voz;
     document.querySelectorAll('#djNuevas [data-nuevas]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.nuevas === nuevas)));
+}
+
+// ── Por dónde salen las descargas, solo en la app de Android (plan 41) ──
+
+async function pintarSalida(elegido) {
+    if (!isNative()) return;
+    const m = await import('../download/salida-movil.js');
+    if (elegido) await m.cambiarModoDeSalida(elegido);
+    const modo = await m.modoDeSalida();
+    document.querySelectorAll('#salidaModos [data-salida]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.salida === modo)));
+    if (!elegido) $('salidaMovil').hidden = !await m.salidaEncendida();
 }
 
 let cargarApkAjustes = async () => null;
@@ -275,6 +287,10 @@ export function initAjustes({ cargarApk }) {
         if (!b) return;
         await cambiarAjustesDj({ nuevas: b.dataset.nuevas });
         pintarDj();
+    });
+    $('salidaModos')?.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-salida]');
+        if (b) pintarSalida(b.dataset.salida);
     });
     $('djVoz')?.addEventListener('change', (e) => cambiarAjustesDj({ voz: e.target.checked }));
     // Iniciar y cerrar sesión, encima de los ajustes: al volver, ya pintados
