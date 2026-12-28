@@ -6,6 +6,7 @@
 import { apiBase, isNative } from '../config/env.js';
 import { i18n } from '../i18n/language-manager.js';
 import { CLAVE_DESCARTE, hayActualizacion, hayVersionNueva, novedadesDesde } from '../ui/app-update.js';
+import { instalarEnLaApp, sabeInstalar } from './apk-instalar.js';
 import { textosTranquilo } from './apk-textos.js';
 import { confirmar } from '../ui/confirm.js';
 import { closeOverlayOrHideModal, modales, NavigationModule } from '../ui/navigation.js';
@@ -61,11 +62,25 @@ export async function versionInstalada() {
 }
 
 /** Abre la descarga de la última APK en el navegador del sistema. */
-export function abrirDescargaApk(remota) {
+function abrirDescargaApk(remota) {
     const url = remota?.url || `${apiBase()}/download`;
     const navegador = globalThis.Capacitor?.Plugins?.Browser;
     if (navegador?.open) navegador.open({ url });
     else globalThis.open(url, '_blank');
+}
+
+/**
+ * Actualiza la app: la baja y abre la instalación en la ventana del aviso
+ * (apk-instalar.js) o, si esta app aún no sabe, lleva a la página de descarga.
+ */
+export async function actualizarApk(remota) {
+    const modal = document.getElementById('appUpdateModal');
+    if (!modal || !sabeInstalar()) { abrirDescargaApk(remota); return; }
+    if (modal.classList.contains('hidden')) {
+        pintarVentana(remota, (await versionInstalada())?.versionCode);
+        abrirVentana(modal);
+    }
+    await instalarEnLaApp(modal, remota, { porLaWeb: () => abrirDescargaApk(remota), alCerrar: alCerrarse(modal) });
 }
 
 // ========================================
@@ -115,6 +130,41 @@ function mostrarActualizacion(remota, instalada, intentos = 0) {
         if (intentos < 30) setTimeout(() => mostrarActualizacion(remota, instalada, intentos + 1), 4000);
         return;
     }
+    pintarVentana(remota, instalada);
+
+    const cerrar = () => closeOverlayOrHideModal(modal);
+    const aparcar = () => {
+        try {
+            localStorage.setItem(CLAVE_DESCARTE, JSON.stringify({ versionCode: Number(remota.versionCode), fecha: Date.now() }));
+        } catch { /* sin almacenamiento: volverá a salir */ }
+    };
+    // Al decir que no, una segunda ventana tranquiliza: actualizar no borra
+    // canciones, listas ni ajustes. Se abre cuando la primera ya se ha cerrado
+    // (cerrarla es un «atrás» del historial, que si no se llevaría la nueva)
+    const noAhora = async () => {
+        cerrar();
+        await alCerrarse(modal);
+        const actualizar = await confirmar({ ...textosTranquilo(i18n.currentLang), icono: 'verified_user' });
+        if (actualizar) actualizarApk(remota);
+        else aparcar();
+    };
+    document.getElementById('appUpdateLater').onclick = noAhora;
+    document.getElementById('appUpdateClose').onclick = noAhora;
+    modal.querySelector('.auth-modal-backdrop').onclick = noAhora;
+    document.getElementById('appUpdateDownload').onclick = () => {
+        actualizarApk(remota);
+        if (!sabeInstalar()) cerrar();
+    };
+    abrirVentana(modal);
+}
+
+function abrirVentana(modal) {
+    modal.classList.remove('hidden');
+    NavigationModule.pushOverlayState('appUpdateModal');
+}
+
+/** La versión y sus novedades, en la ventana del aviso. */
+function pintarVentana(remota, instalada) {
     // Lo nuevo de todas las versiones que faltan, cada una con su título, en
     // una zona con scroll: los botones quedan siempre a la vista
     const versiones = novedadesDesde(remota, instalada, i18n.currentLang);
@@ -140,31 +190,4 @@ function mostrarActualizacion(remota, instalada, intentos = 0) {
         return seccion;
     }));
     zona.scrollTop = 0;
-
-    const cerrar = () => closeOverlayOrHideModal(modal);
-    const aparcar = () => {
-        try {
-            localStorage.setItem(CLAVE_DESCARTE, JSON.stringify({ versionCode: Number(remota.versionCode), fecha: Date.now() }));
-        } catch { /* sin almacenamiento: volverá a salir */ }
-    };
-    // Al decir que no, una segunda ventana tranquiliza: actualizar no borra
-    // canciones, listas ni ajustes. Se abre cuando la primera ya se ha cerrado
-    // (cerrarla es un «atrás» del historial, que si no se llevaría la nueva)
-    const noAhora = async () => {
-        cerrar();
-        await alCerrarse(modal);
-        const actualizar = await confirmar({ ...textosTranquilo(i18n.currentLang), icono: 'verified_user' });
-        if (actualizar) abrirDescargaApk(remota);
-        else aparcar();
-    };
-    document.getElementById('appUpdateLater').onclick = noAhora;
-    document.getElementById('appUpdateClose').onclick = noAhora;
-    modal.querySelector('.auth-modal-backdrop').onclick = noAhora;
-    document.getElementById('appUpdateDownload').onclick = () => {
-        abrirDescargaApk(remota);
-        cerrar();
-    };
-
-    modal.classList.remove('hidden');
-    NavigationModule.pushOverlayState('appUpdateModal');
 }

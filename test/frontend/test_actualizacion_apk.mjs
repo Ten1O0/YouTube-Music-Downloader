@@ -8,7 +8,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { hayActualizacion, hayVersionNueva, historialDeVersiones, novedadesDesde, novedadesEn, ESPERA_TRAS_DESCARTAR_MS } from '../../frontend/src/ui/app-update.js';
-import { TEXTOS_TRANQUILO, textosTranquilo } from '../../frontend/src/features/apk-textos.js';
+import { TEXTOS_INSTALAR, TEXTOS_TRANQUILO, textosInstalar, textosTranquilo } from '../../frontend/src/features/apk-textos.js';
 import { codigoCliente, leer } from './fuentes.mjs';
 
 const REMOTA = { versionCode: 6, versionName: '1.3.0', novedades: { es: ['Una', 'Dos'], en: ['One'] } };
@@ -166,10 +166,41 @@ describe('al decir que no, una segunda ventana tranquiliza', () => {
     test('«Sí» lleva a la descarga; «No» (o cerrarla) aparca la versión unos días, como antes', () => {
         const i = APK.indexOf('const noAhora = async () => {');
         const flujo = APK.slice(i, APK.indexOf('};', i));
-        assert.match(flujo, /if \(actualizar\) abrirDescargaApk\(remota\);\s*else aparcar\(\);/);
+        assert.match(flujo, /if \(actualizar\) actualizarApk\(remota\);\s*else aparcar\(\);/);
         assert.match(APK, /icono: 'verified_user'/);
         // Sus textos, fuera de las traducciones del arranque: este fichero solo lo importa apk.js
         assert.doesNotMatch(leer('frontend/src/i18n/translations/es.js'), /No perderás nada al actualizar/);
+    });
+});
+
+describe('actualizar sin pasar por la web (plan 39)', () => {
+    const PLUGIN = leer('mobile/android/app/src/main/java/es/dannarita/music/ActualizarPlugin.java');
+
+    test('en los seis idiomas, con los mismos textos', () => {
+        assert.deepEqual(Object.keys(TEXTOS_INSTALAR).sort(), ['de', 'en', 'es', 'fr', 'pt', 'zh']);
+        for (const [idioma, textos] of Object.entries(TEXTOS_INSTALAR)) {
+            assert.deepEqual(Object.keys(textos).sort(), Object.keys(TEXTOS_INSTALAR.es).sort(), idioma);
+            assert.match(textos.bajando, /\{hecho\}.*\{total\}/, idioma);
+        }
+        assert.equal(textosInstalar('xx'), TEXTOS_INSTALAR.es);
+    });
+
+    test('solo baja nuestra APK: otra dirección, solo en las compilaciones de prueba', () => {
+        assert.match(PLUGIN, /DIRECCION = "https:\/\/music\.dannarita\.com\/ytmusic\.apk"/);
+        assert.match(PLUGIN, /if \(deprueba\) base = call\.getString\("direccion", DIRECCION\);/);
+        assert.equal(PLUGIN.split('"direccion"').length, 2, 'la dirección se lee en un solo sitio');
+    });
+
+    test('con la versión en la dirección: Cloudflare guarda la APK unas horas', () => {
+        assert.match(PLUGIN, /return base \+ "\?v=" \+ version;/);
+    });
+
+    test('no se abre la instalación sin comprobar app, versión y firma', () => {
+        const i = PLUGIN.indexOf('public void instalar(');
+        assert.match(PLUGIN.slice(i, PLUGIN.indexOf('abrirInstalacion', i)), /!sirve\(fichero\(\), 0\)/);
+        assert.match(PLUGIN, /!nombre\.equals\(nueva\.packageName\)/);
+        assert.match(PLUGIN, /!suyas\.isEmpty\(\) && suyas\.equals\(firmas\(instalada\)\)/);
+        assert.match(leer('mobile/android/app/src/main/AndroidManifest.xml'), /REQUEST_INSTALL_PACKAGES/);
     });
 });
 

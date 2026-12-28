@@ -93,6 +93,7 @@ Qué puede romperse.
 | 36 | [Playlists para ti, un Inicio con más vida y un límite a la nube](36-playlists-y-limite.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · desplegado (2.7.0) | 31, 32, 34 |
 | 37 | [La página del DJ y su logo](37-pagina-del-dj.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho · desplegado (2.8.0) | 31, 32 |
 | 38 | [Cuánto ocupa lo que falta y escuchar un trozo](38-tamano-y-escucha-previa.md) | 🟡 Medio | petición del usuario **(nuevo)** | hecho en local · falta el visto bueno | 24, 29 |
+| 39 | [Actualizar la app sin pasar por la web](39-actualizar-dentro-de-la-app.md) | 🟠 Alto | petición del usuario **(nuevo)** | hecho en local · sin publicar | 24 |
 | 41 | [Las descargas de la app salen por el móvil](41-salida-por-el-movil.md) | 🔴 Crítico | petición del usuario **(nuevo)** | hecho en local · sin publicar | 34 |
 
 ## Orden recomendado

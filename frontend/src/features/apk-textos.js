@@ -47,3 +47,75 @@ export const TEXTOS_TRANQUILO = {
 
 /** Los textos de esa ventana en el idioma de la interfaz; si no está, en castellano. */
 export const textosTranquilo = (idioma) => TEXTOS_TRANQUILO[idioma] ?? TEXTOS_TRANQUILO.es;
+
+/** Los de actualizar dentro de la app (apk-instalar.js, plan 39). */
+export const TEXTOS_INSTALAR = {
+    es: {
+        bajando: 'Descargando… {hecho} de {total}',
+        empezando: 'Descargando…',
+        cancelar: 'Cancelar',
+        lista: 'Confirma la instalación en la ventana de Android. La primera vez te pedirá permitir que esta app instale aplicaciones.',
+        instalar: 'Instalar',
+        fallo: 'No se ha podido descargar. Comprueba la conexión y vuelve a intentarlo.',
+        noValida: 'La descarga no ha llegado bien. Prueba desde la web.',
+        reintentar: 'Reintentar',
+        web: 'Descargar desde la web',
+    },
+    en: {
+        bajando: 'Downloading… {hecho} of {total}',
+        empezando: 'Downloading…',
+        cancelar: 'Cancel',
+        lista: "Confirm the installation in Android's window. The first time, it will ask you to let this app install apps.",
+        instalar: 'Install',
+        fallo: "It couldn't be downloaded. Check your connection and try again.",
+        noValida: "The download didn't arrive properly. Try from the website.",
+        reintentar: 'Try again',
+        web: 'Download from the website',
+    },
+    fr: {
+        bajando: 'Téléchargement… {hecho} sur {total}',
+        empezando: 'Téléchargement…',
+        cancelar: 'Annuler',
+        lista: 'Confirme l’installation dans la fenêtre d’Android. La première fois, il te demandera d’autoriser cette app à installer des applications.',
+        instalar: 'Installer',
+        fallo: 'Le téléchargement a échoué. Vérifie ta connexion et réessaie.',
+        noValida: 'Le fichier n’est pas arrivé correctement. Essaie depuis le site.',
+        reintentar: 'Réessayer',
+        web: 'Télécharger depuis le site',
+    },
+    de: {
+        bajando: 'Wird heruntergeladen… {hecho} von {total}',
+        empezando: 'Wird heruntergeladen…',
+        cancelar: 'Abbrechen',
+        lista: 'Bestätige die Installation im Android-Fenster. Beim ersten Mal musst du dieser App erlauben, Apps zu installieren.',
+        instalar: 'Installieren',
+        fallo: 'Der Download hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal.',
+        noValida: 'Der Download ist nicht richtig angekommen. Versuche es über die Website.',
+        reintentar: 'Noch einmal versuchen',
+        web: 'Von der Website herunterladen',
+    },
+    pt: {
+        bajando: 'A transferir… {hecho} de {total}',
+        empezando: 'A transferir…',
+        cancelar: 'Cancelar',
+        lista: 'Confirma a instalação na janela do Android. Da primeira vez, vai pedir-te que permitas que esta app instale aplicações.',
+        instalar: 'Instalar',
+        fallo: 'Não foi possível transferir. Verifica a ligação e tenta de novo.',
+        noValida: 'A transferência não chegou bem. Tenta a partir do site.',
+        reintentar: 'Tentar de novo',
+        web: 'Transferir a partir do site',
+    },
+    zh: {
+        bajando: '正在下载… {hecho} / {total}',
+        empezando: '正在下载…',
+        cancelar: '取消',
+        lista: '请在 Android 的窗口中确认安装。首次安装时，系统会请你允许此应用安装应用。',
+        instalar: '安装',
+        fallo: '下载失败。请检查网络连接后重试。',
+        noValida: '下载的文件不完整。请从网页下载。',
+        reintentar: '重试',
+        web: '从网页下载',
+    },
+};
+
+export const textosInstalar = (idioma) => TEXTOS_INSTALAR[idioma] ?? TEXTOS_INSTALAR.es;

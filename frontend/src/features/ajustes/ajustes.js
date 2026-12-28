@@ -141,7 +141,7 @@ async function pintarVersion(cargarApk) {
     resumir('app', instalada ? frases.join(' ') : textoAjustes('appWeb'));
 
     actualizar.hidden = !nueva;
-    actualizar.onclick = () => apk?.abrirDescargaApk(remota);
+    actualizar.onclick = () => apk?.actualizarApk(remota);
     descargar.hidden = Boolean(instalada) || !remota;
     marcarVersionNueva(nueva);
     if (remota) pintarHistorial(remota, instalada);

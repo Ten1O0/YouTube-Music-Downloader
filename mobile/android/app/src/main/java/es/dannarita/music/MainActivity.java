@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SesionPlugin.class);
         registerPlugin(CompartirPlugin.class);
         registerPlugin(EspacioPlugin.class);
+        registerPlugin(ActualizarPlugin.class);
         registerPlugin(SalidaPlugin.class);
         super.onCreate(savedInstanceState);
     }

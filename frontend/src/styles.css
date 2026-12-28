@@ -5443,6 +5443,20 @@ html[data-glass="lite"] {
     text-align: center;
 }
 
+.actualizacion-content [hidden] {
+    display: none;
+}
+
+.actualizacion-barra {
+    display: block;
+    width: 100%;
+    height: 6px;
+    margin-bottom: 0.4rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    accent-color: var(--accent-sage);
+}
+
 .actualizacion-luego {
     display: block;
     width: 100%;

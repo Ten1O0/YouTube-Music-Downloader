@@ -5683,6 +5683,81 @@ test('204 · lo que ocuparán las de la nube, y escuchar un trozo sin bajar nada
     expect(descargas, 'escuchar un trozo no baja nada').toHaveLength(0);
 });
 
+test('205 · la app de Android se actualiza sin pasar por la web: barra, instalación, y cancelar la para', async ({ page }) => {
+    // En la app, la versión se pide a la dirección pública
+    const version = await page.request.get('/api/app/version').then((r) => r.json());
+    await page.route('https://music.dannarita.com/**', (r) => (r.request().url().endsWith('/api/app/version')
+        ? r.fulfill({ json: version, headers: { 'Access-Control-Allow-Origin': '*' } }) : r.abort()));
+    await abrirApp(page);
+    // La app de Android, con un plugin que baja cuando la prueba lo dice
+    await page.evaluate(() => {
+        const w = window;
+        w.__hecho = [];
+        w.open = (url) => { w.__hecho.push(`web ${url}`); return null; };
+        w.Capacitor = {
+            platform: 'android',
+            isPluginAvailable: (n) => n === 'Actualizar',
+            Plugins: {
+                App: { getInfo: async () => ({ version: '1.0.0', build: '1' }) },
+                Actualizar: {
+                    addListener: async (_, f) => { w.__avisar = f; return { remove() {} }; },
+                    descargar: ({ version }) => new Promise((si, no) => { w.__hecho.push(`bajar ${version > 1}`); w.__si = si; w.__no = (code) => no(Object.assign(new Error(code), { code })); }),
+                    instalar: async () => { w.__hecho.push('instalar'); if (w.__sinPermiso) throw Object.assign(new Error('permiso'), { code: 'permiso' }); },
+                    cancelar: async () => { w.__hecho.push('cancelar'); },
+                },
+            },
+        };
+    });
+    const hecho = () => page.evaluate(() => window.__hecho.splice(0));
+    const ventana = page.locator('#appUpdateModal');
+    const principal = page.locator('#appUpdateDownload');
+    const segundo = page.locator('#appUpdateLater');
+
+    await page.locator('#mobileAjustesBtn, #sidebarAjustesBtn').filter({ visible: true }).first().click();
+    await page.locator('#ajustesLista [data-ir="app"]').click();
+    const actualizar = page.locator('#ajustesActualizarBtn');
+    await actualizar.click();
+    await expect(ventana).toBeVisible();
+    await expect(ventana.locator('.actualizacion-version').first()).toBeVisible();
+    await expect(principal).toBeHidden();
+    await page.evaluate(() => window.__avisar({ hecho: 2_000_000, total: 5_000_000 }));
+    await expect(ventana.locator('.actualizacion-texto')).toHaveText('Descargando… 2 MB de 5 MB');
+    await expect(ventana.locator('progress')).toHaveJSProperty('value', 0.4);
+
+    // Cancelar la para, y la ventana queda como estaba
+    await segundo.click();
+    await expect(ventana).toBeHidden();
+    await expect.poll(hecho).toEqual(['bajar true', 'cancelar']);
+
+    // Sin conexión se puede repetir; al acabar, la instalación se abre sola y también a mano
+    await actualizar.click();
+    await expect(segundo).toHaveText('Cancelar');
+    await page.evaluate(() => window.__no('descarga'));
+    await expect(principal).toHaveText('Reintentar');
+    await principal.click();
+    await expect(principal).toBeHidden();
+    // La primera vez vuelve del ajuste sin dar el permiso: se puede instalar igual después
+    await page.evaluate(() => { window.__sinPermiso = true; window.__si(); });
+    await expect.poll(() => page.evaluate(() => window.__hecho.includes('instalar'))).toBe(true);
+    await expect(principal).toHaveText('Instalar');
+    await page.evaluate(() => { window.__sinPermiso = false; });
+    await expect(ventana.locator('progress')).toHaveCount(0);
+    await principal.click();
+    await expect.poll(hecho).toEqual(['bajar true', 'bajar true', 'instalar', 'instalar']);
+    await segundo.click();
+    await expect(ventana).toBeHidden();
+    await hecho();
+
+    // Si lo que llega no es nuestra app, queda la web de siempre
+    await actualizar.click();
+    await expect(segundo).toHaveText('Cancelar');
+    await page.evaluate(() => window.__no('no_valida'));
+    await expect(principal).toHaveText('Descargar desde la web');
+    await principal.click();
+    await expect(ventana).toBeHidden();
+    expect((await hecho()).filter((x) => x.startsWith('web'))).toEqual([expect.stringMatching(/\/download$/)]);
+});
+
 test('177 · «Tus datos» desde la biblioteca abre su panel, y atrás vuelve a la biblioteca', async ({ page }) => {
     await abrirApp(page);
     await irA(page, 'libraryView');
