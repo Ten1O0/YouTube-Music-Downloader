@@ -506,6 +506,112 @@
     .ini-filas { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
 }
 
+/* Tableta de pie: con la barra lateral queda poco, y los nombres piden más ancho */
+@media (min-width: 768px) and (max-width: 999px) {
+    :root:not([data-coche]) {
+        .anio-banda { --fuera: 40px; }
+        .ini-rapidos { grid-template-columns: minmax(130px, 2fr) repeat(6, minmax(0, 1fr)); }
+        .ini-rapidos[data-n="6"] { --filas: 3; }
+        .ini-rapidos[data-n="6"] .ini-rapido:not(:first-child) { grid-column: span 3; }
+        .ini-rapidos[data-n="6"] .ini-rapido:last-child { grid-column: span 6; }
+    }
+}
+@media (min-width: 1000px) and (max-width: 1199px) {
+    :root:not([data-coche]) .ini-rapido:not(:first-child) .ini-portada { width: 44px; }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    :root:not([data-coche]) .ini-rapido:not(:first-child) .ini-rapido-nombre { font-size: 0.8rem; letter-spacing: -0.015em; }
+}
+
+/* ── A lo ancho (plan 44) ── Un mosaico que cambia de reparto con el sitio que hay ── */
+.ini-muro > :nth-child(n + 7) { display: none; }
+
+@media (min-width: 1200px) {
+    :root:not([data-coche]) {
+        .inicio-cuerpo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px clamp(16px, 1.4vw, 28px); }
+        .inicio-cuerpo > * { grid-column: 1 / -1; min-width: 0; }
+
+        /* Portátil: el año y el DJ, uno al lado del otro */
+        .anio-banda { --disco: 224px; --fuera: 62px; height: auto; min-height: 190px; }
+        .inicio-cuerpo > .anio-banda { grid-column: span 5; }
+        .inicio-cuerpo > .anio-banda + .ini-dj { grid-column: span 7; }
+        .anio-banda-textos { width: min(620px, 100% - var(--disco) + var(--fuera) - 20px); }
+        .ini-dj { justify-content: space-between; }
+
+        /* Lo último, sin deslizar: las columnas se reparten la fila */
+        .ini-escaparate { grid-auto-columns: minmax(0, 1fr); overflow: visible; }
+
+        /* Los carteles, a la vista los seis */
+        .ini-cartelera { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; overflow: visible; padding: 0; }
+        .ini-cartel { width: auto; height: auto; min-height: clamp(150px, 11vw, 270px); aspect-ratio: auto; }
+        .ini-cartel:first-child:nth-last-child(3n + 2) { grid-column: span 2; }
+        .ini-cartel:first-child:nth-last-child(3n + 1) { grid-column: span 3; }
+
+        /* Tus playlists: una fila que se llena con las que haya */
+        .ini-muro { --cols: 6; grid-template-columns: repeat(auto-fit, minmax(calc((100% - (var(--cols) - 1) * 20px) / var(--cols)), 1fr)); gap: 0 20px; }
+        .ini-muro .ini-portada { max-height: 300px; }
+        .ini-discos .ini-teja, .ini-discos .ini-portada { width: clamp(124px, 8.5vw, 190px); }
+    }
+}
+
+@media (min-width: 1700px) {
+    :root:not([data-coche]) {
+        --alto-rapido: clamp(76px, 4.5vw, 116px);
+
+        .inicio-cuerpo { gap: 40px clamp(24px, 1.5vw, 36px); }
+        .ini-cabecera h2 { font-size: clamp(1.3rem, 1.1vw, 1.7rem); }
+        .ini-seccion { gap: 16px; }
+
+        /* Los accesos y el año, a la izquierda; el DJ, al lado, tan alto como los dos */
+        .ini-rapido { min-height: var(--alto-rapido); }
+        .ini-rapido:not(:first-child) .ini-portada { width: min(var(--alto-rapido) - 24px, 30%); }
+        .ini-rapido-nombre { font-size: clamp(0.84rem, 0.75vw, 1.1rem); }
+        .inicio-cuerpo > :is(.ini-rapidos, .anio-banda) { grid-column: 1 / 8; }
+        .inicio-cuerpo > :is(.ini-rapidos, .anio-banda) ~ .ini-dj { grid-column: 8 / -1; grid-row: 1; }
+        .inicio-cuerpo > .ini-rapidos ~ .anio-banda ~ .ini-dj { grid-row: 1 / 3; }
+        .anio-banda { --disco: clamp(270px, 17vw, 420px); --fuera: -2vw; min-height: clamp(190px, 11vw, 270px); padding-left: clamp(28px, 2vw, 48px); font-size: clamp(17px, 0.9vw, 22px); }
+
+        .ini-dj { padding: clamp(28px, 2vw, 48px); }
+        .ini-dj-titulo { margin-bottom: 0.15em; font-size: clamp(3.4rem, 4.6vw, 7.5rem); }
+        .ini-dj-dice { font-size: clamp(1.05rem, 0.95vw, 1.5rem); }
+        .ini-dj-arriba { align-items: flex-start; }
+        .ini-dj-poner { width: clamp(76px, 5vw, 116px); height: clamp(76px, 5vw, 116px); }
+        .ini-dj-poner svg { width: 46%; height: 46%; }
+        .ini-dj-abajo { max-width: none; height: 68px; }
+        .ini-dj-abajo button { width: 56px; height: 56px; }
+
+        /* Sin la franja del año, el DJ se recoge y los accesos crecen hasta igualarlo */
+        .inicio-cuerpo:not(:has(> .anio-banda)) {
+            --alto-rapido: clamp(96px, 6.4vw, 164px);
+
+            .ini-dj { padding: clamp(24px, 1.5vw, 38px); }
+            .ini-dj-titulo { font-size: clamp(2.8rem, 3.4vw, 5.4rem); }
+        }
+
+        .ini-escaparate { grid-template-rows: repeat(3, clamp(76px, 4.6vw, 112px)); gap: 14px 24px; }
+        .ini-escaparate .ini-teja:not(:first-child) .ini-portada { width: clamp(76px, 4.6vw, 112px); }
+
+        /* Al lado de los carteles, lo que hay por descubrir */
+        .ini-para-ti:has(+ .ini-descubrir) { grid-column: 1 / 9; }
+        .ini-para-ti + .ini-descubrir { grid-column: 9 / -1; }
+        .ini-para-ti + .ini-descubrir .ini-filas { flex: 1; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
+        .ini-fila-poner { height: 100%; }
+        .ini-cartelera { flex: 1; }
+
+        .ini-muro { --cols: 8; }
+        .ini-muro > :nth-child(-n + 8) { display: flex; }
+        .ini-muro .ini-portada { max-height: 340px; }
+    }
+}
+
+@media (min-width: 2300px) {
+    :root:not([data-coche]) {
+        .ini-muro { --cols: 10; }
+        .ini-muro > * { display: flex !important; }
+    }
+}
+
 /* ── Tus listas en la barra lateral ── */
 .sidebar-listas {
     display: flex;

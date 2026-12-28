@@ -201,6 +201,30 @@
     .djp-artista img { height: 116px; }
 }
 
+/* ── A lo ancho (plan 44) ── Una fila entera de artistas, sin ninguno a medias ── */
+@media (min-width: 1200px) {
+    :root:not([data-coche]) {
+        .djp-artistas { --cara: 112px; display: grid; grid-template: auto / repeat(auto-fill, minmax(var(--cara), 1fr)); grid-auto-rows: 0; gap: 0 22px; overflow: hidden; }
+        .djp-artista { width: auto; }
+        .djp-artista img { width: 100%; height: auto; aspect-ratio: 1; }
+    }
+}
+
+@media (min-width: 1500px) {
+    :root:not([data-coche]) {
+        .djp-heroe { grid-template-columns: minmax(300px, 30%) minmax(0, 1fr); gap: clamp(60px, 6vw, 140px); padding: clamp(40px, 3.4vw, 80px) clamp(56px, 6vw, 150px); }
+        .djp-disco { width: min(100%, 42dvh, 480px); }
+        .djp-textos { max-width: 860px; gap: 16px; }
+        .djp-nombre { font-size: clamp(7.5rem, 8vw, 11rem); }
+        .djp-dice { font-size: clamp(1.1rem, 0.95vw, 1.45rem); }
+        .djp-seccion h2 { font-size: clamp(1.3rem, 1.1vw, 1.7rem); }
+        .djp-ficha, .djp-ficha:first-child { min-height: clamp(160px, 10vw, 260px); padding: 22px; }
+        .djp-ficha b, .djp-ficha:first-child b { font-size: clamp(1.2rem, 1.05vw, 1.7rem); }
+        .djp-artistas { --cara: clamp(124px, 8.2vw, 200px); }
+        .djp-artista { font-size: 1rem; text-align: center; }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .djp-surcos, .djp-suena, .djp[aria-busy] .djp-poner svg { animation: none; }
 }

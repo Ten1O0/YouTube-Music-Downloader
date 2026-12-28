@@ -9,6 +9,7 @@
 // Orden de evaluación. Varios módulos crean al cargarse su instancia (el
 // reproductor, la navegación, las listas…) y registran sus escuchadores: se
 // importan en el orden que tenían dentro del antiguo app.js para conservarlo.
+import './ui/ancho.css';
 import './ui/navigation.js';
 import './features/player/player.js';
 import './native/media-session.js';

@@ -36,6 +36,8 @@
     font-size: 0.9rem;
     font-weight: 600;
 }
+/* Solo cuando los grupos van en columnas (ui/ancho.css) */
+.ajustes-seccion--ancha { display: none; }
 
 .fila-cuenta { min-height: 76px; }
 

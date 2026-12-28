@@ -46,6 +46,8 @@ const $ = (id) => document.getElementById(id);
 const CLAVE_RECIENTES = 'inicio_listas_recientes';
 const CLAVE_DESCUBRIR = 'inicio_descubrir';
 const PARA_DESCUBRIR = 6;
+/** Las que caben en una fila de un monitor grande; en los demás, el CSS enseña las que tocan. */
+const LISTAS_A_LO_ANCHO = 10;
 
 /** El DJ (la pantalla y su motor) se carga aparte: en reposo o al tocarlo. */
 const cargarDj = () => import('../dj/dj.js');
@@ -104,7 +106,7 @@ const teja = (s, de, i, copia = false) => {
 
 const tejaLista = (l) => html`<button type="button" class="ini-teja" data-lista="${l.id}">${portada(l, 148)}<span class="ini-teja-nombre">${l.name}</span><span class="ini-teja-detalle">${contarCanciones(l.songs.length)}</span></button>`;
 
-const seccion = (titulo, cuerpo, { ver = '', ayuda = '' } = {}) => html`<section class="ini-seccion">
+const seccion = (titulo, cuerpo, { ver = '', ayuda = '', clase = '' } = {}) => html`<section class="ini-seccion ${clase}">
     <div class="ini-cabecera"><h2>${titulo}</h2>${ver ? html`<button type="button" class="ini-ver" data-ver="${ver}">${textoInicio('verTodo')}</button>` : ''}</div>
     ${ayuda ? html`<p class="ini-ayuda">${ayuda}</p>` : ''}${cuerpo}</section>`;
 
@@ -167,9 +169,9 @@ async function pintarInicio() {
         ${hayBanda() ? html`<div id="anioBanda" class="anio-banda"></div>` : ''}
         ${tarjetaDj()}
         ${d.ultimas.length ? seccion(textoInicio('ultimas'), escaparate(d.ultimas), { ver: 'libraryView' }) : ''}
-        ${paraTi.length ? seccion(textoInicio('paraTi'), yt.cartelera(paraTi)) : ''}
-        ${visto.descubrir.length ? seccion(textoInicio('descubrir'), html`<div class="ini-filas">${visto.descubrir.map(filaDescubrir)}</div>`, { ayuda: textoDescubrir(d.descubrir) }) : ''}
-        ${d.listas.length ? seccion(textoInicio('listas'), muro(d.listas.slice(0, 6)), { ver: 'playlistsView' }) : ''}
+        ${paraTi.length ? seccion(textoInicio('paraTi'), yt.cartelera(paraTi), { clase: 'ini-para-ti' }) : ''}
+        ${visto.descubrir.length ? seccion(textoInicio('descubrir'), html`<div class="ini-filas">${visto.descubrir.map(filaDescubrir)}</div>`, { ayuda: textoDescubrir(d.descubrir), clase: 'ini-descubrir' }) : ''}
+        ${d.listas.length ? seccion(textoInicio('listas'), muro(d.listas.slice(0, LISTAS_A_LO_ANCHO)), { ver: 'playlistsView' }) : ''}
         ${d.tiempo.length ? seccion(textoInicio('haceTiempo'), discos(d.tiempo)) : ''}`.toString();
     if (aMedias) $('iniDjPedir').value = aMedias;
     colocarBanda();

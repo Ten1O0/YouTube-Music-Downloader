@@ -664,10 +664,8 @@
 /* ── Plan 25 · Ordenador ancho: la columna de la derecha, a la vista al bajar ── */
 
 @media (min-width: 1200px) {
-    #playlistDetailView { max-width: 1180px; --lista-columna: 1180px; }
-
+    /* Los anchos, en ui/ancho.css (plan 44) */
     .lista-cuerpo {
-        grid-template-columns: minmax(0, 1fr) 340px;
         gap: 2rem;
         align-items: start;
     }

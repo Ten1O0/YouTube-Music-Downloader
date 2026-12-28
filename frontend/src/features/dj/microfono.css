@@ -109,7 +109,7 @@
 @starting-style { .dj-oido:not(.hidden) { opacity: 0; } }
 
 @media (min-width: 768px) {
-    .dj-oido { left: 240px; }
+    .dj-oido { left: var(--barra); }
 }
 
 /* En el coche, a lo ancho: el disco a un lado y lo demás al otro */

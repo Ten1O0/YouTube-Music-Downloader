@@ -278,6 +278,8 @@
                 <p class="progress-text" id="progressText">Preparando descarga...</p>
             </div>
 
+            <!-- Al lado de la búsqueda en pantallas anchas (plan 44); en las demás, debajo -->
+            <div class="anadir-lado">
             <!-- Favorites Section -->
             <div id="favoritesSection" class="history-section">
                 <button id="favoritesToggle" class="history-toggle" type="button">
@@ -335,6 +337,7 @@
                         <span data-i18n="clear_history">Limpiar historial</span>
                     </button>
                 </div>
+            </div>
             </div>
 
         </div>
@@ -546,6 +549,7 @@
                     </div>
                 </section>
                 <section class="ajustes-panel" data-panel="reproduccion" hidden>
+                    <h3 class="ajustes-seccion ajustes-seccion--ancha" data-aj="sonido">Sonido</h3>
                     <div class="ajustes-grupo">
                 <div class="ajuste">
                     <span class="ajuste-nombre" id="pbFundidoNombre" data-i18n="pb_transition">Entre canciones</span>
@@ -595,6 +599,7 @@
                     </div>
                 </section>
                 <section class="ajustes-panel" data-panel="dj" hidden>
+                    <h3 class="ajustes-seccion ajustes-seccion--ancha">DJ</h3>
                     <div class="ajustes-grupo">
                 <div class="ajuste">
                     <span class="ajuste-nombre" id="djNuevasNombre" data-aj="djNuevas">Canciones que no tienes</span>

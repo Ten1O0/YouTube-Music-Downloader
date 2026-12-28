@@ -195,4 +195,6 @@ export function initPanelFavoritos() {
     if (favDeselectAllBtn) favDeselectAllBtn.addEventListener('click', deselectAllFavorites);
     if (downloadFavoritesBtn) downloadFavoritesBtn.addEventListener('click', downloadSelectedFavorites);
     if (favoritesToggle) favoritesToggle.addEventListener('click', toggleFavorites);
+    // A lo ancho van al lado de la búsqueda (ui/ancho.css): hay sitio para verlos de entrada
+    if (favoritesToggle && globalThis.matchMedia?.('(min-width: 1200px)').matches) FavoritesModule.getFavorites().then((f) => { if (f.length) toggleFavorites(); });
 }

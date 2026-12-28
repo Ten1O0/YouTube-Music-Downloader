@@ -222,5 +222,6 @@ export function toggleHistory() {
 
 export function initHistorial() {
     if (historyToggle) historyToggle.addEventListener('click', toggleHistory);
+    if (historyToggle && globalThis.matchMedia?.('(min-width: 1200px)').matches) getDownloadHistory().then((h) => { if (h.length) toggleHistory(); });
     if (clearHistoryBtn) clearHistoryBtn.addEventListener('click', clearHistory);
 }

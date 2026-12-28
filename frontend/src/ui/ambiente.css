@@ -20,7 +20,7 @@
 
 /* En el ordenador, la barra lateral se queda como está */
 @media (min-width: 768px) {
-    .fondo-ambiente { left: 240px; }
+    .fondo-ambiente { left: var(--barra); }
 }
 
 .fondo-ambiente::before,

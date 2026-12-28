@@ -6415,3 +6415,50 @@ test('221 · la tarjeta del DJ, en el móvil: se escribe a la izquierda, se habl
     await expect(page.locator('#djVista .dj-titulo')).toHaveText('De tus favoritas', { timeout: 15_000 });
     await suenaDeVerdad(page);
 });
+
+test('222 · la app se reparte a lo ancho: de una tableta a un monitor ultrapanorámico', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.clock.install({ time: new Date('2026-12-28T10:00:00') });
+    await conMusica(page);
+    await inyectarEscuchas(page, 60);
+    await page.reload();
+    await expect(page.locator('#anioBanda')).toBeVisible({ timeout: 15_000 });
+    const nada = async (donde) => {
+        const sobra = await page.evaluate(() => document.querySelector('.main-content').scrollWidth - document.querySelector('.main-content').clientWidth);
+        expect(sobra, `${donde}: se sale por la derecha`).toBeLessThanOrEqual(0);
+    };
+    for (const [ancho, alto] of [[820, 1180], [1024, 700], [1280, 720], [1440, 820], [1728, 1000], [1920, 970], [2560, 1300], [3440, 1300]]) {
+        const donde = `${ancho}×${alto}`;
+        await page.setViewportSize({ width: ancho, height: alto });
+        await irA(page, 'homeView');
+        await page.waitForTimeout(400);
+        await nada(`Inicio ${donde}`);
+        const m = await page.evaluate(() => {
+            const caja = (q) => document.querySelector(q).getBoundingClientRect();
+            const [barra, main, dj, banda, disco] = ['.sidebar', '.main-content', '#inicioDj', '#anioBanda', '#anioBanda canvas'].map(caja);
+            // El título, contra el borde redondo del disco
+            const [cx, cy, r] = [disco.x + disco.width / 2, disco.y + disco.height / 2, disco.width / 2];
+            const lineas = [...document.querySelectorAll('#anioBanda .anio-titular span')].map((l) => l.getBoundingClientRect());
+            const hueco = Math.min(...lineas.map((l) => Math.hypot(cx - l.right, cy - Math.min(Math.max(cy, l.top), l.bottom)) - r));
+            return { barra: barra.right, izq: Math.min(banda.left, dj.left) - main.left, der: main.right - Math.max(banda.right, dj.right), hueco, juntos: Math.abs(banda.bottom - dj.bottom) < 2 };
+        });
+        expect(m.der, `${donde}: hueco vacío a la derecha`).toBeLessThanOrEqual(110);
+        expect(m.izq, `${donde}: hueco vacío a la izquierda`).toBeLessThanOrEqual(110);
+        expect(m.hueco, `${donde}: el disco pisa el título`).toBeGreaterThan(0);
+        expect(m.juntos, `${donde}: el año y el DJ, uno al lado del otro`).toBe(ancho >= 1200);
+        for (const vista of ['libraryView', 'playlistsView']) {
+            await irA(page, vista);
+            await nada(`${vista} ${donde}`);
+        }
+    }
+
+    // El reproductor empieza donde acaba la barra lateral, mida lo que mida
+    await irA(page, 'libraryView');
+    await page.locator('#libraryList .library-item').first().click();
+    await sonando(page);
+    for (const ancho of [1280, 2560]) {
+        await page.setViewportSize({ width: ancho, height: 1000 });
+        const [barra, repro] = await page.evaluate(() => ['.sidebar', '.player-bar'].map((q) => document.querySelector(q).getBoundingClientRect()).map((c) => [c.left, c.right]));
+        expect(Math.abs(barra[1] - repro[0]), `el reproductor a ${ancho}`).toBeLessThanOrEqual(1);
+    }
+});

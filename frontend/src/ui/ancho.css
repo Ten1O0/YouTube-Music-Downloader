@@ -1,0 +1,92 @@
+/* La app a lo ancho (plan 44): del portátil de 13" al monitor de 27".
+   El contenido usa todo el sitio que hay y empieza siempre en el mismo borde;
+   lo que cambia con el ancho es cómo se reparte: más columnas, no filas más
+   largas. En la pantalla del coche manda pantalla-coche.css.
+   Lo de Inicio está en inicio.css y lo del DJ, en portada.css. */
+@media (min-width: 1200px) {
+    :root:not([data-coche]) {
+        --margen: clamp(2.25rem, 3vw, 4.75rem);
+
+        .main-content { padding-inline: var(--margen); }
+        /* Más allá (ultrapanorámicas), centrado */
+        .app-view { max-width: 3000px; }
+        .view-header { margin-bottom: 1.75rem; }
+        .view-title { font-size: clamp(1.6rem, 1.55vw, 2.4rem); }
+
+        /* ── Biblioteca y artistas: tantas columnas de canciones como quepan ── */
+        :is(#libraryView, #artistDetailView) .library-list:not(.hidden),
+        .artistas-lista:not(.hidden) {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+            gap: 6px 16px;
+        }
+        .library-list > :not(.library-item) { grid-column: 1 / -1; }
+
+        /* ── Playlists ── */
+        .playlists-grid:not(.list-view) { grid-template-columns: repeat(auto-fill, minmax(clamp(200px, 11.5vw, 280px), 1fr)); }
+        .playlists-grid.list-view { grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); }
+
+        #playlistDetailView { max-width: 3000px; --lista-sangrado: var(--margen); --lista-columna: 3000px; }
+        .lista-cuerpo { grid-template-columns: minmax(0, 1fr) clamp(320px, 23vw, 520px); }
+
+        /* ── Añadir: buscar a un lado; lo que ya tienes, al otro ── */
+        .anadir-cuerpo {
+            display: grid;
+            grid-template-columns: minmax(0, 8fr) minmax(320px, 5fr);
+            grid-template-rows: repeat(6, auto) 1fr;
+            column-gap: clamp(2rem, 3vw, 4rem);
+            max-width: none;
+
+            > * { grid-column: 1; min-width: 0; }
+            > .anadir-lado { grid-column: 2; grid-row: 1 / -1; }
+            .history-list { max-height: 46dvh; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
+            > .anadir-lado > :first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+        }
+    }
+}
+
+@media (min-width: 1500px) {
+    :root:not([data-coche]) {
+        --barra: clamp(260px, 13.5vw, 330px);
+
+        /* La fila de una lista, como una tabla: el título y, a su altura, el artista */
+        #playlistDetailView .library-item:not(.edit-mode) .library-item-info {
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+            align-items: center;
+            gap: 24px;
+        }
+        #playlistDetailView .library-item:not(.edit-mode) .library-item-meta { margin: 0; font-size: 0.8rem; }
+
+        .library-item-title { font-size: 0.9rem; }
+        .library-item-meta { font-size: 0.78rem; }
+        .lista-portada { width: clamp(200px, 13vw, 300px); }
+        .lista-nombre { font-size: clamp(2.6rem, 3vw, 4.2rem); }
+
+        /* ── El reproductor en grande ── */
+        .full-player-main-view { max-width: 760px !important; }
+        .full-player-artwork { max-width: clamp(220px, calc(100dvh - 35rem), 660px) !important; }
+        .full-player-artwork-container { --fp-lado: clamp(220px, calc(100dvh - 35rem), 660px); }
+        .full-player-lyrics-view { max-width: 960px !important; }
+
+        .url-input { height: 60px; font-size: 1.05rem; }
+        .anadir-traer { display: grid; grid-template-columns: 1fr 1fr; }
+        .anadir-traer > .fila-accion + .fila-accion { border-top: 0; border-left: 1px solid var(--border-subtle); }
+
+        /* ── Ajustes: los grupos de un panel, en columnas ── */
+        .ajustes-columnas { grid-template-columns: clamp(280px, 19vw, 400px) minmax(0, 1fr); gap: clamp(28px, 2.5vw, 56px); }
+        .ajustes-panel {
+            display: block;
+            columns: 2 440px;
+            column-gap: 24px;
+
+            > * { break-inside: avoid; margin-bottom: 14px; }
+            > .ajustes-seccion { display: block; break-after: avoid; margin: 0 4px 10px; }
+        }
+    }
+}
+
+/* Monitores de 27" en adelante: se miran desde más lejos, así que la letra crece un poco */
+@media (min-width: 2200px) {
+    :root:not([data-coche]) { font-size: 112.5%; }
+}

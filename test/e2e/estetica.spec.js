@@ -380,7 +380,8 @@ for (const [tamano, uso] of [
             await preparar(page, { largas: true });
             await ir(page, 'anadirView');
             for (const [panel, lista] of [['favorites', '#favoritesList'], ['history', '#historyList']]) {
-                await page.locator(`#${panel}Toggle`).click();
+                // A lo ancho salen ya desplegados (plan 44)
+                if (await page.locator(`#${panel}Content`).isHidden()) await page.locator(`#${panel}Toggle`).click();
                 await quieta(page);
                 await expect(page.locator(`${lista} .history-item`)).toHaveCount(40);
                 await page.locator(lista).scrollIntoViewIfNeeded();
@@ -417,7 +418,7 @@ for (const [tamano, uso] of [
             await page.locator('.sel-barra [data-accion="quitar"]').click();
             await expect(page.locator('.deshacer')).toBeVisible();
             // Parado justo después: avanzar más haría saltar su temporizador
-            await page.clock.pauseAt(await page.evaluate(() => Date.now() + 20));
+            await page.clock.pauseAt(await page.evaluate(() => Date.now() + 250));
             await quieta(page);
             // La barra del tiempo se vacía con una animación CSS: se enmascara
             await captura(page, `${tamano}-deshacer`, { mask: [page.locator('.deshacer-tiempo')] });

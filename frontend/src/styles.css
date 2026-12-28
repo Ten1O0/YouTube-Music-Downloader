@@ -5,6 +5,8 @@
 @import './fuentes.css';
 
 :root {
+    /* Lo que ocupa la barra lateral del escritorio; ui/ancho.css la ensancha */
+    --barra: 240px;
     /* Color Palette - Organic Tonal & Premium Tones (No AI Slop Blue/Magenta) */
     --bg-void: #0A0C0A;
     /* Organic Deep Charcoal-Olive */
@@ -175,7 +177,7 @@ a {
 .sidebar {
     display: none;
     flex-direction: column;
-    width: 240px;
+    width: var(--barra);
     background-color: rgba(14, 18, 14, 0.75);
     border-right: 1px solid var(--border-subtle);
     padding: 2rem 1.25rem;
@@ -1664,8 +1666,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 
 /* Playlists Grid & Redesigned Cards */
 /* Tarjetas más grandes (plan 25): mejor ver menos y verlas bien. Y la vista,
-   más ancha que las demás, para que ocupen la pantalla en monitores grandes */
-#playlistsView { max-width: 1180px; }
+   En pantallas anchas, ui/ancho.css */
 
 .playlists-grid {
     display: grid;
@@ -3186,7 +3187,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        left: 240px;
+        left: var(--barra);
     }
 
     .player-info {
@@ -3714,8 +3715,8 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     }
 
     .full-player {
-        left: 240px !important;
-        width: calc(100% - 240px) !important;
+        left: var(--barra) !important;
+        width: calc(100% - var(--barra)) !important;
     }
 
     /* Fondo blur no sobresale del contenedor desplazado */
@@ -6616,7 +6617,7 @@ html.is-native .android-app-btn-el {
 }
 
 /* Con resultados o una lista delante, lo demás no estorba */
-.anadir-cuerpo:has(> :is(#searchResults, #playlistSelector):not(.hidden)) > .anadir-traer { display: none; }
+.anadir-cuerpo:has(> :is(#searchResults, #playlistSelector):not(.hidden)) .anadir-traer { display: none; }
 
 .sidebar-ajustes {
     position: relative;

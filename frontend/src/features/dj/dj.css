@@ -337,7 +337,7 @@ body.dj-abierto :is(.player-bar, .bottom-nav, .mobile-header-bar) { visibility: 
 
 /* Escritorio: al lado de la barra lateral, en dos columnas */
 @media (min-width: 768px) {
-    .dj-vista { left: 240px; }
+    .dj-vista { left: var(--barra); }
 
     .dj-cuerpo {
         display: grid;
