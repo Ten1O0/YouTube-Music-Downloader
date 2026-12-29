@@ -134,3 +134,18 @@ def test_credencial_que_no_vale(client, srv, google, credencial, estado):
 @pytest.mark.parametrize('cuerpo', [None, [], 'texto', {}, {'codigo': 'x'}, {'codigo': 1, 'secreto': 2}])
 def test_canje_mal_formado(client, cuerpo):
     assert client.post('/api/auth/native/canjear', json=cuerpo).status_code == 400
+
+
+@pytest.mark.parametrize('credencial,estado', [('falsa', 401), ('sin-nonce', 400), ('', 400)])
+def test_un_fallo_se_cuenta_en_una_pagina_y_no_en_texto_suelto(client, google, credencial, estado):
+    pagina = volver_de_google(client, credencial)
+    assert pagina.status_code == estado
+    assert 'No se pudo iniciar sesión' in pagina.text
+    assert '/disco-tinta.svg' in pagina.text
+
+
+def test_todas_llevan_el_logo_y_el_amarillo(client, srv, google):
+    reto = srv.reto_de(SECRETO)
+    for pagina in (client.get('/auth/native'), client.get(f'/auth/native?reto={reto}'), volver_de_google(client, reto)):
+        assert '/disco-tinta.svg' in pagina.text
+        assert 'background: #FFC421' in pagina.text

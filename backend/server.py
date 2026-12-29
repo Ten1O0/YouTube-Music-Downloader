@@ -2674,31 +2674,56 @@ def guardar_codigo_nativo(reto, sesion):
     return codigo
 
 
-def pagina_nativa(titulo, texto, enlace='', boton='', estado=200):
-    """Página sencilla del navegador durante el inicio de sesión de la app. Sus textos son fijos."""
-    volver = f'<a href="{enlace}" class="btn">{boton}</a>' if enlace else ''
-    abrir = (f'<script>window.location.href = "{enlace}"; setTimeout(() => window.close(), 5000);</script>'
-             if enlace.startswith('ytdlauth:') else '')
-    html = f"""<!DOCTYPE html>
+# Las ve quien inicia sesión desde la app, en el navegador del móvil. Con el amarillo y el logo de
+# Disco (plan 48), y sin nada de dist/: tienen que salir aunque la web no esté compilada.
+_ESTILO_SESION = """
+        :root { color-scheme: light; }
+        * { box-sizing: border-box; margin: 0; }
+        body { display: flex; min-height: 100vh; min-height: 100dvh; padding: 32px 28px; background: #FFC421; color: #15110E; font: 500 18px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        main { display: flex; flex-direction: column; align-items: flex-start; width: 100%; max-width: 400px; margin: auto; }
+        img { display: block; width: 190px; height: auto; margin-bottom: 56px; }
+        h1 { font-size: 40px; font-weight: 800; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
+        p { margin: 14px 0 32px; }
+        .boton { display: inline-flex; align-items: center; min-height: 54px; padding: 0 26px; border-radius: 999px; background: #15110E; color: #FFC421; font-weight: 700; text-decoration: none; }
+        .google { min-height: 44px; }
+        .privacidad { margin-top: 32px; color: inherit; font-size: 15px; text-underline-offset: 3px; }
+        a:focus-visible { outline: 3px solid #15110E; outline-offset: 3px; }
+"""
+
+
+def _pagina_sesion(titulo, texto, cuerpo='', cabeza=''):
+    return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>{titulo}</title>
+    <title>{titulo} — Disco</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-        body {{ background: #010101; color: #fff; font-family: -apple-system, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}
-        .container {{ text-align: center; padding: 30px; width: 100%; box-sizing: border-box; }}
-        h2 {{ font-size: 2.2rem; color: #ff0000; margin: 0 0 10px 0; font-weight: 800; letter-spacing: -1px; }}
-        p {{ font-size: 1.2rem; margin: 0 0 40px 0; opacity: 0.9; }}
-        .btn {{ color: #4CAF50; text-decoration: none; border: 2px solid #4CAF50; padding: 16px 32px; border-radius: 34px; font-weight: 600; display: inline-block; font-size: 1.1rem; }}
-    </style>
+    <meta name="theme-color" content="#FFC421">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <style>{_ESTILO_SESION}</style>
+    {cabeza}
 </head>
 <body>
-    <div class="container"><h2>{titulo}</h2><p>{texto}</p>{volver}</div>
-    {abrir}
+    <main>
+        <img src="/disco-tinta.svg" alt="Disco" width="190" height="42">
+        <h1>{titulo}</h1>
+        <p>{texto}</p>
+        {cuerpo}
+    </main>
 </body>
 </html>"""
-    return html, estado, {'Cache-Control': 'no-store'}
+
+
+def pagina_nativa(titulo, texto, enlace='', boton='', estado=200):
+    """Página sencilla del navegador durante el inicio de sesión de la app. Sus textos son fijos."""
+    volver = f'<a href="{enlace}" class="boton">{boton}</a>' if enlace else ''
+    abrir = (f'<script>window.location.href = "{enlace}"; setTimeout(() => window.close(), 5000);</script>'
+             if enlace.startswith('ytdlauth:') else '')
+    return _pagina_sesion(titulo, texto, volver + abrir), estado, {'Cache-Control': 'no-store'}
+
+
+def sesion_fallida(estado):
+    return pagina_nativa('No se pudo iniciar sesión', 'Vuelve a la app e inténtalo de nuevo.', estado=estado)
 
 
 @app.route('/auth/native', methods=['GET'])
@@ -2708,29 +2733,12 @@ def native_auth_page():
     if not RETO_NATIVO.fullmatch(reto):
         # Las APK anteriores a la 2.5.1 no mandan reto y esperan la sesión dentro del enlace
         return pagina_nativa(
-            'Actualiza la app', 'Para iniciar sesión hace falta la última versión de Music Downloader.',
+            'Actualiza la app', 'Para iniciar sesión hace falta la última versión de Disco.',
             f'{PUBLIC_BASE_URL}/download', 'Descargar la última versión', 400)
 
-    return f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>Connect with Google</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script src="https://accounts.google.com/gsi/client" async defer></script>
-        <style>
-            body {{ background: #010101; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; font-family: -apple-system, sans-serif; }}
-            .logo {{ width: 80px; height: 80px; margin-bottom: 20px; filter: drop-shadow(0 0 10px rgba(255,0,0,0.3)); }}
-            h2 {{ font-weight: 500; margin-bottom: 5px; }}
-            p {{ color: #aaa; margin-bottom: 30px; }}
-        </style>
-    </head>
-    <body>
-        <img src="/favicon.png" class="logo" alt="Logo">
-        <h2>Sincronizar con Google</h2>
-        <p>Continua para sincronizar tu biblioteca en la App</p>
-        
-        <div id="g_id_onload"
+    return _pagina_sesion(
+        'Entra con Google', 'Tu biblioteca, tus listas y tus favoritos, iguales en todos tus dispositivos.',
+        f"""<div id="g_id_onload"
              data-client_id="{GOOGLE_CLIENT_ID}"
              data-nonce="{reto}"
              data-context="signin"
@@ -2738,8 +2746,7 @@ def native_auth_page():
              data-login_uri="{PUBLIC_BASE_URL}/auth/native/callback"
              data-auto_prompt="false">
         </div>
-
-        <div class="g_id_signin"
+        <div class="g_id_signin google"
              data-type="standard"
              data-shape="pill"
              data-theme="filled_black"
@@ -2747,9 +2754,8 @@ def native_auth_page():
              data-size="large"
              data-logo_alignment="left">
         </div>
-    </body>
-    </html>
-    """
+        <a class="privacidad" href="/privacidad">Política de privacidad</a>""",
+        '<script src="https://accounts.google.com/gsi/client" async defer></script>')
 
 
 @app.route('/auth/native/callback', methods=['POST'])
@@ -2757,7 +2763,7 @@ def native_auth_page():
 def google_auth_native():
     """Verify Google OAuth token and return to the app with a single-use code."""
     if not GOOGLE_AUTH_AVAILABLE:
-        return 'Auth not available', 500
+        return sesion_fallida(500)
 
     # Google manda el mismo valor en una cookie de este dominio y en el formulario: si no coinciden, el envío
     # no sale de la página de inicio de sesión que abrió este navegador.
@@ -2765,12 +2771,12 @@ def google_auth_native():
     en_formulario = request.form.get('g_csrf_token', '')
     if not en_cookie or not hmac.compare_digest(en_cookie.encode(), en_formulario.encode()):
         app.logger.warning("Inicio de sesión nativo rechazado: g_csrf_token no coincide")
-        return pagina_nativa('No se pudo iniciar sesión', 'Vuelve a la app e inténtalo de nuevo.', estado=400)
+        return sesion_fallida(400)
 
     token = request.form.get('credential')
     if not token:
         app.logger.error("No credential in form-data for native auth")
-        return 'No credential provided', 400
+        return sesion_fallida(400)
 
     try:
         idinfo = id_token.verify_oauth2_token(
@@ -2780,30 +2786,30 @@ def google_auth_native():
         reto = idinfo.get('nonce', '')
         if not RETO_NATIVO.fullmatch(reto):
             app.logger.warning("Inicio de sesión nativo rechazado: credencial sin reto")
-            return pagina_nativa('No se pudo iniciar sesión', 'Vuelve a la app e inténtalo de nuevo.', estado=400)
+            return sesion_fallida(400)
 
         email = idinfo.get('email', '')
         name = idinfo.get('name', '')
         picture = idinfo.get('picture', '')
 
         if not email:
-            return 'No email from Google', 400
+            return sesion_fallida(400)
 
         user = db.get_or_create_user(email, name, picture)
         codigo = guardar_codigo_nativo(reto, {
             'token': create_jwt_token(user['id']),
             'user': {'id': user['id'], 'name': name, 'email': email, 'picture': picture}
         })
-        return pagina_nativa('¡Éxito!', 'Iniciando sesión en la App...',
-                             f'ytdlauth://auth?codigo={codigo}', 'Volver a la aplicación')
+        return pagina_nativa('¡Listo!', 'Ya has iniciado sesión. Volviendo a la app…',
+                             f'ytdlauth://auth?codigo={codigo}', 'Volver a Disco')
 
     except ValueError:
         app.logger.info("Token de Google rechazado (nativo)")
-        return 'Token invalido', 401
+        return sesion_fallida(401)
     except Exception:
         # Misma frontera que el flujo web: fallo interno, no token inválido.
         app.logger.exception("Fallo interno verificando el token de Google (nativo)")
-        return 'Error interno', 500
+        return sesion_fallida(500)
 
 
 @app.route('/api/auth/native/canjear', methods=['POST'])
