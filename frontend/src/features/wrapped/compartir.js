@@ -139,5 +139,5 @@ export async function entregarLamina(blob, nombre) {
 export async function compartirDisco({ como, ...datos }) {
     const video = como === 'video';
     const blob = video ? await hacerVideo(datos) : await hacerImagen(datos);
-    return entregarLamina(blob, `music-downloader-${datos.surcos.anio}.${video ? 'mp4' : 'png'}`);
+    return entregarLamina(blob, `disco-${datos.surcos.anio}.${video ? 'mp4' : 'png'}`);
 }

@@ -63,7 +63,7 @@ describe('D17 · banderas, iconos y nombre', () => {
         assert.ok(!/☕/.test(leer('frontend/index.html')), 'el café sigue siendo un emoji');
     });
 
-    test('la app se llama Music Downloader en lo que ve el usuario', () => {
+    test('la app se llama Disco en lo que ve el usuario', () => {
         const visibles = {
             'frontend/index.html': leer('frontend/index.html'),
             'frontend/download.html': leer('frontend/download.html'),
@@ -72,9 +72,9 @@ describe('D17 · banderas, iconos y nombre', () => {
             'mobile/android/app/src/main/res/values/strings.xml': leer('mobile/android/app/src/main/res/values/strings.xml'),
         };
         for (const [f, texto] of Object.entries(visibles)) {
-            assert.doesNotMatch(texto, /YouTube (Music )?Downloader|YT Music/, `${f} usa el nombre antiguo`);
+            assert.doesNotMatch(texto, /Music Downloader|YouTube Downloader|YT Music/, `${f} usa el nombre antiguo`);
         }
-        assert.match(visibles['public/manifest.json'], /"name": "Music Downloader"/);
+        assert.match(visibles['public/manifest.json'], /"name": "Disco"/);
     });
 });
 

@@ -1,5 +1,5 @@
 """
-YouTube Music Downloader - Flask Backend Server
+Disco - Flask Backend Server
 Uses yt-dlp to download YouTube videos/playlists as MP3 files
 With real-time progress updates via polling
 """
@@ -748,6 +748,9 @@ PUBLIC_FILES = frozenset({
     'Sortable.min.js',   # index.html
     'ytmusic.apk',       # download.html e index.html
     'og.jpg',            # la imagen de la tarjeta al compartir el enlace (plan 21)
+    'disco.svg',         # el logo de /download y /privacidad (plan 46)
+    'disco-tinta.svg',   # el mismo, en negro: sobre amarillo (plan 48)
+    'icono-recortable.png',  # manifest.json: el icono que Android recorta
 })
 
 # Dónde está cada uno. La APK no pasa por Vite: si estuviera en dist/, la APK
@@ -756,6 +759,9 @@ UBICACION_PUBLICA = {
     'Sortable.min.js': (os.path.join(DIST_DIR, 'Sortable.min.js'), os.path.join(PUBLIC_DIR, 'Sortable.min.js')),
     'ytmusic.apk': (APK_PATH,),
     'og.jpg': (os.path.join(DIST_DIR, 'og.jpg'), os.path.join(PUBLIC_DIR, 'og.jpg')),
+    'disco.svg': (os.path.join(DIST_DIR, 'disco.svg'), os.path.join(PUBLIC_DIR, 'disco.svg')),
+    'disco-tinta.svg': (os.path.join(DIST_DIR, 'disco-tinta.svg'), os.path.join(PUBLIC_DIR, 'disco-tinta.svg')),
+    'icono-recortable.png': (os.path.join(DIST_DIR, 'icono-recortable.png'), os.path.join(PUBLIC_DIR, 'icono-recortable.png')),
 }
 
 
@@ -3518,7 +3524,7 @@ if __name__ == '__main__':
     # =========================================================================
     print("""
     +-----------------------------------------------------------+
-    |         YouTube Music Downloader - Backend Server         |
+    |         Disco - Backend Server         |
     +-----------------------------------------------------------+
     |  Servidor de DESARROLLO en: http://localhost:5000         |
     |  En producción se usa gunicorn (ver comentario arriba)     |

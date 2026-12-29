@@ -1188,7 +1188,7 @@ test('35 · exportar, borrar los datos del navegador e importar: vuelven las lis
     await page.click('#libraryDataBtn');
     await expect(page.locator('#backupExportBtn')).toBeVisible();
     const [descarga] = await Promise.all([page.waitForEvent('download'), page.click('#backupExportBtn')]);
-    expect(descarga.suggestedFilename()).toMatch(/^music-downloader-copia-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(descarga.suggestedFilename()).toMatch(/^disco-copia-\d{4}-\d{2}-\d{2}\.json$/);
     const ruta = await descarga.path();
     const copia = JSON.parse(await (await import('node:fs/promises')).readFile(ruta, 'utf8'));
     expect(copia.formato).toBe('music-downloader');
@@ -2690,7 +2690,7 @@ test('50 · con escuchas del año, «Tu año en un disco» se graba, se recorre 
         page.waitForEvent('download', { timeout: 30_000 }),
         page.locator('[data-hacer="imagen"]').click(),
     ]);
-    expect(descarga.suggestedFilename()).toMatch(/^music-downloader-\d{4}\.png$/);
+    expect(descarga.suggestedFilename()).toMatch(/^disco-\d{4}\.png$/);
     const destino = path.join(testInfo.outputDir, descarga.suggestedFilename());
     await descarga.saveAs(destino);
     expect(medidasPng(destino)).toEqual({ ancho: 1080, alto: 1920 });
@@ -6492,4 +6492,33 @@ test('223 · un CSV de Exportify con las cabeceras en español se lee, con cada 
     const pedido = page.waitForRequest(/import/);
     await page.locator('#importSearchBtn').click();
     expect((await pedido).postDataJSON().canciones[0]).toMatchObject({ titulo: 'Ojitos Lindos', artista: 'Bad Bunny', duracionMs: 258298, isrc: 'QM6MZ2214888' });
+});
+
+test('224 · el logo de Disco titula Inicio en el móvil, entero y también al bajar; en el ordenador va en la barra lateral', async ({ page }) => {
+    await conMusica(page);
+    // Los trazos caben en el dibujo: si el encuadre se aplica dos veces, sale cortado
+    const entero = (q) => page.locator(q).evaluate((svg) => {
+        const [caja, trazo] = [svg, svg.querySelector('use')].map((n) => n.getBoundingClientRect());
+        return trazo.height > 0 && trazo.top >= caja.top - 1 && trazo.bottom <= caja.bottom + 1 && trazo.right <= caja.right + 1;
+    });
+    await expect(page.locator('.sidebar-logo .logo-disco')).toBeVisible();
+    expect(await entero('.sidebar-logo .logo-disco')).toBe(true);
+    await expect(page.locator('#homeView .view-title')).toHaveText('Inicio');
+    await expect(page.locator('#homeView .view-title .logo-disco')).toBeHidden();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#homeView .view-title .logo-disco')).toBeVisible();
+    await expect(page.locator('#homeView .view-title > span')).toBeHidden();
+    expect(await entero('#homeView .view-title .logo-disco')).toBe(true);
+
+    // En la cápsula que queda arriba, centrado
+    await page.evaluate(() => document.querySelector('.main-content').scrollTo(0, 400));
+    const capsula = page.locator('.mobile-header-titulo');
+    await expect(capsula).toHaveCSS('opacity', '1');
+    const [c, l] = [await capsula.boundingBox(), await capsula.locator('.logo-disco').boundingBox()];
+    expect(Math.abs((c.y + c.height / 2) - (l.y + l.height / 2))).toBeLessThan(1);
+    // Las demás vistas siguen con su nombre
+    await page.locator('.bottom-nav .nav-btn[data-view="libraryView"]').click();
+    await expect(page.locator('#libraryView .view-title')).not.toBeEmpty();
+    await expect(page.locator('#libraryView .logo-disco')).toHaveCount(0);
 });

@@ -1,5 +1,5 @@
 """
-SQLite Database Module for YouTube Music Downloader
+SQLite Database Module for Disco
 Handles user accounts, download history, and favorites persistence.
 """
 

@@ -299,7 +299,7 @@ export default {
     backup_discarded: '{n} 条记录无效，已跳过。',
     backup_saved: '备份已保存：{donde}',
     backup_done: '备份已导入。这里没有的歌曲会显示在云端。',
-    backup_invalid: '这个文件不是 Music Downloader 的备份',
+    backup_invalid: '这个文件不是 Disco 的备份',
     backup_too_big: '备份超过 20 MB，无法导入',
     trash_title: '最近删除',
     trash_empty: '最近 30 天没有删除任何内容。',

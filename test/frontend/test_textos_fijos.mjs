@@ -16,7 +16,7 @@ import es from '../../frontend/src/i18n/translations/es.js';
 
 const HTML = leer('frontend/index.html');
 /** Un texto que alguien lee: al menos una palabra de tres letras. */
-const ES_TEXTO = (valor) => /[a-záéíóúñ]{3}/i.test(valor);
+const ES_TEXTO = (valor) => valor !== 'Disco' && /[a-záéíóúñ]{3}/i.test(valor); // el nombre de la app no se traduce
 const relativa = (f) => path.relative(SRC, f).split(path.sep).join('/');
 
 /** Etiquetas de apertura de index.html, con sus atributos y su línea. */

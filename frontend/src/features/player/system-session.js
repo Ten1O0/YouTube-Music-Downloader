@@ -33,7 +33,7 @@ export function createSesionSistema({ audio, resume, pause, prev, next, updatePl
         const metadatos = {
             title: nombreDe(song).titulo,
             artist: nombreDe(song).artista || 'Artista desconocido',
-            album: 'Music Downloader',
+            album: 'Disco',
             artwork: artwork
         };
         NativeMediaSession.setMetadata(metadatos, { nativa: false });

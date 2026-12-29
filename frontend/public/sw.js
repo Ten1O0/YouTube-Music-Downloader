@@ -1,5 +1,5 @@
 /**
- * Service Worker — YouTube Music Downloader PWA
+ * Service Worker — Disco PWA
  *
  * Estrategias por tipo de recurso (plan 07, T5):
  *   HTML            -> red primero, caché como respaldo offline

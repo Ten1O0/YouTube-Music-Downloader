@@ -299,7 +299,7 @@ export default {
     backup_discarded: '{n} entradas no eran válidas y se descartan.',
     backup_saved: 'Copia guardada: {donde}',
     backup_done: 'Copia importada. Las canciones que no estaban aquí aparecen en la nube.',
-    backup_invalid: 'Ese fichero no es una copia de Music Downloader',
+    backup_invalid: 'Ese fichero no es una copia de Disco',
     backup_too_big: 'La copia pasa de 20 MB: no se puede importar',
     trash_title: 'Eliminadas recientemente',
     trash_empty: 'No has borrado nada en los últimos 30 días.',

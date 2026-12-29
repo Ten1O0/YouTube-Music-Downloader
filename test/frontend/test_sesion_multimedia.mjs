@@ -93,6 +93,7 @@ describe('la notificación', () => {
         assert.match(SERVICIO, /setSmallIcon\(R\.drawable\.ic_notificacion\)/);
         const xml = leer('mobile/android/app/src/main/res/drawable/ic_notificacion.xml');
         assert.match(xml, /<vector /);
-        assert.ok((xml.match(/android:fillColor="#FFFFFFFF"/g) || []).length >= 3, 'los iconos pequeños van en blanco');
+        const colores = [...xml.matchAll(/android:fillColor="([^"]+)"/g)].map((m) => m[1]);
+        assert.deepEqual([...new Set(colores)], ['#FFFFFFFF'], 'los iconos pequeños van en blanco');
     });
 });

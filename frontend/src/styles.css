@@ -1,5 +1,5 @@
 /* ==========================================================================
-   YouTube Music Downloader - Tactile Brutalist Sage & Smoked Gold Glassmorphism
+   Disco - Tactile Brutalist Sage & Smoked Gold Glassmorphism
    ========================================================================== */
 
 @import './fuentes.css';
@@ -186,16 +186,22 @@ a {
 }
 
 .sidebar-logo {
-    font-family: var(--font-heading);
-    font-size: 1.15rem;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--text-primary);
-    margin-bottom: 2.5rem;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    height: 1.725rem;
+    margin-bottom: 2.5rem;
 }
+
+.logo-disco {
+    display: block;
+    width: auto;
+    height: 26px;
+}
+
+/* En la cápsula que queda arriba al bajar: 42 px de alto, sin el borde */
+.mobile-header-titulo .logo-disco { height: 18px; margin-block: 12px; }
+
+#homeView .view-title .logo-disco { display: none; }
 
 .sidebar-nav {
     display: flex;
@@ -2233,6 +2239,17 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 }
 
 .marca-dj .logo-dj { width: 14px; height: 14px; }
+
+/* En la barra, con la palabra: la silueta sola se confunde con el logo de la app (plan 46) */
+.marca-dj-barra {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    padding: 0 7px 0 4px;
+    border-radius: var(--radius-sm);
+    font: 700 11px/1 var(--font-heading);
+}
 
 /* En la pantalla completa, en la esquina de la carátula (--fp-lado es lo que mide) */
 .full-player-artwork-container { --fp-lado: min(290px, 100vw - 3rem); }
@@ -4595,6 +4612,9 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     #libraryView > .view-header .view-title { padding-right: 0; }
 
     .view-title { font-size: 1.75rem; }
+
+    #homeView .view-title .logo-disco { display: block; }
+    #homeView .view-title > span { display: none; }
 
     /* Abajo, el mismo degradado: la lista se funde antes de llegar a la
        barra de pestañas y al borde del móvil (bajo la barra y el reproductor) */

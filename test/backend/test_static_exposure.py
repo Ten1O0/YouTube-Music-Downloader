@@ -115,6 +115,14 @@ def test_share_image_is_served(client):
     assert r.mimetype == "image/jpeg"
 
 
+@pytest.mark.parametrize("ruta,tipo", [("/disco.svg", "image/svg+xml"), ("/disco-tinta.svg", "image/svg+xml"), ("/icono-recortable.png", "image/png")])
+def test_brand_files_are_served(client, ruta, tipo):
+    """El logo de /download y el icono que recorta Android (plan 46)."""
+    r = client.get(ruta)
+    assert r.status_code == 200
+    assert r.mimetype == tipo
+
+
 def test_whitelist_is_a_closed_set(srv):
     """
     Lista blanca, no negra: añadir un fichero al repositorio no debe publicarlo.

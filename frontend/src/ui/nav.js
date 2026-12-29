@@ -164,7 +164,8 @@ export function initCabeceraCompacta({ cabecera, scroller, vistaActiva }) {
     function actualizar() {
         const grande = document.getElementById(vistaActiva())?.querySelector('.view-title');
         if (grande && fuera.has(grande)) {
-            titulo.textContent = grande.textContent.trim();
+            const logo = grande.querySelector('.logo-disco');   // Inicio lleva el nombre de la app
+            titulo.replaceChildren(logo ? logo.cloneNode(true) : grande.textContent.trim());
             cabecera.dataset.compacta = '';
         } else {
             delete cabecera.dataset.compacta;

@@ -21,12 +21,12 @@ import { CLAVE_CERRADO, DIRECCION_NUEVA, debeMostrarse } from './aviso-dominio-r
  * engordarían el arranque de todos (presupuesto de tamaño, plan 19, T16).
  */
 const TEXTOS = {
-    es: { titulo: 'Music Downloader cambia de dirección', cuerpo: 'Ahora es music.dannarita.com y esta dejará de funcionar en febrero de 2027. Con cuenta, tus datos te siguen al iniciar sesión; sin cuenta, exporta una copia en Ajustes e impórtala allí.', ir: 'Ir a la nueva dirección', luego: 'Más tarde' },
-    en: { titulo: 'Music Downloader is changing address', cuerpo: 'It is now music.dannarita.com, and this one will stop working in February 2027. With an account, your data follows you when you sign in; without one, export a copy in Settings and import it there.', ir: 'Go to the new address', luego: 'Later' },
-    fr: { titulo: 'Music Downloader change d’adresse', cuerpo: 'C’est désormais music.dannarita.com, et celle-ci cessera de fonctionner en février 2027. Avec un compte, tes données te suivent à la connexion ; sans compte, exporte une copie dans Réglages et importe-la là-bas.', ir: 'Aller à la nouvelle adresse', luego: 'Plus tard' },
-    de: { titulo: 'Music Downloader zieht um', cuerpo: 'Die neue Adresse ist music.dannarita.com, diese hier funktioniert ab Februar 2027 nicht mehr. Mit Konto folgen dir deine Daten beim Anmelden; ohne Konto exportierst du in den Einstellungen eine Kopie und importierst sie dort.', ir: 'Zur neuen Adresse', luego: 'Später' },
-    pt: { titulo: 'O Music Downloader muda de endereço', cuerpo: 'Agora é music.dannarita.com e este deixará de funcionar em fevereiro de 2027. Com conta, os teus dados seguem-te ao iniciar sessão; sem conta, exporta uma cópia nas Definições e importa-a lá.', ir: 'Ir para o novo endereço', luego: 'Mais tarde' },
-    zh: { titulo: 'Music Downloader 更换了地址', cuerpo: '新地址是 music.dannarita.com，本地址将于 2027 年 2 月停止服务。有账号的话，登录后数据会跟着你；没有账号，请在设置中导出备份，再到新地址导入。', ir: '前往新地址', luego: '稍后' },
+    es: { titulo: 'Disco cambia de dirección', cuerpo: 'Ahora es music.dannarita.com y esta dejará de funcionar en febrero de 2027. Con cuenta, tus datos te siguen al iniciar sesión; sin cuenta, exporta una copia en Ajustes e impórtala allí.', ir: 'Ir a la nueva dirección', luego: 'Más tarde' },
+    en: { titulo: 'Disco is changing address', cuerpo: 'It is now music.dannarita.com, and this one will stop working in February 2027. With an account, your data follows you when you sign in; without one, export a copy in Settings and import it there.', ir: 'Go to the new address', luego: 'Later' },
+    fr: { titulo: 'Disco change d’adresse', cuerpo: 'C’est désormais music.dannarita.com, et celle-ci cessera de fonctionner en février 2027. Avec un compte, tes données te suivent à la connexion ; sans compte, exporte une copie dans Réglages et importe-la là-bas.', ir: 'Aller à la nouvelle adresse', luego: 'Plus tard' },
+    de: { titulo: 'Disco zieht um', cuerpo: 'Die neue Adresse ist music.dannarita.com, diese hier funktioniert ab Februar 2027 nicht mehr. Mit Konto folgen dir deine Daten beim Anmelden; ohne Konto exportierst du in den Einstellungen eine Kopie und importierst sie dort.', ir: 'Zur neuen Adresse', luego: 'Später' },
+    pt: { titulo: 'O Disco muda de endereço', cuerpo: 'Agora é music.dannarita.com e este deixará de funcionar em fevereiro de 2027. Com conta, os teus dados seguem-te ao iniciar sessão; sem conta, exporta uma cópia nas Definições e importa-a lá.', ir: 'Ir para o novo endereço', luego: 'Mais tarde' },
+    zh: { titulo: 'Disco 更换了地址', cuerpo: '新地址是 music.dannarita.com，本地址将于 2027 年 2 月停止服务。有账号的话，登录后数据会跟着你；没有账号，请在设置中导出备份，再到新地址导入。', ir: '前往新地址', luego: '稍后' },
 };
 
 /** Los textos en el idioma de la app (el castellano si falta alguno). */

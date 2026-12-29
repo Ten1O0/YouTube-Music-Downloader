@@ -23,7 +23,7 @@ const correo = { texto: CORREO, href: `mailto:${CORREO}` };
 
 export const TEXTOS = {
     es: {
-        titulo_pagina: 'Privacidad — Music Downloader',
+        titulo_pagina: 'Privacidad — Disco',
         titulo: 'Política de privacidad',
         actualizada: 'Actualizada el 28 de diciembre de 2026',
         volver: 'Volver a la app',
@@ -31,7 +31,7 @@ export const TEXTOS = {
         resumen: 'En corto: la app funciona sin cuenta y entonces tus cosas se quedan en tu dispositivo. Si inicias sesión con Google, guardamos lo justo para sincronizar tus dispositivos. Sin publicidad, sin analítica y sin vender ni ceder nada a nadie. Puedes borrarlo todo desde la app cuando quieras.',
         apartados: [
             ['Quién es el responsable', [
-                [`Music Downloader es un proyecto personal de ${RESPONSABLE}, que es el responsable de los datos. Para cualquier duda o petición sobre tus datos: `, correo, '.'],
+                [`Disco es un proyecto personal de ${RESPONSABLE}, que es el responsable de los datos. Para cualquier duda o petición sobre tus datos: `, correo, '.'],
             ]],
             ['Si usas la app sin cuenta', [
                 'Tu biblioteca, tus listas, tus favoritos, tu historial y tus ajustes se guardan solo en tu dispositivo (en el almacenamiento del navegador o de la app) y no salen de él.',
@@ -78,7 +78,7 @@ export const TEXTOS = {
         ],
     },
     en: {
-        titulo_pagina: 'Privacy — Music Downloader',
+        titulo_pagina: 'Privacy — Disco',
         titulo: 'Privacy policy',
         actualizada: 'Updated on 28 December 2026',
         volver: 'Back to the app',
@@ -86,7 +86,7 @@ export const TEXTOS = {
         resumen: 'In short: the app works without an account, and then your things stay on your device. If you sign in with Google, we keep just what is needed to sync your devices. No ads, no analytics, and nothing is sold or handed over to anyone. You can delete it all from the app whenever you want.',
         apartados: [
             ['Who is responsible', [
-                [`Music Downloader is a personal project by ${RESPONSABLE}, who is the data controller. For any question or request about your data: `, correo, '.'],
+                [`Disco is a personal project by ${RESPONSABLE}, who is the data controller. For any question or request about your data: `, correo, '.'],
             ]],
             ['If you use the app without an account', [
                 'Your library, playlists, favourites, history and settings are stored only on your device (in the browser or app storage) and never leave it.',

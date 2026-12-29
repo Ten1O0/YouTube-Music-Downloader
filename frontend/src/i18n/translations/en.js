@@ -299,7 +299,7 @@ export default {
     backup_discarded: '{n} entries were not valid and are skipped.',
     backup_saved: 'Backup saved: {donde}',
     backup_done: 'Backup imported. Songs that were not here show up in the cloud.',
-    backup_invalid: 'That file is not a Music Downloader backup',
+    backup_invalid: 'That file is not a Disco backup',
     backup_too_big: 'The backup is over 20 MB: it cannot be imported',
     trash_title: 'Recently deleted',
     trash_empty: 'You have not deleted anything in the last 30 days.',

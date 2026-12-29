@@ -2,7 +2,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'es.dannarita.music',
-  appName: 'Music Downloader',
+  appName: 'Disco',
   webDir: 'www',
   // OFFLINE-FIRST: La app carga desde archivos locales incluidos en el APK.
   // Las llamadas API al servidor se hacen vía getApiBase() → 'https://music.dannarita.com'

@@ -42,7 +42,7 @@ export async function crearCopia() {
     };
 }
 
-const nombreFichero = () => `music-downloader-copia-${new Date().toISOString().slice(0, 10)}.json`;
+const nombreFichero = () => `disco-copia-${new Date().toISOString().slice(0, 10)}.json`;
 
 /** Exporta la copia. Devuelve dónde quedó (para avisar) o null si falló. */
 export async function exportarCopia() {

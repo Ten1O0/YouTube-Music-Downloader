@@ -7,21 +7,21 @@
     <meta name="description" content="Descarga música de YouTube y escúchala sin conexión, con reproductor, radio y tus listas en todos tus dispositivos. En la web y en Android.">
     <!-- La tarjeta al compartir el enlace (LinkedIn, WhatsApp, X…), plan 21 -->
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Music Downloader">
-    <meta property="og:title" content="Music Downloader">
+    <meta property="og:site_name" content="Disco">
+    <meta property="og:title" content="Disco">
     <meta property="og:description" content="Descarga música de YouTube y escúchala sin conexión, con reproductor, radio y tus listas en todos tus dispositivos. En la web y en Android.">
     <meta property="og:url" content="https://music.dannarita.com/">
     <meta property="og:image" content="https://music.dannarita.com/og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Music Downloader en el móvil: la biblioteca, el reproductor y la cola">
+    <meta property="og:image:alt" content="El logo de Disco sobre amarillo: la última letra es un disco con surcos de colores">
     <meta property="og:locale" content="es_ES">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0A0C0A">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Music Downloader | Descarga tu música</title>
+    <title>Disco | Descarga tu música</title>
     <link rel="stylesheet" href="/src/styles.css">
     <!-- Plan 23: el componente de ventana y el selector de canciones (A); las listas, importar y detalles (B) -->
     <link rel="stylesheet" href="/src/ui/ventana.css">
@@ -37,6 +37,8 @@
 </head>
 
 <body>
+    <!-- El logo (plan 46): las letras y el disco de colores. Sale de scripts/marca.mjs -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logoDisco" viewBox="4.6 -71.5 346.2 76.4"><path fill="#FFC421" d="M4.6 0H47.4Q63.1 0 70 -7.8Q77 -15.5 77 -33.8Q77 -52.1 70.1 -59.8Q63.1 -67.5 47.4 -67.5H4.6ZM27.3 -15.1V-52.4H41.5Q48.1 -52.4 51.2 -49.4Q54.3 -46.5 54.3 -33.8Q54.3 -21.1 51.2 -18.1Q48.1 -15.1 41.5 -15.1ZM86 0H108.6V-67.5H86ZM155.5 0.3Q175.4 0.3 183.5 -6Q191.6 -12.4 191.6 -22.5Q191.6 -31.3 185.5 -34.9Q179.4 -38.5 162.1 -41.1Q152.7 -42.4 146.5 -43.5Q140.3 -44.5 140.3 -48Q140.3 -50.6 144.5 -51.8Q148.6 -53.1 154.7 -53.1Q160.2 -53.1 164.5 -51.5Q168.8 -49.9 168.8 -44H191.6Q191.6 -54.6 183.1 -61.4Q174.7 -68.2 155 -68.2Q135.2 -68.2 126.9 -61.9Q118.5 -55.6 118.5 -45.8Q118.5 -36.8 124.9 -32.9Q131.2 -28.9 147.7 -26.4Q157.4 -25.1 163.4 -24Q169.4 -23 169.4 -19.7Q169.4 -16.9 165.3 -15.8Q161.1 -14.7 155.3 -14.7Q149.5 -14.7 145.3 -16.4Q141.2 -18 141.2 -24H118.5Q118.5 -12.8 126.7 -6.2Q135 0.3 155.5 0.3ZM234.8 0.4Q255.7 0.4 263.5 -8.3Q271.2 -17 271.2 -27.7H248.1Q248.1 -20.2 244.5 -17.5Q240.8 -14.7 234.6 -14.7Q228.1 -14.7 224 -18Q219.9 -21.2 219.9 -33.9Q219.9 -46.6 224 -49.8Q228.2 -53 234.6 -53Q240.9 -53 244.5 -50.3Q248.1 -47.7 248.1 -40.1H271.2Q271.2 -51 263.5 -59.6Q255.7 -68.2 234.8 -68.2Q214.1 -68.2 205.5 -59.1Q196.8 -50.1 196.8 -33.9Q196.8 -17.8 205.5 -8.7Q214.1 0.4 234.8 0.4Z"/><g transform="translate(266.7 -79.2) scale(3.875)"><path fill="#FFC421" d="M8.92 19.92A9.3 9.3 0 1 0 3.66 14.48L2.5 20.2a1.3 1.3 0 0 0 1.5 1.5Z"/><path fill="#15110E" d="M3.8 11.3a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0Z"/><path fill="none" stroke="#FFC421" stroke-width="0.883" stroke-linecap="round" d="M5.957 7.58A7.44 7.44 0 0 1 19.391 13.845"/><path fill="none" stroke="#FF8FB8" stroke-width="0.883" stroke-linecap="round" d="M18.099 16.082A7.44 7.44 0 0 1 8.68 17.743"/><path fill="none" stroke="#8FE3C4" stroke-width="0.883" stroke-linecap="round" d="M15.469 5.984A6.138 6.138 0 1 1 8.455 16.002"/><path fill="none" stroke="#FFC421" stroke-width="0.883" stroke-linecap="round" d="M6.632 13.399A6.138 6.138 0 0 1 12.4 5.162"/><path fill="none" stroke="#FF8FB8" stroke-width="0.883" stroke-linecap="round" d="M7.637 12.14A4.836 4.836 0 0 1 16.944 9.646"/><path fill="none" stroke="#8FE3C4" stroke-width="0.883" stroke-linecap="round" d="M16.944 12.954A4.836 4.836 0 0 1 10.746 15.844"/><path fill="#FFC421" d="M9.703 11.3a2.697 2.697 0 1 0 5.394 0a2.697 2.697 0 1 0 -5.394 0Z"/><path fill="#15110E" d="M11.6 11.3a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0Z"/></g></symbol></svg>
     <div class="background-glow"></div>
 
     <!-- Queue Panel -->
@@ -64,7 +66,7 @@
 
         <!-- Sidebar lateral (visible en desktop) -->
         <aside class="sidebar">
-            <div class="sidebar-logo">Music Downloader</div>
+            <div class="sidebar-logo"><svg class="logo-disco" viewBox="0 0 346.2 76.4" role="img" aria-label="Disco"><use href="#logoDisco"/></svg></div>
             
             <!-- Perfil del usuario en la parte superior (Desktop) -->
             <div class="auth-area sidebar-auth" style="margin-bottom: 1.5rem;">
@@ -124,7 +126,8 @@
             <!-- Inicio (plan 31): lo tuyo, el DJ y algo por descubrir. Lo pinta features/inicio -->
             <main id="homeView" class="app-view view-section inicio">
                 <div class="view-header">
-                    <h1 class="view-title" data-i18n="nav_home">Inicio</h1>
+                    <!-- En el móvil, el nombre de la app; en el ordenador ya está en la barra lateral -->
+                    <h1 class="view-title"><svg class="logo-disco" viewBox="0 0 346.2 76.4" role="img" aria-label="Disco"><use href="#logoDisco"/></svg><span data-i18n="nav_home">Inicio</span></h1>
                 </div>
                 <div id="inicioCuerpo" class="inicio-cuerpo"></div>
             </main>
@@ -1040,7 +1043,7 @@
         <div class="auth-modal-backdrop"></div>
         <div class="auth-modal-content glass-thick" style="max-width: 320px;">
             <div class="auth-modal-header" style="padding: 1.75rem 1.5rem 0.5rem; display: flex; flex-direction: column; align-items: center;">
-                <div class="auth-modal-logo-container" style="background-color: rgba(223, 205, 172, 0.08); margin: 0 auto 1rem; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(223, 205, 172, 0.25);">
+                <div class="auth-modal-logo-container" style="background-color: rgba(255, 196, 33, 0.08); margin: 0 auto 1rem; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 196, 33, 0.25);">
                     <span class="material-symbols-outlined" style="color: var(--accent-gold); font-size: 28px;">warning</span>
                 </div>
                 <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); text-align: center;" data-i18n="alert_title">Atención</h2>
@@ -1070,7 +1073,7 @@
                 <div id="playerTitle" class="player-title">Sin canción</div>
                 <!-- La marca «Radio» (plan 21, T3): una canción de la radio, aún sin guardar -->
                 <div class="player-artista-fila">
-                    <span class="marca-dj" data-marca-dj hidden role="img" aria-label="DJ"></span>
+                    <span class="marca-dj marca-dj-barra" data-marca-dj hidden role="img" aria-label="DJ"><span>DJ</span></span>
                     <span class="radio-marca" data-radio-marca hidden data-i18n="radio_title">Radio</span>
                     <div id="playerArtist" class="player-artist">—</div>
                 </div>
