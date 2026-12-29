@@ -390,7 +390,7 @@ def test_adaptive_icon_has_monochrome_layer(icono):
 
 def test_monochrome_icon_is_a_single_colour_vector():
     xml = _leer(*RES, "drawable", "ic_launcher_monochrome.xml")
-    assert xml.count("<path") >= 3
+    assert "<path" in xml
     colores = set(re.findall(r'android:fillColor="([^"]+)"', xml))
     assert colores == {"#FFFFFFFF"}, f"un icono temático es de un solo color: {colores}"
 

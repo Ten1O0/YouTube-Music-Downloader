@@ -1,7 +1,7 @@
 {
   "name": "ytmusic-app",
   "version": "1.0.0",
-  "description": "YouTube Music Downloader - Android App",
+  "description": "Disco - Android App",
   "private": true,
   "scripts": {
     "sync": "cap sync",

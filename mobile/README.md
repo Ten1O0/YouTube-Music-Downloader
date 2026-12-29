@@ -164,7 +164,7 @@ una vez en cada móvil (los nombres cambian un poco según la versión):
 2. Abajo del todo, tocar «Versión» varias veces hasta que ofrezca los ajustes de
    desarrollador, y aceptar.
 3. Menú ⋮ → «Ajustes para desarrolladores» → marcar «Orígenes desconocidos».
-4. En «Personalizar menú de aplicaciones», comprobar que Music Downloader está
+4. En «Personalizar menú de aplicaciones», comprobar que Disco está
    marcada, y volver a conectar el móvil al coche.
 
 Por Bluetooth no hace falta nada de esto.
@@ -199,7 +199,7 @@ del ordenador, con la depuración USB activada en el dispositivo.
 
 ```bash
 npm run sync:apk        # releases/ytmusic.apk, firmada y comprobada
-gh release create v2.0.0 releases/ytmusic.apk --title "Music Downloader 2.0.0" --notes-file notas.md
+gh release create v2.0.0 releases/ytmusic.apk --title "Disco 2.0.0" --notes-file notas.md
 ```
 
 El fichero se sube siempre como `ytmusic.apk`: así el enlace
