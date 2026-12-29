@@ -56,8 +56,10 @@ describe('solo afirmaciones ciertas', () => {
         }
     });
 
-    test('publica la huella del certificado con el que se firman todas las versiones', () => {
-        assert.match(HTML, /B7:6C:5F:3D:4E:D7:F5:25:07:5C:DD:BD:67:21:D7:3E:6B:93:BB:9D:63:05:23:BB:43:CF:00:9E:40:04:87:D1/);
+    test('publica la huella del certificado de la APK, la misma que el README', () => {
+        const huella = /(?:[0-9A-F]{2}:){31}[0-9A-F]{2}/;
+        assert.equal(huella.exec(HTML)?.[0], huella.exec(leer('README.md'))?.[0]);
+        assert.match(HTML, /07:28:11:95:C2:A9/);   // la clave que firma desde la 2.0
     });
 
     test('ni la marca de YouTube ni emojis haciendo de iconos', () => {
