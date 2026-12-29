@@ -6522,3 +6522,33 @@ test('224 · el logo de Disco titula Inicio en el móvil, entero y también al b
     await expect(page.locator('#libraryView .view-title')).not.toBeEmpty();
     await expect(page.locator('#libraryView .logo-disco')).toHaveCount(0);
 });
+
+test('225 · en el móvil, la flecha de una lista y la de un artista van a la altura del engranaje, y el color de la portada llega al borde de arriba', async ({ page }) => {
+    await conMusica(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const caja = (q) => page.locator(q).boundingBox();
+    const centro = (c) => c.y + c.height / 2;
+    const ajustes = await caja('.mobile-header-controls');
+
+    await page.locator('.bottom-nav .nav-btn[data-view="playlistsView"]').click();
+    await page.locator('.playlist-card', { hasText: 'Para el coche' }).first().click();
+    await expect(page.locator('#playlistDetailView')).toBeVisible();
+    await expect.poll(async () => Math.abs(centro(await caja('#backToPlaylistsBtn')) - centro(ajustes))).toBeLessThan(1.5);
+    // Antes empezaba 54 px más abajo y se cortaba en una línea
+    expect((await caja('#plCabeceraFondo')).y).toBeLessThanOrEqual(0);
+    // Y arriba del todo es del color de la barra de estado de Android (system-bars.js)
+    const velo = await page.locator('#plCabeceraFondo').evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
+    expect(velo).toContain('rgb(10, 12, 10) 2px');
+    // La portada sube, sin meterse debajo de los botones
+    const portada = await caja('#plPortada');
+    expect(portada.y).toBeGreaterThanOrEqual(ajustes.y + ajustes.height);
+    expect(portada.y).toBeLessThan(ajustes.y + ajustes.height + 30);
+    await page.locator('#backToPlaylistsBtn').click();
+    await expect(page.locator('#playlistsView')).toBeVisible();
+
+    await page.locator('.bottom-nav .nav-btn[data-view="libraryView"]').click();
+    await page.getByText('Artistas', { exact: true }).first().click();
+    await page.locator('.artista-fila').first().click();
+    await expect(page.locator('#artistDetailView')).toBeVisible();
+    await expect.poll(async () => Math.abs(centro(await caja('#backToLibraryBtn')) - centro(ajustes))).toBeLessThan(1.5);
+});

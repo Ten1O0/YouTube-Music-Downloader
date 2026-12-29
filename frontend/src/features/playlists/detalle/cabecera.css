@@ -114,6 +114,23 @@
     }
     .lista-portada { width: min(58vw, 230px); }
     .lista-volver { margin-bottom: 0; }
+
+    /* La flecha, a la altura del engranaje y de su tamaño: la cabecera flota y le
+       deja 74 px libres por encima. El fondo sube hasta el borde de la pantalla:
+       si no, se corta en una línea (plan 47) */
+    :root:not([data-coche]) .lista-cabecera { margin-top: calc(-2.55rem - 24px); padding-top: 0; }
+    :root:not([data-coche]) .lista-cabecera-fondo { top: calc(-12px - env(safe-area-inset-top, 0px)); }
+    /* En la APK, encima está la barra de estado, lisa y del color de la app
+       (system-bars.js): el color nace de ese tono, y así no hay línea */
+    :root:not([data-coche]) .lista-cabecera-fondo::after {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: calc(110px + env(safe-area-inset-top, 0px));
+        background: linear-gradient(to bottom, #0A0C0A 2px, rgba(10, 12, 10, 0.72) 28%, rgba(10, 12, 10, 0.28) 64%, rgba(10, 12, 10, 0));
+    }
+    :root:not([data-coche]) .lista-volver { width: 46px; height: 46px; }
+    :root:not([data-coche]) .lista-volver svg { width: 21px; height: 21px; }
 }
 
 /* ── P2 · Reproducir, aleatorio y repetir; lo demás en ⋮ ── */

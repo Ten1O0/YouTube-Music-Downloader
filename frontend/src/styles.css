@@ -5533,6 +5533,13 @@ html.is-native .android-app-btn-el {
     gap: 12px;
 }
 
+/* En el móvil, la flecha a la altura del engranaje, como en una lista (plan 47) */
+@media (max-width: 767px) {
+    :root:not([data-coche]) .artista-cabecera { position: relative; }
+    :root:not([data-coche]) .artista-cabecera > #backToLibraryBtn { position: absolute; top: calc(-2.55rem - 24px); left: 0; width: 46px; height: 46px; }
+    :root:not([data-coche]) .artista-cabecera > #backToLibraryBtn svg { width: 21px; height: 21px; }
+}
+
 /* Botón «atrás» de las vistas de detalle (playlist y artista). Sus estilos se
    perdieron en el rediseño y el botón medía 0 px de ancho: estaba, pero no se veía */
 .back-btn {
