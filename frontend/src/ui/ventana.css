@@ -322,7 +322,7 @@ textarea.campo-entrada { min-height: 84px; resize: vertical; }
 }
 
 .selector-fila:hover { background: var(--bg-hover); }
-.selector-fila.elegida { background: rgba(223, 205, 172, 0.07); }
+.selector-fila.elegida { background: rgba(255, 196, 33, 0.07); }
 .selector-fila:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: -2px; }
 
 .selector-marca {
@@ -504,7 +504,7 @@ textarea.campo-entrada { min-height: 84px; resize: vertical; }
     width: 52px;
     height: 52px;
     border-radius: var(--radius-sm);
-    border: 1.5px dashed rgba(223, 205, 172, 0.45);
+    border: 1.5px dashed rgba(255, 196, 33, 0.45);
 }
 
 .anadir-nueva-icono svg,
@@ -571,7 +571,7 @@ textarea.campo-entrada { min-height: 84px; resize: vertical; }
 }
 
 .anadir-lista:hover { background: var(--bg-hover); }
-.anadir-lista.elegida { background: rgba(223, 205, 172, 0.07); }
+.anadir-lista.elegida { background: rgba(255, 196, 33, 0.07); }
 .anadir-lista:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: -2px; }
 .anadir-lista:active .selector-marca { transform: scale(0.88); }
 

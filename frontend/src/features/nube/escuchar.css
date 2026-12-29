@@ -41,7 +41,7 @@ html[data-preparando-nube] :is(#playerPlay, #fullPlayerPlay, #plPlayBtn)::after 
     height: 3px;
     overflow: hidden;
     border-radius: var(--radius-full);
-    background: rgba(223, 205, 172, 0.14);
+    background: rgba(255, 196, 33, 0.14);
 }
 
 .nube-preparando-barra::before {

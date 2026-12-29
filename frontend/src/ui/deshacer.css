@@ -95,7 +95,7 @@
 
 .deshacer-boton:hover,
 .deshacer-boton:focus-visible {
-    background: rgba(223, 205, 172, 0.12);
+    background: rgba(255, 196, 33, 0.12);
 }
 
 .deshacer-cerrar {

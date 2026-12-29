@@ -109,7 +109,7 @@
 .ini-portada-fav svg { width: 46%; height: 46%; }
 
 .ini-portada-auto {
-    background: linear-gradient(135deg, rgba(223, 205, 172, 0.28), rgba(10, 12, 10, 0.6));
+    background: linear-gradient(135deg, rgba(255, 196, 33, 0.28), rgba(10, 12, 10, 0.6));
     color: var(--accent-gold);
 }
 

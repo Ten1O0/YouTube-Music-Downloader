@@ -62,7 +62,7 @@
 :root[data-coche] .sidebar .nav-btn.active,
 :root[data-coche]:has(#ajustesView:not(.hidden)) #sidebarAjustesBtn { color: var(--accent-gold); }
 :root[data-coche] .sidebar .nav-btn.active .material-symbols-outlined,
-:root[data-coche]:has(#ajustesView:not(.hidden)) #sidebarAjustesBtn .material-symbols-outlined { background-color: rgba(224, 206, 173, 0.18); }
+:root[data-coche]:has(#ajustesView:not(.hidden)) #sidebarAjustesBtn .material-symbols-outlined { background-color: rgba(255, 196, 33, 0.18); }
 
 /* ── El contenido ── */
 :root[data-coche] .main-content {
@@ -412,7 +412,7 @@
     bottom: var(--aire);
     height: var(--mini);
     padding: 0 6px 0 9px;
-    border: 1px solid rgba(223, 205, 172, 0.15);
+    border: 1px solid rgba(255, 196, 33, 0.15);
     border-radius: 20px;
     overflow: hidden;
     /* Con las carátulas pasando por detrás, menos transparente que en el móvil */
@@ -616,4 +616,4 @@
     mask: var(--nube-svg) center / contain no-repeat;
 }
 
-:root[data-coche] .library-item[data-bajando] .nube-guardar::before { background: linear-gradient(to top, #FBF3E2 var(--llena), rgba(224, 206, 173, 0.3) 0); }
+:root[data-coche] .library-item[data-bajando] .nube-guardar::before { background: linear-gradient(to top, var(--accent-gold) var(--llena), rgba(255, 196, 33, 0.3) 0); }

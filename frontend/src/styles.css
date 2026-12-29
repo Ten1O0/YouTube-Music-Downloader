@@ -28,10 +28,12 @@
     /* Matte Clay Gray */
     --text-muted: #5A5A56;
     /* Deep Stone Gray */
+    --icono: #C3C2BA;
+    /* Iconos de las filas: más claros que el texto secundario, sin competir con el acento */
 
     /* Accents - Natural Textures */
-    --accent-gold: #DFCDAC;
-    /* Sand Gold */
+    --accent-gold: #FFC421;
+    /* El amarillo del logo (plan 46) */
     --accent-sage: #9EAEA2;
     /* Sage Green / Slate Moss */
     --accent-error: #C56E6E;
@@ -765,12 +767,12 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 }
 
 .custom-option:hover {
-    background-color: rgba(223, 205, 172, 0.06);
+    background-color: rgba(255, 196, 33, 0.06);
     color: var(--text-primary);
 }
 
 .custom-option.selected {
-    background-color: rgba(223, 205, 172, 0.12) !important;
+    background-color: rgba(255, 196, 33, 0.12) !important;
     color: var(--accent-gold) !important;
     font-weight: 600;
 }
@@ -1828,9 +1830,9 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 
 /* La lista que suena (plan 25): borde dorado, un brillo y «Sonando» con barras */
 .playlist-card.sonando {
-    border-color: rgba(223, 205, 172, 0.55);
-    background: linear-gradient(135deg, rgba(223, 205, 172, 0.1), var(--bg-surface) 70%);
-    box-shadow: 0 0 0 1px rgba(223, 205, 172, 0.2), 0 8px 24px rgba(223, 205, 172, 0.08);
+    border-color: rgba(255, 196, 33, 0.55);
+    background: linear-gradient(135deg, rgba(255, 196, 33, 0.1), var(--bg-surface) 70%);
+    box-shadow: 0 0 0 1px rgba(255, 196, 33, 0.2), 0 8px 24px rgba(255, 196, 33, 0.08);
 }
 
 .playlist-card-sonando {
@@ -1927,8 +1929,8 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 
 .pl-action-btn.active {
     color: var(--accent-gold) !important;
-    background-color: rgba(223, 205, 172, 0.08) !important;
-    border-color: rgba(223, 205, 172, 0.25) !important;
+    background-color: rgba(255, 196, 33, 0.08) !important;
+    border-color: rgba(255, 196, 33, 0.25) !important;
 }
 
 .pl-action-btn.delete:hover {
@@ -2030,7 +2032,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     right: 0;
     height: 72px;
     background-color: rgba(14, 18, 14, 0.76);
-    border-top: 1px solid rgba(223, 205, 172, 0.08);
+    border-top: 1px solid rgba(255, 196, 33, 0.08);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 -8px 32px rgba(0, 0, 0, 0.45);
     display: flex;
     align-items: center;
@@ -2049,7 +2051,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
         height: 64px;
         border-radius: var(--radius-lg);
         background-color: rgba(14, 18, 14, 0.88);
-        border: 1px solid rgba(223, 205, 172, 0.15);
+        border: 1px solid rgba(255, 196, 33, 0.15);
         padding: 0 0.75rem;
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
     }
@@ -2123,7 +2125,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     height: 100%;
     width: 0%;
     background: linear-gradient(to right, var(--accent-gold), var(--accent-sage));
-    box-shadow: 0 0 8px rgba(223, 205, 172, 0.5);
+    box-shadow: 0 0 8px rgba(255, 196, 33, 0.5);
     border-radius: var(--radius-full);
     /* Sin transición (plan 19, T8, decidido con el usuario): avanza medio píxel
        cada cuarto de segundo, y animar ese medio píxel costaba una pasada de
@@ -2144,7 +2146,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     height: 44px;
     border-radius: var(--radius-sm);
     object-fit: cover;
-    border: 1px solid rgba(223, 205, 172, 0.12);
+    border: 1px solid rgba(255, 196, 33, 0.12);
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
     transition: transform var(--spring-snappy-duration) var(--spring-snappy);
 }
@@ -2356,8 +2358,8 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 /* Active states for Shuffle and Repeat */
 .player-ctrl-btn.active {
     color: var(--accent-gold) !important;
-    background-color: rgba(223, 205, 172, 0.08);
-    border-color: rgba(223, 205, 172, 0.15);
+    background-color: rgba(255, 196, 33, 0.08);
+    border-color: rgba(255, 196, 33, 0.15);
 }
 
 .player-play-btn {
@@ -2365,13 +2367,13 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     color: var(--bg-void) !important;
     width: 38px;
     height: 38px;
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2), 0 3px 8px rgba(223, 205, 172, 0.2);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2), 0 3px 8px rgba(255, 196, 33, 0.2);
     transition: var(--transition-ui);
 }
 
 .player-play-btn:hover {
     transform: scale(1.08);
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2), 0 4px 16px rgba(223, 205, 172, 0.35);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2), 0 4px 16px rgba(255, 196, 33, 0.35);
 }
 
 .player-play-btn svg {
@@ -3277,8 +3279,8 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     height: 32px;
     min-width: 32px;
     border-radius: 50%;
-    background: rgba(223, 205, 172, 0.08);
-    border: 1px solid rgba(223, 205, 172, 0.3);
+    background: rgba(255, 196, 33, 0.08);
+    border: 1px solid rgba(255, 196, 33, 0.3);
     color: var(--accent-gold);
     font-family: var(--font-heading);
     font-weight: 700;
@@ -3314,7 +3316,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     font-family: var(--font-heading);
     font-weight: 700;
     border: 1px solid transparent !important;
-    box-shadow: 0 4px 12px rgba(223, 205, 172, 0.15);
+    box-shadow: 0 4px 12px rgba(255, 196, 33, 0.15);
     border-radius: var(--radius-sm);
     text-decoration: none;
     display: flex;
@@ -3329,7 +3331,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
     background: transparent !important;
     color: var(--accent-gold) !important;
     border: 1px solid var(--accent-gold) !important;
-    box-shadow: 0 4px 20px rgba(223, 205, 172, 0.3);
+    box-shadow: 0 4px 20px rgba(255, 196, 33, 0.3);
 }
 
 .download-apk-final-btn svg {
@@ -3642,7 +3644,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 /* Efecto hover en el slider para mostrar el "knob" visual o iluminar el color */
 .player-volume-slider-wrapper:hover .player-volume-fill {
     background: var(--accent-gold);
-    box-shadow: 0 0 6px rgba(223, 205, 172, 0.5);
+    box-shadow: 0 0 6px rgba(255, 196, 33, 0.5);
 }
 
 /* Ocultar en dispositivos móviles */
@@ -3719,7 +3721,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
 }
 
 .full-player-volume-slider-wrapper:hover .full-player-volume-fill {
-    box-shadow: 0 0 6px rgba(223, 205, 172, 0.5);
+    box-shadow: 0 0 6px rgba(255, 196, 33, 0.5);
 }
 
 /* ==========================================================================
@@ -3769,7 +3771,7 @@ html.version-nueva :is(.ajustes-boton, #sidebarAjustesBtn)::after {
         max-width: clamp(220px, calc(100dvh - 500px), 420px) !important;
         border-radius: var(--radius-md) !important;
         /* El brillo dorado; la sombra que respira, más abajo (T9) */
-        box-shadow: 0 0 40px rgba(223, 205, 172, 0.1) !important;
+        box-shadow: 0 0 40px rgba(255, 196, 33, 0.1) !important;
     }
 
     /* 4. Aumentar tamaño de fuente */
@@ -5565,7 +5567,7 @@ html.is-native .android-app-btn-el {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, rgba(223, 205, 172, 0.28) 0%, rgba(10, 12, 10, 0.6) 100%);
+    background: linear-gradient(135deg, rgba(255, 196, 33, 0.28) 0%, rgba(10, 12, 10, 0.6) 100%);
 }
 
 .playlist-card-cover-auto .material-symbols-outlined {
@@ -5709,8 +5711,8 @@ html.is-native .android-app-btn-el {
     height: 50px;
     margin: 0 auto 1rem;
     border-radius: 50%;
-    background-color: rgba(223, 205, 172, 0.08);
-    border: 1px solid rgba(223, 205, 172, 0.25);
+    background-color: rgba(255, 196, 33, 0.08);
+    border: 1px solid rgba(255, 196, 33, 0.25);
     color: var(--accent-gold);
 }
 
@@ -5813,16 +5815,16 @@ html.is-native .android-app-btn-el {
 }
 
 /* Descargar una canción de una lista sin ponerla a sonar (plan 42) */
-.library-item-btn.nube-bajar { color: var(--accent-gold); }
+.library-item-btn.nube-bajar { color: var(--icono); }
 .library-item[data-bajando] .nube-bajar { opacity: 0.35; pointer-events: none; }
 
 /* Mientras se descarga, la nube se llena desde abajo con lo que va llegando (plan 40) */
 @property --llena { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
 .library-item[data-bajando] { transition: --llena 500ms ease-out; }
-.library-item[data-bajando] .nube-guardar { border-color: rgba(224, 206, 173, 0.35); background: linear-gradient(to right, rgba(224, 206, 173, 0.32) var(--llena), transparent 0); }
+.library-item[data-bajando] .nube-guardar { border-color: rgba(255, 196, 33, 0.35); background: linear-gradient(to right, rgba(255, 196, 33, 0.32) var(--llena), transparent 0); }
 @media (max-width: 767px) {
     .library-item[data-bajando] .nube-guardar { background: none; }
-    .library-item[data-bajando] .nube-guardar::before { background: linear-gradient(to top, #FBF3E2 var(--llena), rgba(224, 206, 173, 0.3) 0); }
+    .library-item[data-bajando] .nube-guardar::before { background: linear-gradient(to top, var(--accent-gold) var(--llena), rgba(255, 196, 33, 0.3) 0); }
 }
 
 /* Lo que ocupará (plan 38): se ve si se busca, sin llamar la atención */
@@ -6593,7 +6595,7 @@ html.is-native .android-app-btn-el {
 
 .opciones-accion .material-symbols-outlined {
     font-size: 22px;
-    color: var(--accent-gold);
+    color: var(--icono);
 }
 
 .opciones-accion:hover,
@@ -6623,7 +6625,8 @@ html.is-native .android-app-btn-el {
 }
 
 .fila-accion:first-child { border-top: 0; }
-.fila-accion > .material-symbols-outlined { flex: none; color: var(--accent-gold); font-size: 23px; }
+/* Gris: el amarillo, para lo que se pulsa y lo que está activo (plan 46) */
+.fila-accion > .material-symbols-outlined { flex: none; color: var(--icono); font-size: 23px; }
 .fila-accion > .fila-accion-flecha { color: var(--text-secondary); font-size: 20px; }
 .fila-accion-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .fila-accion-nombre { font-size: 0.97rem; font-weight: 600; }
