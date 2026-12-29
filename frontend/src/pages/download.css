@@ -8,6 +8,10 @@
 
 @import './fuentes.css';
 
+/* La letra ancha de «Tu año en la música», solo para los titulares sobre amarillo */
+@font-face { font-family: 'Anybody'; font-weight: 400 900; font-stretch: 50% 150%; font-display: swap; src: url('../fonts/anybody-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: 'Anybody'; font-weight: 400 900; font-stretch: 50% 150%; font-display: swap; src: url('../fonts/anybody-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+
 :root {
     --bg-void: #0A0C0A;
     --bg-raised: #0E120E;
@@ -18,8 +22,10 @@
     --text-primary: #F4F3EF;
     --text-secondary: #9C9C98;
     --text-muted: #5A5A56;
+    --icono: #C3C2BA;
     --accent-gold: #FFC421;
     --accent-sage: #9EAEA2;
+    --tinta: #15110E;
     --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --radius-xs: 6px;
@@ -84,7 +90,7 @@ a {
     inset: 0;
     z-index: -1;
     background:
-        radial-gradient(60% 45% at 75% 8%, rgba(223, 205, 172, 0.09), transparent 70%),
+        radial-gradient(60% 45% at 75% 8%, rgba(255, 196, 33, 0.09), transparent 70%),
         radial-gradient(55% 40% at 10% 70%, rgba(158, 174, 162, 0.07), transparent 70%);
     pointer-events: none;
 }
@@ -113,10 +119,6 @@ a {
     font-size: 1rem;
     font-weight: 800;
     letter-spacing: -0.03em;
-}
-
-.marca img {
-    border-radius: var(--radius-xs);
 }
 
 .cabecera-acciones {
@@ -199,11 +201,11 @@ a {
 .boton-principal {
     background-color: var(--accent-gold);
     color: var(--bg-void);
-    box-shadow: 0 10px 30px rgba(223, 205, 172, 0.18);
+    box-shadow: 0 10px 30px rgba(255, 196, 33, 0.18);
 }
 
 .boton-principal:hover {
-    background-color: #E8DABE;
+    background-color: #FFD257;
 }
 
 .boton-secundario {
@@ -229,7 +231,7 @@ a {
     border-color: var(--border-hover);
 }
 
-/* ---------- Portada ---------- */
+/* ---------- Lo amarillo: la portada, el cierre y la cabecera de la política ---------- */
 main {
     width: 100%;
     max-width: var(--ancho);
@@ -237,36 +239,61 @@ main {
     padding: 0 max(1.25rem, env(safe-area-inset-left, 0px));
 }
 
+.portada,
+.final,
+.politica-cabecera {
+    border-radius: var(--radius-xl);
+    background-color: var(--accent-gold);
+    color: var(--tinta);
+}
+
+h1,
+.final h2 {
+    font-family: Anybody, var(--font-heading);
+    font-size: clamp(2.3rem, 7.4vw, 4.1rem);
+    font-stretch: 112%;
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+    text-wrap: balance;
+}
+
+:is(.portada, .final) .boton-principal {
+    background-color: var(--tinta);
+    color: var(--accent-gold);
+    box-shadow: none;
+}
+
+:is(.portada, .final) .boton-principal:hover {
+    background-color: #2B241D;
+}
+
+:is(.portada, .final) .boton-secundario {
+    border-color: rgba(21, 17, 14, 0.4);
+    color: var(--tinta);
+}
+
+:is(.portada, .final) .boton-secundario:hover {
+    background-color: rgba(21, 17, 14, 0.08);
+}
+
+:is(.portada, .final) :is(.meta, .portada-sub, .seccion-sub) {
+    color: rgba(21, 17, 14, 0.82);
+}
+
 .portada {
     display: grid;
-    gap: 3rem;
-    align-items: center;
-    padding: 3.5rem 0 4rem;
-}
-
-.antetitulo {
-    margin-bottom: 0.9rem;
-    color: var(--accent-sage);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-h1 {
-    max-width: 14ch;
-    font-family: var(--font-heading);
-    font-size: clamp(2.4rem, 7vw, 3.8rem);
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 1.02;
+    gap: 2.75rem;
+    margin-top: 1.25rem;
+    padding: 2.25rem 1.6rem 0;
+    overflow: hidden;
 }
 
 .portada-sub {
-    max-width: 34rem;
+    max-width: 32rem;
     margin-top: 1.2rem;
-    color: var(--text-secondary);
     font-size: 1.08rem;
+    font-weight: 500;
 }
 
 .acciones {
@@ -285,153 +312,29 @@ h1 {
 
 .meta-suave {
     margin-top: 0.2rem;
-    color: var(--text-muted);
 }
 
-/* Composición: el icono con su luz, la isla de descarga y el mini reproductor */
-.portada-visual {
+/* Dos móviles que asoman por abajo, uno delante del otro */
+.portada-moviles {
     position: relative;
-    display: grid;
-    place-items: center;
-    min-height: 360px;
+    height: 330px;
 }
 
-.halo {
-    position: absolute;
-    width: 320px;
-    height: 320px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(223, 205, 172, 0.2), rgba(158, 174, 162, 0.06) 45%, transparent 70%);
-    filter: blur(8px);
-}
-
-.icono-app {
-    position: relative;
-    border-radius: var(--radius-xl);
-    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
-    animation: flotar 7s ease-in-out infinite;
-}
-
-.isla {
-    position: absolute;
-    top: 8%;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.45rem 1rem 0.45rem 0.5rem;
-    border-radius: var(--radius-full);
-    background: #000;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-    font-size: 0.85rem;
-    white-space: nowrap;
-}
-
-.isla-anillo {
-    width: 26px;
-    height: 26px;
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.14);
-    stroke-width: 3;
-    transform: rotate(-90deg);
-}
-
-.isla-progreso {
-    stroke: var(--accent-sage);
-    stroke-dasharray: 94.25;
-    stroke-dashoffset: 34;
-    stroke-linecap: round;
-}
-
-.isla-texto {
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-}
-
-.isla-texto b {
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.mini {
-    position: absolute;
-    bottom: 4%;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 0.75rem;
-    width: min(320px, 92%);
-    padding: 0.7rem 0.8rem;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--radius-lg);
-    background-color: rgba(16, 20, 16, 0.55);
-    -webkit-backdrop-filter: blur(18px) saturate(190%);
-    backdrop-filter: blur(18px) saturate(190%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.5);
-}
-
-.mini-arte {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-xs);
-    background: linear-gradient(135deg, var(--accent-gold), var(--accent-sage));
-}
-
-.mini-texto {
-    display: grid;
-    min-width: 0;
-    line-height: 1.3;
-}
-
-.mini-texto b {
-    overflow: hidden;
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.mini-texto small {
-    color: var(--text-secondary);
-    font-size: 0.78rem;
-}
-
-.mini-play {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background-color: var(--accent-gold);
-}
-
-.mini-play svg {
-    width: 16px;
-    height: 16px;
-    fill: var(--bg-void);
-}
-
-/* Barra de progreso: empieza y acaba donde termina la curva de las esquinas */
-.mini-barra {
+.movil {
     position: absolute;
     top: 0;
-    right: var(--radius-lg);
-    left: var(--radius-lg);
-    height: 2px;
-    overflow: hidden;
-    border-radius: var(--radius-full);
-    background-color: rgba(255, 255, 255, 0.06);
+    left: calc(50% - 158px);
+    width: 208px;
+    height: auto;
+    border-radius: 34px;
+    background-color: var(--tinta);
+    box-shadow: 0 0 0 7px var(--tinta);
 }
 
-.mini-barra i {
-    display: block;
-    width: 38%;
-    height: 100%;
-    background: linear-gradient(to right, var(--accent-gold), var(--accent-sage));
-}
-
-@keyframes flotar {
-    50% { transform: translateY(-8px); }
+.movil-detras {
+    top: 38px;
+    left: calc(50% - 32px);
+    width: 190px;
 }
 
 /* ---------- Secciones ---------- */
@@ -465,7 +368,7 @@ h3 {
     width: 24px;
     height: 24px;
     fill: none;
-    stroke: var(--accent-gold);
+    stroke: var(--icono);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -638,13 +541,18 @@ h3 {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-bottom: 5rem;
+    margin: 2rem 0 4rem;
+    padding: 3.5rem 1.6rem;
     text-align: center;
 }
 
 .final img {
-    margin-bottom: 1.2rem;
-    border-radius: var(--radius-md);
+    height: auto;
+    margin-bottom: 2.25rem;
+}
+
+.final h2 {
+    font-size: clamp(2rem, 6vw, 3rem);
 }
 
 .final .boton {
@@ -689,8 +597,30 @@ h3 {
 
 @media (min-width: 900px) {
     .portada {
-        grid-template-columns: 1.1fr 0.9fr;
-        padding: 5.5rem 0 5rem;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 1rem;
+        padding: 0 0 0 3.5rem;
+    }
+
+    .portada-texto {
+        padding: 4.5rem 0;
+    }
+
+    .portada-moviles {
+        height: auto;
+        min-height: 540px;
+    }
+
+    .movil {
+        top: 64px;
+        left: 6px;
+        width: 262px;
+    }
+
+    .movil-detras {
+        top: 128px;
+        left: 178px;
+        width: 236px;
     }
 
     .rejilla {
@@ -728,9 +658,8 @@ h3 {
     }
 }
 
-/* «Reducir movimiento»: nada flota ni se desliza */
+/* «Reducir movimiento»: nada se desliza */
 @media (prefers-reduced-motion: reduce) {
-    .icono-app,
     .revelar {
         animation: none;
     }
@@ -743,8 +672,7 @@ h3 {
 
 /* «Reducir transparencia»: superficies opacas */
 @media (prefers-reduced-transparency: reduce) {
-    .cabecera,
-    .mini {
+    .cabecera {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         background-color: #151A15;

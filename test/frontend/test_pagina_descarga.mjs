@@ -77,6 +77,19 @@ describe('mismo lenguaje visual que la app', () => {
         }
     });
 
+    test('la descarga y la política llevan el logo nuevo, y la portada enseña la app de verdad (plan 48)', () => {
+        for (const pagina of ['download', 'privacidad']) {
+            assert.match(leer(`frontend/${pagina}.html`), /disco\.svg/, `${pagina} sin logo`);
+        }
+        for (const pantalla of ['inicio', 'reproductor']) {
+            assert.match(HTML, new RegExp(`capturas/${pantalla}\\.webp`));
+        }
+    });
+
+    test('el peso de la app sale de la versión publicada, no escrito a mano', () => {
+        for (const idioma of IDIOMAS) assert.doesNotMatch(TEXTOS[idioma].s1_d, /\d+\s*M[Bo]/);
+    });
+
     test('respeta «Reducir movimiento» y «Reducir transparencia»', () => {
         assert.match(CSS, /@media \(prefers-reduced-motion: reduce\)/);
         assert.match(CSS, /@media \(prefers-reduced-transparency: reduce\)/);

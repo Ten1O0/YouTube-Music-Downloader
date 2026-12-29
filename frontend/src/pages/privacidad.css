@@ -4,32 +4,30 @@
  */
 
 .politica {
-    max-width: 720px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 2.5rem 0 3.5rem;
+    padding: 1.25rem 0 3.5rem;
+}
+
+.politica-cabecera {
+    padding: clamp(1.75rem, 6vw, 3.25rem) clamp(1.5rem, 5vw, 3rem);
 }
 
 .politica-cabecera h1 {
-    font-family: var(--font-heading);
-    font-size: clamp(1.9rem, 5vw, 2.6rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font-size: clamp(2.1rem, 7vw, 3.4rem);
 }
 
 .politica-fecha {
-    margin-top: 0.5rem;
-    color: var(--text-muted);
+    margin-top: 0.9rem;
+    color: rgba(21, 17, 14, 0.82);
     font-size: 0.9rem;
+    font-weight: 500;
 }
 
 .politica-resumen {
-    margin-top: 1.5rem;
-    padding: 1.1rem 1.25rem;
-    border: 1px solid var(--border-hover);
-    border-radius: var(--radius-md);
-    background: var(--bg-surface);
+    margin: 2rem 0 2.75rem;
     color: var(--text-primary);
+    font-size: 1.15rem;
     line-height: 1.6;
 }
 
@@ -41,7 +39,7 @@
     font-family: var(--font-heading);
     font-size: 1.2rem;
     font-weight: 700;
-    color: var(--accent-gold);
+    color: var(--text-primary);
 }
 
 #politica p {

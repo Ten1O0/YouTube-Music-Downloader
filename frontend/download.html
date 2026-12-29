@@ -14,7 +14,7 @@
     <meta property="og:image" content="https://music.dannarita.com/og.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Disco en el móvil: la biblioteca, el reproductor y la cola">
+    <meta property="og:image:alt" content="El logo de Disco sobre amarillo: la última letra es un disco con surcos de colores">
     <meta property="og:locale" content="es_ES">
     <meta name="twitter:card" content="summary_large_image">
     <title>App para Android — Disco</title>
@@ -29,8 +29,7 @@
     <!-- Cabecera -->
     <header class="cabecera">
         <a class="marca" href="/">
-            <img src="/favicon.png" alt="" width="28" height="28">
-            <span>Disco</span>
+            <img src="/disco.svg" alt="Disco" width="118" height="26">
         </a>
         <div class="cabecera-acciones">
             <label class="selector-idioma">
@@ -46,7 +45,6 @@
         <!-- Portada -->
         <section class="portada">
             <div class="portada-texto">
-                <p class="antetitulo" data-t="hero_eyebrow">App para Android</p>
                 <h1 data-t="hero_title">Tu música, siempre contigo</h1>
                 <p class="portada-sub" data-t="hero_sub">Busca canciones, descárgalas en M4A o MP3 y escúchalas sin conexión, con la pantalla apagada y con los controles a mano.</p>
                 <div class="acciones">
@@ -60,23 +58,10 @@
                 <p class="meta meta-suave" data-t="meta_free">Gratis y sin anuncios</p>
             </div>
 
-            <!-- Composición decorativa: la isla de descarga y el mini reproductor -->
-            <div class="portada-visual" aria-hidden="true">
-                <div class="halo"></div>
-                <div class="isla">
-                    <svg class="isla-anillo" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="isla-progreso" cx="18" cy="18" r="15"/></svg>
-                    <span class="isla-texto"><b data-t="visual_downloading">Descargando</b> · 64 %</span>
-                </div>
-                <img class="icono-app" src="/favicon.png" alt="" width="168" height="168">
-                <div class="mini">
-                    <span class="mini-arte"></span>
-                    <span class="mini-texto">
-                        <b data-t="visual_song">Tu canción favorita</b>
-                        <small data-t="visual_artist">Artista</small>
-                    </span>
-                    <span class="mini-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
-                    <span class="mini-barra"><i></i></span>
-                </div>
+            <!-- La app de verdad: las hace scripts/capturas-readme.mjs -->
+            <div class="portada-moviles" aria-hidden="true">
+                <img class="movil movil-detras" src="/src/pages/capturas/reproductor.webp" alt="" width="585" height="1266">
+                <img class="movil" src="/src/pages/capturas/inicio.webp" alt="" width="585" height="1266">
             </div>
         </section>
 
@@ -113,6 +98,21 @@
                     <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg>
                     <h3 data-t="f6_t">Importa tu música</h3>
                     <p data-t="f6_d"></p>
+                </article>
+                <article class="tarjeta">
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.92 19.92A9.3 9.3 0 1 0 3.66 14.48L2.5 20.2a1.3 1.3 0 0 0 1.5 1.5Z"/><circle cx="12.4" cy="11.3" r="2.6"/></svg>
+                    <h3 data-t="f7_t"></h3>
+                    <p data-t="f7_d"></p>
+                </article>
+                <article class="tarjeta">
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5v-4l2-5.2A2 2 0 0 1 7.9 6h8.2A2 2 0 0 1 18 7.3l2 5.2v4zM4 12.5h16M6 16.5V19M18 16.5V19"/></svg>
+                    <h3 data-t="f8_t"></h3>
+                    <p data-t="f8_d"></p>
+                </article>
+                <article class="tarjeta">
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 6a6 6 0 0 1 6 6M12 18a6 6 0 0 1-6-6"/></svg>
+                    <h3 data-t="f9_t"></h3>
+                    <p data-t="f9_d"></p>
                 </article>
             </div>
         </section>
@@ -177,7 +177,7 @@
 
         <!-- Cierre -->
         <section class="seccion final revelar">
-            <img src="/favicon.png" alt="" width="64" height="64">
+            <img src="/disco-tinta.svg" alt="" width="190" height="42">
             <h2 data-t="final_title">¿Todo listo?</h2>
             <p class="seccion-sub" data-t="final_sub"></p>
             <a class="boton boton-principal" href="/ytmusic.apk" download>
