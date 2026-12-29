@@ -315,7 +315,7 @@ def test_capacitor_config_has_no_server_url():
 
 @pytest.mark.parametrize("variable", ["JWT_SECRET", "YTDL_DATA_DIR"])
 def test_env_vars_are_documented(variable):
-    assert variable in _leer("README.md"), f"{variable} sin documentar en el README"
+    assert variable in _leer("docs", "development.md"), f"{variable} sin documentar en docs/development.md"
 
 
 # ========================================
