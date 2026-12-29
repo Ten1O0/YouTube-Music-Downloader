@@ -99,6 +99,10 @@ Qué puede romperse.
 | 42 | [Descargas y nube en el móvil: ocho arreglos](42-descargas-en-el-movil.md) | 🔴 Crítico | petición del usuario **(nuevo)** | hecho · desplegado (2.9.1) | 40, 41 |
 | 43 | [Invitar a «Tu año en la música»](43-la-invitacion-al-anio.md) | 🟢 Bajo | petición del usuario **(nuevo)** | hecho · desplegado (2.9.1) | 17, 35 |
 | 44 | [La app a lo ancho](44-la-app-a-lo-ancho.md) | 🟡 Medio | petición del usuario **(nuevo)** | hecho · desplegado (2.9.1) | 09, 31, 43 |
+| 45 | [El README, al día](45-readme-nuevo.md) | 🟢 Bajo | petición del usuario **(nuevo)** | propuesta · pendiente de aprobar | 21 |
+| 46 | [La app se llama Disco](46-disco.md) | 🟡 Medio | petición del usuario **(nuevo)** | hecho en local · pendiente de aprobar | 37, 45 |
+| 47 | [La cabecera de una lista](47-cabecera-de-la-lista.md) | 🟢 Bajo | petición del usuario **(nuevo)** | hecho en local · pendiente de aprobar | 24, 31 |
+| 48 | [Todas las páginas](48-todas-las-paginas.md) | 🟡 Media | petición del usuario **(nuevo)** | hecho en local · pendiente de aprobar | 46 |
 
 ## Orden recomendado
 
